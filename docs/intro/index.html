@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>繁星 · 一个入口，管你所有的 AI 助手</title>
-<meta name="description" content="繁星把 API 聊天和 Claude Code、Codex 等在你电脑上运行的 Agent 放进同一个 Bot 界面，手机和电脑都能用。">
+<title>繁星 · 让多个 Agent 一起干活</title>
+<meta name="description" content="繁星让跑在不同电脑上的 Claude Code、Codex 等 Agent 在一个界面里组群、@ 点名、互相转交，协作完成一件事。轻量 PWA，可以自己部署和修改。">
 <style>
 :root{
   --bg:#f7f7f5;--surface:#fff;--raised:#f0efeb;--text:#1c1c1a;--muted:#5f5f59;--line:#e2e1db;
@@ -121,8 +121,8 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <main id="top">
 <div class="wrap">
   <div class="hero">
-    <h1>一个入口，<em>管你所有的 AI 助手</em></h1>
-    <p class="lead">繁星把“直接调用 API 聊天”和“在你电脑上运行的 Claude Code、Codex 等 Agent”放进同一个 Bot 界面。电脑和手机都能用，代码和登录状态留在你自己的机器上。</p>
+    <h1>让多个 Agent <em>一起干活</em></h1>
+    <p class="lead">Claude Code、Codex 等 Agent 跑在你自己的电脑上。不管在哪台机器、用哪种 Harness，都能在繁星里组群、<code class="i">@</code> 点名、互相转交，协作完成一件事。界面是轻量的 PWA，电脑和手机打开就能用；自己部署，门槛低，代码随你改。</p>
     <div class="cta">
       <a class="btn primary" href="#start">五步上手</a>
       <a class="btn" href="setup.html">部署指南</a>
@@ -153,34 +153,6 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <div class="grid">
 
     <div class="card">
-      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 10.5v2M14.5 10.5v2"/></svg></div>
-      <h3>Bot：唯一的入口</h3>
-      <p>日常界面只有“Bot 列表 → 对话”两层。机器、Harness、目录、凭据在创建 Bot 时选一次，以后只管聊天。</p>
-      <ul><li>每个 Bot 有名字、头像和状态：空闲、执行中、等你确认、出错</li><li>对话可置顶、归档、重命名</li></ul>
-    </div>
-
-    <div class="card">
-      <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
-      <h3>在你的电脑上跑 Agent</h3>
-      <p>经 HAPI 在已配对的电脑上开 Claude Code、Codex、Antigravity 等会话，直接读写你的项目目录。</p>
-      <ul><li>配对用短码核对，凭据只发给发起配对的电脑</li><li>目录和原生配置都留在那台电脑，不上传</li><li>也可以让服务器自己当一台机器</li></ul>
-    </div>
-
-    <div class="card">
-      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></div>
-      <h3>订阅或 API，随你选</h3>
-      <p>用 Claude Code、Codex 自己的订阅登录，令牌留在那台机器；也可以配置自己的 API 地址和 Key，给 Harness 或直接聊天使用。</p>
-      <ul><li>在页面里发起登录，不用回到命令行</li><li>订阅额度、API 余额显示在额度栏</li></ul>
-    </div>
-
-    <div class="card">
-      <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 15l3 3-3 3"/></svg></div>
-      <h3>看得清 Agent 在做什么</h3>
-      <p>一轮回复里的工具调用和思考收成一张任务卡片，点开才展开；回答显示在卡片下面。</p>
-      <ul><li>每步一行：读取、修改、运行、搜索、查网页</li><li>代码块带复制、换行、下载</li><li>文件改动和回复里的文件可预览、下载</li></ul>
-    </div>
-
-    <div class="card">
       <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></div>
       <h3>群聊：多个 Bot 协作</h3>
       <p>建一个群，用 <code class="i">@</code> 点名成员，让不同的 Bot 各管一块。成员可以是 API Bot，也可以是跑在你电脑上的 Agent，混着用。</p>
@@ -195,16 +167,51 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
     </div>
 
     <div class="card">
-      <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
-      <h3>共享记忆</h3>
-      <p>你的偏好、习惯和做过的决定记一次，存在服务器上，所有 Bot 共用。转交和群聊时会带给对方；普通新对话暂时不会自动带上。</p>
-      <ul><li>可以按“全部 / 某个 Bot / 某个目录”设定范围</li><li>可查看、搜索、置顶和删除</li></ul>
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+      <h3>在你的电脑上跑 Agent</h3>
+      <p>经 HAPI 在已配对的电脑上开 Claude Code、Codex、Antigravity 等会话，直接读写你的项目目录。</p>
+      <ul><li>配对用短码核对，凭据只发给发起配对的电脑</li><li>目录和原生配置都留在那台电脑，不上传</li><li>也可以让服务器自己当一台机器</li></ul>
     </div>
 
     <div class="card">
       <div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
       <h3>手机上也能用</h3>
       <p>用 HTTPS 地址打开后可以“添加到主屏幕”。页面开着时，Agent 等你确认会在页面顶部弹出提醒；回复进行中可以排队发送或插队。网页推送（页面关着也提醒）目前还没有。</p>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
+      <h3>轻量，自己部署</h3>
+      <p>Gateway 是一个 Python 服务，数据在 SQLite 里，界面是 PWA，用的时候不用装 App。Windows 一条命令装好；MIT 许可，按自己的习惯改。</p>
+      <ul><li>只在本机、Tailscale、VPS、隧道都能部署</li><li>不需要另装数据库</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 10.5v2M14.5 10.5v2"/></svg></div>
+      <h3>Bot：唯一的入口</h3>
+      <p>日常界面只有“Bot 列表 → 对话”两层。机器、Harness、目录、凭据在创建 Bot 时选一次，以后只管聊天。</p>
+      <ul><li>每个 Bot 有名字、头像和状态：空闲、执行中、等你确认、出错</li><li>对话可置顶、归档、重命名</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 15l3 3-3 3"/></svg></div>
+      <h3>看得清 Agent 在做什么</h3>
+      <p>一轮回复里的工具调用和思考收成一张任务卡片，点开才展开；回答显示在卡片下面。</p>
+      <ul><li>每步一行：读取、修改、运行、搜索、查网页</li><li>代码块带复制、换行、下载</li><li>文件改动和回复里的文件可预览、下载</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></div>
+      <h3>订阅或 API，随你选</h3>
+      <p>用 Claude Code、Codex 自己的订阅登录，令牌留在那台机器；也可以配置自己的 API 地址和 Key，给 Harness 或直接聊天使用。</p>
+      <ul><li>在页面里发起登录，不用回到命令行</li><li>订阅额度、API 余额显示在额度栏</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+      <h3>共享记忆</h3>
+      <p>你的偏好、习惯和做过的决定记一次，存在服务器上，所有 Bot 共用。转交和群聊时会带给对方；普通新对话暂时不会自动带上。</p>
+      <ul><li>可以按“全部 / 某个 Bot / 某个目录”设定范围</li><li>可查看、搜索、置顶和删除</li></ul>
     </div>
 
     <div class="card">
@@ -219,7 +226,6 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       <p>一个页面管所有资源，单个管理员密码登录。</p>
       <ul><li>机器：配对、检测、目录、客户端更新</li><li>API：添加地址和 Key、测试、余额；可选“Anthropic 兼容地址”，给 Claude Code 这类程序用</li><li>用量：调用次数和 Token，按模型</li><li>服务器：CPU、内存、磁盘、网络和 Gateway 状态</li></ul>
     </div>
-
   </div>
 </div>
 </section>

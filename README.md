@@ -2,9 +2,9 @@
 
 # 繁星 Fanxin
 
-**一个入口，管你所有的 AI 助手。**
-把“直接调用 API 聊天”和“在你自己电脑上运行的 Claude Code、Codex 等 Agent”放进同一个 Bot 界面。
-自己部署，电脑和手机都能用，代码和登录状态留在你自己的机器上。
+**让多个 Agent 一起干活。**
+Claude Code、Codex 等 Agent 跑在你自己的电脑上，不管在哪台机器、用哪种 Harness，都能在繁星里组群、`@` 点名、互相转交。
+轻量 PWA，电脑和手机打开就能用；自己部署，门槛低，代码随你改。
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
@@ -21,14 +21,14 @@
 
 ## 特色
 
-- **Bot 是唯一的入口**：日常只有“Bot 列表 → 对话”两层。机器、Agent、目录、凭据在创建 Bot 时选一次，以后只管聊天。
-- **在你的电脑上跑 Agent**：经 HAPI 在配对的电脑上开 Claude Code、Codex、Antigravity 等会话，直接读写你的项目目录；目录和原生配置都留在那台电脑，不上传。
-- **订阅或 API，随你选**：用 Claude Code、Codex 自己的订阅登录，或配置自己的 API 地址和 Key。
+- **多 Agent 群聊**：把 Claude Code、Codex 等放进一个群，`@` 点名、并行开工、互相接力；可以设协调者最后做总结。
+- **转交**：方案交给 Codex 改代码，再交给 Claude Code 复查；留言、最近的消息、未提交的改动和共享记忆打成上下文包带过去。
+- **跨机器、跨 Harness**：每个 Bot 绑定一台机器、一种 Harness（Claude Code、Codex、Antigravity 等）和一个目录。Agent 经 HAPI 在配对的电脑上运行，目录和原生配置留在那台电脑，不上传。
+- **轻量 PWA**：用的时候不用装 App，浏览器打开就行；手机添加到主屏幕，出门在外也能看进度、批准命令。
+- **自己部署，门槛低**：Python 服务加 SQLite，Windows 一条命令装好；MIT 许可，按自己的习惯改。
+- **订阅和 API 混着用**：同一种 Harness 可以用订阅登录，也可以配自己的 API 地址和 Key；也能建只调用 API 聊天的 Bot。
 - **看得清 Agent 在做什么**：一轮回复里的工具调用和思考收成一张任务卡片，点开才展开；代码块可复制、下载，文件改动可预览。
-- **群聊**：多个 Bot 在一个群里协作，用 `@` 点名；API Bot 和跑在电脑上的 Agent 可以混在一起。
-- **转交**：方案交给 Codex 改代码，再交给 Claude Code 复查，对话打成上下文包带过去。
-- **共享记忆**：你的偏好和做过的决定记一次，所有 Bot 共用。
-- **手机也能用**：HTTPS 打开后添加到主屏幕（PWA）。
+- **共享记忆**：偏好和做过的决定记一次，转交和群聊时带给 Bot。
 - **接上已有的历史**：一键读取电脑上 Claude Code、Codex 以前的会话，接着聊。
 
 各项功能的细节，包括现在能做和还没做的，见[功能详解](docs/features.md)。
