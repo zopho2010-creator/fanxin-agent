@@ -30,9 +30,21 @@ Claude Code、Codex 像星星一样散落在你的各台电脑上。繁星把它
 - **随心配 API**：填上地址和 Key 就能用，一键测试、查余额；DeepSeek 这类提供商自动换上 Anthropic 兼容地址，Claude Code 直接能接。同一个 Harness，订阅和 API 可以并用。
 - **过程看得见**：工具调用和思考收进一张任务卡片，点开才展开，不打扰阅读。
 - **共享记忆**：偏好和决定只说一次，转交和群聊时带给 Bot。
-- **接上旧会话**：电脑上 Claude Code、Codex 以前的会话，读进来接着聊。
+- **接上旧会话**：电脑上各个 Harness 以前的会话，导入到 Bot 下；能恢复的会话，发消息就接着聊。
 
 各项功能的细节，包括现在能做和还没做的，见[功能详解](docs/features.md)。
+
+## 支持的 Harness
+
+| Harness | 作为 Bot 运行 | 页面里登录订阅 | 用你配置的 API | 导入旧会话 |
+| --- | :---: | :---: | :---: | :---: |
+| Claude Code | ✓ | ✓ | ✓ | ✓ |
+| Codex | ✓ | ✓ | ✓ | ✓ |
+| Antigravity | ✓ | ✓ | | ✓ |
+| DeepSeek Harness | ✓ | | | ✓ |
+| Cursor、OpenCode、GitHub Copilot、Kimi、Grok Build、Pi | 能识别，暂不能运行 | | | ✓ |
+
+客户端会扫描电脑上装了哪些 Harness。识别到程序，不代表它已经登录、能调用模型。
 
 ## 看它怎么干活
 
@@ -146,7 +158,7 @@ powershell -ExecutionPolicy Bypass -File deploy\server\Install-FanxinServer.ps1
 
 **机器显示离线？** 客户端只在电脑唤醒、已登录且在运行时在线。Windows 注销、休眠或关机会断开连接，锁屏不影响。
 
-**支持哪些 Agent？** 客户端会扫描并识别 Claude Code、Codex、Antigravity、DeepSeek Harness、Cursor Agent、OpenCode、GitHub Copilot、Kimi、Grok、Pi。其中 Claude Code、Codex、Antigravity 支持在页面里登录；发现程序不代表它已经登录或能调用模型。
+**支持哪些 Agent？** 能作为 Bot 运行的是 Claude Code、Codex、Antigravity、DeepSeek Harness；Cursor、OpenCode、GitHub Copilot、Kimi、Grok Build、Pi 能识别、能读取旧会话，暂不能运行。详见上面的[支持的 Harness](#支持的-harness)。
 
 ## 文档
 

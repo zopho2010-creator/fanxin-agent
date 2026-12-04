@@ -40,7 +40,9 @@ Agent 的一轮回复里，工具调用和思考收成一张任务卡片，点�
 - 目录和原生配置都留在那台电脑，不上传。
 - 服务器自己也可以当一台机器，不用配对。
 - 可以一键读取电脑上 Claude Code、Codex 以前的会话，在繁星里接着聊。
-- 客户端会扫描并识别 Claude Code、Codex、Antigravity、DeepSeek Harness、Cursor Agent、OpenCode、GitHub Copilot、Kimi、Grok、Pi。其中 Claude Code、Codex、Antigravity 支持在页面里登录；发现程序不代表它已经登录或能调用模型。
+- 能作为 Bot 运行的 Harness：Claude Code、Codex、Antigravity、DeepSeek Harness。其中 Claude Code、Codex、Antigravity 支持在页面里登录订阅；Claude Code、Codex 还能用你在繁星里配置的 API 启动。
+- 只能识别、导入旧会话（只读）的：Cursor、OpenCode、GitHub Copilot、Kimi、Grok Build、Pi。
+- 客户端会扫描电脑上装了哪些 Harness；识别到程序，不代表它已经登录或能调用模型。
 - 目前 Agent 客户端只有 Windows 版。Linux 和 macOS 的电脑可以作为服务器，也可以只用“直接调用 API”的 Bot。
 
 ## 订阅和 API

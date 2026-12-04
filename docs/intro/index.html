@@ -88,6 +88,13 @@ section .sub{color:var(--muted);margin:0 0 32px;max-width:680px}
 .shot{margin:0}
 .shot img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);background:#0a0a0a}
 .shot.phone img{max-width:300px;margin:0 auto}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.tbl table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+.tbl th,.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:center}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{color:var(--muted);font-weight:600;background:var(--raised)}
+.tbl .no{color:var(--muted)}
 .shot video{width:100%;height:auto;aspect-ratio:16/9;display:block;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);background:#050505}
 .shot figcaption{color:var(--muted);font-size:14px;margin-top:8px}
 .shot figcaption b{color:var(--text)}
@@ -113,7 +120,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   <div class="wrap">
     <a class="brand" href="#top"><i></i>繁星</a>
     <nav aria-label="页面导航">
-      <a href="#demo">演示</a><a href="#features">功能</a><a href="#screens">界面</a><a href="#how">原理</a><a href="#start">上手</a><a href="#faq">常见问题</a>
+      <a href="#demo">演示</a><a href="#features">功能</a><a href="#harness">Harness</a><a href="#screens">界面</a><a href="#how">原理</a><a href="#start">上手</a><a href="#faq">常见问题</a>
     </nav>
   </div>
 </header>
@@ -228,6 +235,23 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
       <ul><li>机器：配对、检测、目录、客户端更新</li><li>API：添加地址和 Key、测试、余额；可选“Anthropic 兼容地址”，给 Claude Code 这类程序用</li><li>用量：调用次数和 Token，按模型</li><li>服务器：CPU、内存、磁盘、网络和 Gateway 状态</li></ul>
     </div>
   </div>
+</div>
+</section>
+
+<section id="harness">
+<div class="wrap">
+  <h2>支持的 Harness</h2>
+  <p class="sub">客户端会扫描电脑上装了哪些 Harness。识别到程序，不代表它已经登录、能调用模型。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Harness</th><th>作为 Bot 运行</th><th>页面里登录订阅</th><th>用你配置的 API</th><th>导入旧会话</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Code</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Codex</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Antigravity</td><td>✓</td><td>✓</td><td class="no">—</td><td>✓</td></tr>
+      <tr><td>DeepSeek Harness</td><td>✓</td><td class="no">—</td><td class="no">—</td><td>✓</td></tr>
+      <tr><td>Cursor、OpenCode、GitHub Copilot、Kimi、Grok Build、Pi</td><td class="no">能识别，暂不能运行</td><td class="no">—</td><td class="no">—</td><td>✓</td></tr>
+    </tbody>
+  </table></div>
 </div>
 </section>
 
@@ -360,7 +384,7 @@ uvicorn app:app --host 0.0.0.0 --port 8000</pre>
   <details><summary>我的代码和密钥会被上传吗？</summary><p>项目文件、Agent 配置和订阅登录状态留在执行任务的电脑上。使用 API 的 Bot 会把对话内容发给你配置的 API 服务商；配置给 Harness 的 Key 只在开会话时临时交给它，不在日志里记录。</p></details>
   <details><summary>配对命令跑不起来怎么办？</summary><p>先确认是 Windows x64 和当前用户的 PowerShell。遇到组织策略或杀毒软件拦截时，请停下来联系管理员，不要修改系统的执行策略或防火墙。配对十分钟过期，重新运行命令即可重试。</p></details>
   <details><summary>机器显示离线？</summary><p>客户端只在电脑唤醒、已登录且在运行时在线。Windows 注销、休眠或关机会断开连接，锁屏不影响。</p></details>
-  <details><summary>支持哪些 Agent？</summary><p>客户端会扫描并识别 Claude Code、Codex、Antigravity、DeepSeek Harness、Cursor Agent、OpenCode、GitHub Copilot、Kimi、Grok、Pi。其中 Claude Code、Codex、Antigravity 支持在页面里登录；发现程序不代表它已经登录或能调用模型。</p></details>
+  <details><summary>支持哪些 Agent？</summary><p>能作为 Bot 运行的是 Claude Code、Codex、Antigravity、DeepSeek Harness；Cursor、OpenCode、GitHub Copilot、Kimi、Grok Build、Pi 能识别、能读取旧会话，暂不能运行。完整对照见上面的<a href="#harness">支持的 Harness</a>。</p></details>
 </div>
 </section>
 </main>
