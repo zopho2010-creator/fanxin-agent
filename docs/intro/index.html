@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>繁星 · 一个入口，管你所有的 AI 助手</title>
+<meta name="description" content="繁星把 API 聊天和 Claude Code、Codex 等在你电脑上运行的 Agent 放进同一个 Bot 界面，手机和电脑都能用。">
+<style>
+:root{
+  --bg:#f7f7f5;--surface:#fff;--raised:#f0efeb;--text:#1c1c1a;--muted:#5f5f59;--line:#e2e1db;
+  --accent:#3b5bdb;--accent-soft:#e8edff;--accent-text:#fff;--good:#2b8a3e;--warn:#b26a00;
+  --radius:14px;--shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#141416;--surface:#1c1c20;--raised:#25252a;--text:#ececea;--muted:#a0a09a;--line:#2e2e34;
+    --accent:#8ea2ff;--accent-soft:#232a4a;--accent-text:#10131f;--good:#6fcf83;--warn:#e0a84a;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme=dark]{
+  --bg:#141416;--surface:#1c1c20;--raised:#25252a;--text:#ececea;--muted:#a0a09a;--line:#2e2e34;
+  --accent:#8ea2ff;--accent-soft:#232a4a;--accent-text:#10131f;--good:#6fcf83;--warn:#e0a84a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{font-weight:700;letter-spacing:.02em;color:var(--text);display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:7px;background:var(--accent);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--accent-text);opacity:.9}
+.nav nav{margin-left:auto;display:flex;gap:18px;font-size:14px}
+.nav nav a{color:var(--muted)}
+.nav nav a:hover{color:var(--text);text-decoration:none}
+@media(max-width:640px){.nav nav a:nth-child(n+4){display:none}}
+.hero{padding:72px 0 48px;text-align:center}
+.hero h1{font-size:clamp(30px,5.4vw,52px);line-height:1.2;margin:0 0 18px;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{max-width:640px;margin:0 auto 28px;color:var(--muted);font-size:18px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:600;font-size:15px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.btn:hover{text-decoration:none;filter:brightness(.97)}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px;color:var(--muted);font-size:13px}
+.pills span{border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--surface)}
+section{padding:56px 0}
+section h2{font-size:clamp(24px,3.6vw,34px);margin:0 0 10px;letter-spacing:-.005em}
+section .sub{color:var(--muted);margin:0 0 32px;max-width:680px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h3{margin:12px 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 8px;background:var(--raised);color:var(--muted);margin-left:6px;vertical-align:middle}
+/* diagram */
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram text{fill:var(--text);font:600 14px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.diagram .small{fill:var(--muted);font-weight:400;font-size:12px}
+.diagram rect.box{fill:var(--raised);stroke:var(--line)}
+.diagram rect.hot{fill:var(--accent-soft);stroke:var(--accent)}
+.diagram path.arrow{stroke:var(--muted);stroke-width:1.6;fill:none}
+.diagram path.head{fill:var(--muted)}
+/* mock */
+.mock{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:200px 1fr;min-height:340px}
+@media(max-width:700px){.mock{grid-template-columns:1fr}.mock .side{display:none}}
+.mock .side{background:var(--raised);border-right:1px solid var(--line);padding:14px 10px;font-size:14px}
+.mock .bot{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;color:var(--muted)}
+.mock .bot.on{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;font-weight:700;flex:none}
+.mock .main{padding:18px;display:flex;flex-direction:column;gap:12px;font-size:14.5px}
+.bubble{max-width:82%;padding:10px 14px;border-radius:12px;background:var(--raised)}
+.bubble.me{align-self:flex-end;background:var(--accent-soft)}
+.task{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);font-size:13.5px;color:var(--muted)}
+.task b{color:var(--text)}
+.task code{font-family:var(--mono);font-size:12.5px;background:var(--raised);padding:1px 6px;border-radius:5px}
+.input{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--muted);font-size:14px}
+/* screenshots */
+.shots{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.shot{margin:0}
+.shot img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);background:#0a0a0a}
+.shot.phone img{max-width:300px;margin:0 auto}
+.shot figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+.shot figcaption b{color:var(--text)}
+/* steps */
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.step::before{counter-increment:s;content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-weight:700}
+.step h3{margin:0 0 4px;font-size:17px}
+.step p{margin:0;color:var(--muted);font-size:15px}
+pre{margin:10px 0 0;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font:13px/1.6 var(--mono);color:var(--text)}
+code.i{font-family:var(--mono);font-size:.9em;background:var(--raised);padding:1px 6px;border-radius:5px}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.note{border-left:3px solid var(--warn);background:var(--surface);padding:14px 18px;border-radius:0 var(--radius) var(--radius) 0;color:var(--muted);font-size:15px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--muted);font-size:15px}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>繁星</a>
+    <nav aria-label="页面导航">
+      <a href="#features">功能</a><a href="#screens">界面</a><a href="#how">原理</a><a href="#start">上手</a><a href="#faq">常见问题</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+  <div class="hero">
+    <h1>一个入口，<em>管你所有的 AI 助手</em></h1>
+    <p class="lead">繁星把“直接调用 API 聊天”和“在你电脑上运行的 Claude Code、Codex 等 Agent”放进同一个 Bot 界面。电脑和手机都能用，代码和登录状态留在你自己的机器上。</p>
+    <div class="cta">
+      <a class="btn primary" href="#start">五步上手</a>
+      <a class="btn" href="setup.html">部署指南</a>
+      <a class="btn" href="#features">看看有什么</a>
+      <a class="btn" href="https://github.com/zopho2010-creator/fanxin-agent">GitHub</a>
+    </div>
+    <div class="pills"><span>自己部署</span><span>单用户</span><span>手机可安装（PWA）</span><span>订阅和 API 都能用</span></div>
+  </div>
+</div>
+
+<section id="features">
+<div class="wrap">
+  <h2>重点功能</h2>
+  <p class="sub">下面每一项都已经实现，不是路线图。</p>
+  <div class="grid">
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 10.5v2M14.5 10.5v2"/></svg></div>
+      <h3>Bot：唯一的入口</h3>
+      <p>日常界面只有“Bot 列表 → 对话”两层。机器、Harness、目录、凭据在创建 Bot 时选一次，以后只管聊天。</p>
+      <ul><li>每个 Bot 有名字、头像和状态：空闲、执行中、等你确认、出错</li><li>对话可置顶、归档、重命名</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+      <h3>在你的电脑上跑 Agent</h3>
+      <p>经 HAPI 在已配对的电脑上开 Claude Code、Codex、Antigravity 等会话，直接读写你的项目目录。</p>
+      <ul><li>配对用短码核对，凭据只发给发起配对的电脑</li><li>目录和原生配置都留在那台电脑，不上传</li><li>也可以让服务器自己当一台机器</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></div>
+      <h3>订阅或 API，随你选</h3>
+      <p>用 Claude Code、Codex 自己的订阅登录，令牌留在那台机器；也可以配置自己的 API 地址和 Key，给 Harness 或直接聊天使用。</p>
+      <ul><li>在页面里发起登录，不用回到命令行</li><li>订阅额度、API 余额显示在额度栏</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 15l3 3-3 3"/></svg></div>
+      <h3>看得清 Agent 在做什么</h3>
+      <p>一轮回复里的工具调用和思考收成一张任务卡片，点开才展开；回答显示在卡片下面。</p>
+      <ul><li>每步一行：读取、修改、运行、搜索、查网页</li><li>代码块带复制、换行、下载</li><li>文件改动和回复里的文件可预览、下载</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></div>
+      <h3>群聊：多个 Bot 协作</h3>
+      <p>建一个群，用 <code class="i">@</code> 点名成员，让不同的 Bot 各管一块。成员可以是 API Bot，也可以是跑在你电脑上的 Agent，混着用。</p>
+      <ul><li>每个成员可以写清楚负责什么；可选协调者和默认回答的 Bot</li><li>Bot 之间 <code class="i">@</code> 接力，到上限（默认 10 次）会停下，等你决定继续还是结束</li><li>还没有：同一目录里多个 Agent 的 worktree 隔离、用模型给长历史做摘要</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <h3>转交：接力干活</h3>
+      <p>方案交给 Codex 改代码，再交给 Claude Code 复查。转交时把对话打成上下文包发给对方，对方拿到来龙去脉。</p>
+      <ul><li>Agent 也能提议转交，由你确认</li><li>可以带上文件改动</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+      <h3>共享记忆</h3>
+      <p>你的偏好、习惯和做过的决定记一次，存在服务器上，所有 Bot 共用。转交和群聊时会带给对方；普通新对话暂时不会自动带上。</p>
+      <ul><li>可以按“全部 / 某个 Bot / 某个目录”设定范围</li><li>可查看、搜索、置顶和删除</li></ul>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
+      <h3>手机上也能用</h3>
+      <p>用 HTTPS 地址打开后可以“添加到主屏幕”。页面开着时，Agent 等你确认会在页面顶部弹出提醒；回复进行中可以排队发送或插队。网页推送（页面关着也提醒）在开源版里没有。</p>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg></div>
+      <h3>接上已有的历史</h3>
+      <p>一键读取电脑上 Claude Code、Codex 以前的会话，在繁星里接着聊，不用从头来。</p>
+    </div>
+
+    <div class="card">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
+      <h3>管理页：机器、API、用量、服务器</h3>
+      <p>一个页面管所有资源，单个管理员密码登录。</p>
+      <ul><li>机器：配对、检测、目录、客户端更新</li><li>API：添加地址和 Key、测试、余额；可选“Anthropic 兼容地址”，给 Claude Code 这类程序用</li><li>用量：调用次数和 Token，按模型</li><li>服务器：CPU、内存、磁盘、网络和 Gateway 状态</li></ul>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<section id="screens">
+<div class="wrap">
+  <h2>真实界面</h2>
+  <p class="sub">下面的截图用的是演示数据（示例 API、Bot 和对话），不是真实使用记录。</p>
+  <div class="shots">
+    <figure class="shot"><img src="../images/chat.png" alt="Bot 对话" loading="lazy"><figcaption><b>对话</b>：左边是 Bot 列表，右边是对话。</figcaption></figure>
+    <figure class="shot"><img src="../images/group.png" alt="群聊" loading="lazy"><figcaption><b>群聊</b>：<code class="i">@</code> 点名成员，成员各自回复，还能接着 <code class="i">@</code> 别人。</figcaption></figure>
+    <figure class="shot"><img src="../images/new-bot.png" alt="新建 Bot" loading="lazy"><figcaption><b>新建 Bot</b>：先取名字和头像，再选直接调用 API，或在机器上运行。</figcaption></figure>
+    <figure class="shot"><img src="../images/group-settings.png" alt="群设置" loading="lazy"><figcaption><b>群设置</b>：成员和职责、协调者、默认回答的 Bot、接力上限。</figcaption></figure>
+    <figure class="shot"><img src="../images/memory-card.png" alt="Bot 名片里的记忆" loading="lazy"><figcaption><b>记忆</b>：点 Bot 的头像打开名片，在“记忆”页查看、添加、置顶、删除。</figcaption></figure>
+    <figure class="shot"><img src="../images/apis.png" alt="API 管理" loading="lazy"><figcaption><b>API</b>：添加自己的 API 地址和 Key，测试、查余额。</figcaption></figure>
+    <figure class="shot"><img src="../images/server.png" alt="服务器状态" loading="lazy"><figcaption><b>服务器</b>：运行 Gateway 的这台机器的 CPU、内存、磁盘和网络。</figcaption></figure>
+    <figure class="shot phone"><img src="../images/mobile-chat.png" alt="手机上的对话" loading="lazy"><figcaption><b>手机</b>：同一个页面，添加到主屏幕后像 App 一样用。</figcaption></figure>
+  </div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+  <h2>Agent 的过程</h2>
+  <p class="sub">示意图：Agent 的工具调用和思考折叠在任务卡片里，点开才展开。</p>
+  <div class="mock" aria-label="界面示意">
+    <div class="side">
+      <div class="bot on"><span class="av" style="background:#3b5bdb">代</span>代码助手</div>
+      <div class="bot"><span class="av" style="background:#2b8a3e">研</span>调研助手</div>
+      <div class="bot"><span class="av" style="background:#c2410c">审</span>代码复查</div>
+      <div class="bot" style="margin-top:12px"><span class="av" style="background:#7c3aed">群</span>周报小组</div>
+    </div>
+    <div class="main">
+      <div class="bubble me">把 utils 里重复的日期解析合并成一个函数，跑一下测试。</div>
+      <div class="task"><b>运行 2 条命令、读取 3 个文件、修改 2 个文件</b> · 6 步 · 48 秒<br>
+        <code>pytest tests/test_dates.py</code> 通过</div>
+      <div class="bubble">已经合并为 <code class="i">parse_date()</code>，两处调用都改过了，测试全部通过。要不要交给“代码复查”再看一遍？</div>
+      <div class="input">发消息…</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="how">
+<div class="wrap">
+  <h2>它是怎么工作的</h2>
+  <p class="sub">繁星本身是一个网页服务；真正干活的 Agent 跑在你自己的机器上。</p>
+  <div class="diagram">
+    <svg viewBox="0 0 760 250" role="img" aria-label="浏览器或手机连接繁星服务，服务再连接你的电脑上的 Agent">
+      <rect class="box" x="10" y="75" width="170" height="100" rx="14"/>
+      <text x="95" y="118" text-anchor="middle">浏览器 / 手机</text>
+      <text class="small" x="95" y="142" text-anchor="middle">Bot 界面（PWA）</text>
+
+      <rect class="hot" x="295" y="55" width="170" height="140" rx="14"/>
+      <text x="380" y="100" text-anchor="middle">繁星服务</text>
+      <text class="small" x="380" y="124" text-anchor="middle">Gateway：登录、Bot、记忆</text>
+      <text class="small" x="380" y="144" text-anchor="middle">HAPI Hub：连接各台机器</text>
+
+      <rect class="box" x="580" y="15" width="170" height="100" rx="14"/>
+      <text x="665" y="58" text-anchor="middle">你的电脑</text>
+      <text class="small" x="665" y="82" text-anchor="middle">Claude Code · Codex …</text>
+      <text class="small" x="665" y="100" text-anchor="middle">项目目录和登录都在这里</text>
+
+      <rect class="box" x="580" y="135" width="170" height="100" rx="14"/>
+      <text x="665" y="178" text-anchor="middle">API 服务商</text>
+      <text class="small" x="665" y="202" text-anchor="middle">直接调用的 Bot 走这里</text>
+
+      <path class="arrow" d="M180 125H285"/><path class="head" d="M295 125l-12-6v12z"/>
+      <path class="arrow" d="M465 100L570 70"/><path class="head" d="M580 67l-13-2 4 12z"/>
+      <path class="arrow" d="M465 150L570 180"/><path class="head" d="M580 183l-9-9-4 12z"/>
+    </svg>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3>你的数据在哪</h3><p>项目文件、Agent 的配置和登录状态留在执行的电脑上；繁星服务保存 Bot、对话索引和共享记忆。</p></div>
+    <div class="card"><h3>两种 Bot</h3><p><b>在机器上跑</b>：经 Hub 在你的电脑上开 Harness，可以动文件、跑命令。<b>直接调用</b>：服务直接请求 API，只聊天。</p></div>
+  </div>
+</div>
+</section>
+
+<section id="start">
+<div class="wrap">
+  <h2>五步上手</h2>
+  <p class="sub">第一次使用大约需要十分钟；只想先试试聊天，做完第 1、2、4、5 步，两分钟就够。</p>
+  <div class="steps">
+    <div class="step"><div>
+      <h3>安装并启动服务</h3>
+      <p>设置登录密码后启动。不设置的话，服务会生成一个随机密码，保存在数据目录的 <code class="i">admin-password.txt</code>，并在启动日志里告诉你位置。</p>
+      <pre># 示例（Linux / macOS 终端）
+export FANXIN_ADMIN_PASSWORD='换成你自己的密码'
+cd gateway &amp;&amp; pip install -r requirements.txt
+uvicorn app:app --host 0.0.0.0 --port 8000</pre>
+    </div></div>
+    <div class="step"><div>
+      <h3>登录</h3>
+      <p>浏览器打开服务地址，输入密码。没有用户名、注册和邮件找回。忘记密码时，带着新的 <code class="i">FANXIN_ADMIN_PASSWORD</code> 重启就会覆盖旧密码。</p>
+    </div></div>
+    <div class="step"><div>
+      <h3>选一台机器</h3>
+      <p><b>本服务器</b>不用配对，直接可选。想用另一台 Windows 电脑，就在“机器”页复制安装命令，到那台电脑的 PowerShell 里运行，核对终端和网页上的短码一致后点“允许”。</p>
+      <pre>irm 'https://你的服务地址/install.ps1' | iex</pre>
+    </div></div>
+    <div class="step"><div>
+      <h3>准备账号</h3>
+      <p>在“机器”页给 Claude Code、Codex 点“登录”，按弹窗里的官方链接完成；或者在“API”页添加一个 API 地址和 Key，点“测试”确认能用。</p>
+    </div></div>
+    <div class="step"><div>
+      <h3>建 Bot，发第一条消息</h3>
+      <p>点“新建 Bot”：选怎么跑 → 选机器或 API → 起名字和头像。然后在输入框里说一句“你好，介绍一下你能做什么”。</p>
+    </div></div>
+  </div>
+  <p class="note" style="margin-top:20px">怎么部署、怎么让其他电脑和手机访问：看<a href="setup.html">部署指南</a>（只在本机、Tailscale、VPS 加域名、隧道，任选一种）。<br>想让手机也能用，需要通过 HTTPS 地址访问（可以用反向代理、Tailscale 或 Cloudflare Tunnel）。目前 Agent 客户端只有 Windows 版，Linux 和 macOS 的电脑可以作为服务器，也可以只用“直接调用 API”的 Bot。</p>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+  <h2>上手之后，可以试试</h2>
+  <div class="two">
+    <div class="card"><h3>建第二个 Bot，再建一个群</h3><p>让“写代码”和“做复查”分开两个 Bot，在群里 <code class="i">@</code> 它们接力。</p></div>
+    <div class="card"><h3>让 Bot 记住你</h3><p>点 Bot 的头像打开名片，在“记忆”里把“我习惯用 pnpm、提交信息用英文”之类的偏好记下来；转交和群聊时会带给其他 Bot。</p></div>
+    <div class="card"><h3>把手机变成遥控器</h3><p>添加到主屏幕。页面开着时，Agent 等你确认某个操作会在页面顶部弹出提醒。</p></div>
+    <div class="card"><h3>导入旧会话</h3><p>在“机器”页读取电脑上已有的 Claude Code、Codex 历史，接着聊。</p></div>
+  </div>
+</div>
+</section>
+
+<section id="faq">
+<div class="wrap">
+  <h2>常见问题</h2>
+  <details><summary>只有我一个人能用吗？</summary><p>是的，一个账号、一个密码。需要多人使用请各自部署实例。</p></details>
+  <details><summary>我的代码和密钥会被上传吗？</summary><p>项目文件、Agent 配置和订阅登录状态留在执行任务的电脑上。使用 API 的 Bot 会把对话内容发给你配置的 API 服务商；配置给 Harness 的 Key 只在开会话时临时交给它，不在日志里记录。</p></details>
+  <details><summary>配对命令跑不起来怎么办？</summary><p>先确认是 Windows x64 和当前用户的 PowerShell。遇到组织策略或杀毒软件拦截时，请停下来联系管理员，不要修改系统的执行策略或防火墙。配对十分钟过期，重新运行命令即可重试。</p></details>
+  <details><summary>机器显示离线？</summary><p>客户端只在电脑唤醒、已登录且在运行时在线。Windows 注销、休眠或关机会断开连接，锁屏不影响。</p></details>
+  <details><summary>支持哪些 Agent？</summary><p>客户端会扫描并识别 Claude Code、Codex、Antigravity、DeepSeek Harness、Cursor Agent、OpenCode、GitHub Copilot、Kimi、Grok、Pi。其中 Claude Code、Codex、Antigravity 支持在页面里登录；发现程序不代表它已经登录或能调用模型。</p></details>
+</div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>繁星 · 单用户开源版</span>
+    <span><a href="https://github.com/zopho2010-creator/fanxin-agent">GitHub</a> · <a href="https://github.com/zopho2010-creator/fanxin-agent/blob/main/README.md">README</a> · <a href="https://github.com/zopho2010-creator/fanxin-agent/blob/main/docs/onboarding.md">上手流程</a> · <a href="https://github.com/zopho2010-creator/fanxin-agent/blob/main/docs/bot-design.md">设计</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#0a0a0a"><meta name="fanxin-frontend-version" content="2026.12.04.1"><title>繁星 · 监控</title><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="繁星"><link rel="icon" type="image/png" href="/icon-192.png"><link rel="stylesheet" href="/ui/system.css?v=4a1918ba8a68" data-fx-host-style><link rel="stylesheet" href="/ui/host.css?v=e9fddd953997" data-fx-host-style></head><body data-fx-page="shell">
+<template id="fx-document" data-page="monitor">
+<template data-fx-head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="繁星">
+<title>繁星 · 监控</title>
+<!-- FANXIN_UI_STYLE_START -->
+<link rel="stylesheet" href="/ui/system.css?v=4a1918ba8a68" data-fanxin-ui="2026.12.04.1">
+<!-- FANXIN_UI_STYLE_END -->
+<style data-fx-hover data-fx-page-style>
+/* ---- older page styles (block 0) ---- */
+:where(*){box-sizing:border-box}:root{--warning:#f5b82e}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}.drawer{position:fixed;z-index:30;inset:0 auto 0 0;width:280px;background:#131313;border-right:1px solid var(--line);display:flex;flex-direction:column}.drawer-top{padding:max(18px,env(safe-area-inset-top)) 16px 12px}.drawer-title{font-size:17px;font-weight:700}.new-conversation{display:block;width:calc(100% - 24px);height:36px;margin:0 12px 10px;border:0;border-radius:8px;background:var(--accent);color:var(--fx-on-action);font-size:12px;text-align:left;padding:0 12px;text-decoration:none}.search{padding:0 12px 10px}.search input{width:100%;height:36px;border:1px solid var(--fx-line-control);padding:0 10px;font-size:16px}.task-list{flex:1;overflow:auto;padding:4px 8px}.task-empty{padding:15px 8px;color:var(--muted);font-size:11px}.side-bottom{border-top:1px solid var(--line);padding:10px 11px max(12px,env(safe-area-inset-bottom))}.menu-item{display:flex;align-items:center;width:100%;min-height:36px;margin-top:3px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:400;line-height:36px;text-decoration:none;text-align:left}@media (hover:hover) and (pointer:fine){.menu-item:hover,.menu-item.active{background:rgba(95,95,95,.18);color:#c1c1c1}}.side-divider{height:1px;background:var(--line);margin:10px 0}.userline{display:flex;align-items:center;gap:9px;width:100%;border:1px solid transparent;background:transparent;color:var(--muted);text-align:left;padding:8px 9px;border-radius:7px}@media (hover:hover) and (pointer:fine){.userline:hover{background:var(--surface-2);color:var(--text)}}.user-avatar{width:25px;height:25px;display:grid;place-items:center;flex:0 0 25px;border-radius:50%;background:rgba(95,95,95,.2);color:#c1c1c1;font-size:11px;font-weight:700}.user-copy{min-width:0;flex:1}.user-name{color:var(--text);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.user-role{font-size:10px;margin-top:2px}.user-chevron{font-size:18px}
+.app{min-height:100dvh;margin-left:280px}:where(.page-header){position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}:where(.nav-toggle){display:none;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:8px}.tabs{display:flex;gap:3px;margin-left:auto}.tab{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:6px;padding:7px 11px;font-size:12px}.tab.active{background:rgba(95,95,95,.18);color:#c1c1c1;border-color:rgba(95,95,95,.35)}.view{display:none}.view.active{display:block}.content{margin:0 auto}.card{margin-bottom:12px}.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:0 0 9px}.dot.ok{background:var(--success)}.dot.warn{background:var(--warning)}:where(.grid){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.label{color:var(--muted)}.value{font-size:14px;font-weight:600;word-break:break-word}.warning{color:var(--warning)}.danger{color:var(--danger)}.refresh{padding:17px 5px 30px;text-align:center;color:var(--muted);font-size:11px}.retry{display:none;margin-left:8px;padding:4px 8px}
+.task-filters{display:flex;gap:4px;padding:2px 12px 10px}/* The shared button styles win over these older filter-button styles. */
+:where(.task-filter){border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:11px;font-weight:400;line-height:1.2;padding:6px 9px;border-radius:6px}.task-filter.active{background:var(--surface-2);color:var(--text)}:where(.task){display:flex;align-items:center;min-height:47px;margin-bottom:2px;padding:9px 8px;gap:8px;border-radius:7px;color:var(--text);text-decoration:none}@media (hover:hover) and (pointer:fine){.task:hover,.task.active{background:var(--surface-2)}}.task-main{flex:1;min-width:0}.task-name-line{display:flex;align-items:center;gap:6px;min-width:0}.task-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.task-time{flex:0 0 auto;color:var(--muted);font-size:10px}.state-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--muted)}.state-running{background:var(--accent)}.state-waiting{background:var(--warning)}.state-completed{background:var(--success)}.state-failed{background:var(--danger)}.overlay{display:none;position:fixed;z-index:20;inset:0;background:rgba(0,0,0,.55)}.overlay.on{display:block}
+@media(max-width:899px){.drawer{width:min(86vw,300px);transform:translateX(-100%);transition:transform .18s ease;box-shadow:12px 0 30px rgba(0,0,0,.4)}.drawer.on{transform:none}.app{margin-left:0}.page-header{align-items:flex-start}:where(.nav-toggle){display:grid;place-items:center;width:38px;height:38px;padding:0}.tabs{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}}
+@media(min-width:900px){.overlay{display:none!important}}
+.nav-toggle{cursor:pointer;font:inherit;line-height:1}
+
+
+.task-badge{flex:0 0 auto;font:9px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.05em;padding:3px 5px;border-radius:4px;background:#1d2026;color:#abb2bd}.task-badge.agent{background:rgba(95,95,95,.2);color:#c1c1c1}
+.nav-toggle{font-family:inherit;font-size:16px;font-weight:400;line-height:1;width:38px;height:38px}:where(.nav-toggle){padding:0}
+:where(.task){font-family:inherit;font-size:13px;font-weight:400;line-height:1.35;gap:8px;min-height:47px;padding:9px 8px}
+.task-name-line{gap:7px}
+.task-badge{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:9px;font-weight:400;line-height:1;letter-spacing:.05em;padding:3px 5px}
+.task-time{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;font-weight:400;line-height:1;margin-left:auto;flex:0 0 auto;color:var(--muted)}
+.drawer-title{font-family:inherit;font-size:17px;font-weight:700;line-height:1.25;letter-spacing:.01em;color:var(--text)}
+.new-conversation{font-family:inherit;font-size:12px;font-weight:500;line-height:36px;height:36px;padding:0 12px;text-decoration:none}
+.search input{font-size:16px;font-weight:400;height:36px}
+.task-filters{padding:2px 12px 10px}
+:where(.task-filter){font-family:inherit;font-size:11px;font-weight:400;line-height:1.2;padding:6px 9px}
+.task-empty{font-family:inherit;font-size:11px;font-weight:400;line-height:1.4;padding:15px 8px}
+.task-name{font-family:inherit;font-size:13px;font-weight:400;line-height:1.35;color:var(--text)}
+.menu-item{font-family:inherit;font-size:13px;font-weight:400;line-height:36px;text-decoration:none;text-align:left}
+.menu-item[hidden]{display:none}
+.userline{font-weight:400}
+.user-name{font-family:inherit;font-size:12px;font-weight:400;line-height:1.3}
+.user-role{font-family:inherit;font-size:10px;font-weight:400;line-height:1.3}
+.user-chevron{font-family:inherit;font-size:18px;font-weight:400;line-height:1}
+.state-dot{width:8px;height:8px;display:inline-block;flex:0 0 8px;border-radius:50%;background:var(--muted)}
+.state-idle{background:var(--muted)}.state-running{background:var(--accent)}.state-waiting{background:var(--warning)}.state-completed{background:var(--success)}.state-failed{background:var(--danger)}
+/* Usage + Server (admin tabs). All selectors are body-scoped so they beat the shared legacy monitor rules. */
+body[data-fx-embedded] .app.fxm-app { padding-top:0; display:block;}
+.fxm-page{ max-width:1120px; margin:0 auto; padding:28px 40px 40px; display:flex; flex-direction:column; gap:24px;}
+.fxm-page .fx-admin-head{ margin-bottom:0;}
+.fxm-page .view.active{ display:block; flex:none; overflow:visible; animation:fxm-in var(--fx-dur-base) var(--fx-ease-base) both;}
+.fxm-page .view.active>.content{ display:flex; flex-direction:column; gap:24px; width:auto; max-width:none; height:auto; min-height:0; margin:0; padding:0; overflow:visible; flex:none;}
+@keyframes fxm-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+.fxm-line{ display:flex; align-items:center; gap:12px 16px; flex-wrap:wrap;}
+.fxm-note{ margin:0; color:var(--fx-muted); font-size:13px; line-height:1.6;}
+.fxm-line .fxm-grow{ flex:1; min-width:0;}
+.fxm-banner:empty{ display:none;}
+.fxm-banner{ display:flex; flex-direction:column; gap:8px;}
+.fx-segmented .range-btn{ min-width:56px;}
+/* KPI tiles */
+.fxm-kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;}
+.fxm-kpi{ display:flex; flex-direction:column; gap:6px; min-width:0; padding:16px 18px; border:1px solid var(--fx-line-card); border-radius:var(--fx-r-card);}
+.fxm-kpi span{ color:var(--fx-muted); font-size:13px;}
+.fxm-kpi b{ font-size:26px; font-weight:600; line-height:1.25; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;}
+.fxm-kpi i{ font-style:normal; color:var(--fx-faint); font-size:12px;}
+.fxm-kpi .fx-skeleton{ height:30px; width:60%;}
+/* Cards, charts */
+.fxm-card{ display:flex; flex-direction:column; gap:16px; padding:18px 20px; border:1px solid var(--fx-line-card); border-radius:var(--fx-r-card); background:transparent;}
+.fxm-card h2{ margin:0; font-size:15px; font-weight:600;}
+.fxm-card-head{ display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
+.fxm-card-head .fxm-grow{ flex:1;}
+.fxm-legend{ display:inline-flex; align-items:center; gap:6px; color:var(--fx-muted); font-size:12px;}
+.fxm-legend::before{ content:""; width:10px; height:10px; border-radius:3px; background:var(--fx-action);}
+.fxm-legend.out::before{ background:#e0a24b;}
+.fxm-bars{ display:flex; align-items:flex-end; gap:clamp(3px,1.6%,18px); height:200px; padding-bottom:4px; border-bottom:1px solid var(--fx-line-card);}
+.fxm-bar{ flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;}
+.fxm-bar-stack{ width:100%; max-width:44px; display:flex; flex-direction:column; gap:2px; min-height:2px;}
+.fxm-bar-out{ background:#e0a24b; border-radius:4px 4px 0 0;}
+.fxm-bar-in{ background:var(--fx-action); border-radius:0 0 2px 2px;}
+.fxm-bar-stack>:only-child{ border-radius:4px 4px 2px 2px;}
+.fxm-bar-stack>:is(.fxm-bar-in,.fxm-bar-out):first-child:not(:only-child){ border-radius:4px 4px 0 0;}
+.fxm-axis{ display:flex; gap:clamp(3px,1.6%,18px); margin-top:-6px;}
+.fxm-axis span{ flex:1; min-width:0; text-align:center; color:var(--fx-faint); font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:visible;}
+.fxm-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+/* Tables (users share) */
+.fxm-table{ border:1px solid var(--fx-line-card); border-radius:var(--fx-r-card); overflow:hidden;}
+.fxm-table>h2{ margin:0; padding:14px 16px; background:var(--fx-panel); font-size:15px; font-weight:600;}
+.fxm-table>.fxm-table-sub{ margin:0; padding:0 16px 12px; background:var(--fx-panel); color:var(--fx-muted); font-size:12px;}
+.fxm-row{ display:grid; align-items:center; gap:16px; min-height:52px; padding:6px 16px; border-top:1px solid var(--fx-line); font-size:14px; font-variant-numeric:tabular-nums;}
+.fxm-row.head{ min-height:36px; padding-block:0; background:var(--fx-panel); color:var(--fx-faint); font-size:12px;}
+.fxm-table>h2+.fxm-row.head{ border-top:0;}
+.fxm-row>*{ min-width:0; overflow-wrap:anywhere;}
+.fxm-row.users{ grid-template-columns:2fr 1fr 1fr 2fr;}
+.fxm-row.svc{ grid-template-columns:2fr 1fr 3fr;}
+.fxm-row .muted{ color:var(--fx-muted);}
+.fxm-share{ display:flex; align-items:center; gap:10px;}
+.fxm-share-track{ flex:1; height:6px; border-radius:var(--fx-r-pill); background:var(--fx-selected); overflow:hidden;}
+.fxm-share-track i{ display:block; height:100%; background:var(--fx-action); border-radius:inherit;}
+.fxm-share-pct{ width:44px; text-align:right; color:var(--fx-muted);}
+.fxm-empty{ padding:28px 16px; text-align:center; color:var(--fx-muted); font-size:14px; border-top:1px solid var(--fx-line);}
+.fxm-empty strong{ display:block; color:var(--fx-text); font-weight:500; margin-bottom:4px;}
+.fxm-skel-row{ display:grid; grid-template-columns:2fr 1fr 1fr; gap:16px; padding:18px 16px; border-top:1px solid var(--fx-line);}
+.fxm-skel-row .fx-skeleton{ height:14px;}
+.fxm-models{ border:1px solid var(--fx-line-card); border-radius:var(--fx-r-card);}
+.fxm-models>summary{ display:flex; align-items:center; min-height:44px; padding:0 16px; color:var(--fx-text-2); font-size:14px; cursor:pointer; list-style:none;}
+.fxm-models>summary::-webkit-details-marker{ display:none;}
+.fxm-models>summary::before{ content:""; width:6px; height:6px; margin-right:10px; border-right:1.8px solid currentColor; border-bottom:1.8px solid currentColor; transform:rotate(-45deg); transition:transform var(--fx-dur-base) var(--fx-ease-base);}
+.fxm-models[open]>summary::before{ transform:rotate(45deg);}
+.fxm-row.models{ grid-template-columns:2fr 1fr 1fr 1fr;}
+
+
+.fxm-sub-meta{ margin:0; color:var(--fx-muted); font-size:13px; line-height:1.6;}
+
+
+.fxm-dot{ display:inline-block; flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:var(--fx-faint);}
+.fxm-dot[data-tone=good]{ background:var(--fx-good);}
+.fxm-dot[data-tone=warn]{ background:var(--fx-warning);}
+.fxm-dot[data-tone=danger]{ background:var(--fx-danger);}
+.fxm-status{ display:inline-flex; align-items:center; gap:8px; color:var(--fx-muted);}
+.fxm-status[data-tone=good]{ color:var(--fx-good-text);}
+.fxm-status[data-tone=warn]{ color:var(--fx-warning-text);}
+.fxm-status[data-tone=danger]{ color:var(--fx-danger-text);}
+/* Server */
+.fxm-server-title{ display:flex; flex-direction:column; gap:3px; min-width:0;}
+.fxm-server-title strong{ font-size:16px; font-weight:600;}
+.fxm-server-title .refresh{ padding:0; margin:0; text-align:left; color:var(--fx-muted); font-size:13px;}
+.fxm-meters{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;}
+.fxm-meter{ display:flex; flex-direction:column; gap:10px; min-width:0; padding:16px 18px; border:1px solid var(--fx-line-card); border-radius:var(--fx-r-card);}
+.fxm-meter-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.fxm-meter-top span{ color:var(--fx-muted); font-size:13px;}
+.fxm-meter-top b{ font-size:24px; font-weight:600; font-variant-numeric:tabular-nums;}
+.fxm-meter small{ color:var(--fx-faint); font-size:12px; font-variant-numeric:tabular-nums;}
+.fxm-track{ height:6px; border-radius:var(--fx-r-pill); background:var(--fx-selected); overflow:hidden;}
+.fxm-track i{ display:block; width:0; height:100%; border-radius:inherit; background:var(--fx-good); transition:width var(--fx-dur-enter) var(--fx-ease-enter),background-color var(--fx-dur-base);}
+.fxm-track[data-level=warn] i{ background:var(--fx-warning);}
+.fxm-track[data-level=danger] i{ background:var(--fx-danger);}
+.fxm-warn{ margin:0; font-size:12px; line-height:1.5;}
+.fxm-warn:empty{ display:none;}
+.fxm-warn[data-level=warn]{ color:var(--fx-warning-text);}
+.fxm-warn[data-level=danger]{ color:var(--fx-danger-text);}
+.fxm-net{ display:flex; flex-direction:column; gap:6px; font-variant-numeric:tabular-nums;}
+.fxm-net div{ display:flex; justify-content:space-between; gap:8px; font-size:15px; font-weight:600;}
+.fxm-net div span{ color:var(--fx-muted); font-weight:400; font-size:13px;}
+@media (max-width:899px) {
+  .fxm-page{ padding:calc(6px + env(safe-area-inset-top,0px)) 12px 24px; gap:12px;}
+  .fxm-page .view.active>.content{ gap:12px;}
+  .fxm-page .fx-admin-head{ gap:8px;}
+  .fxm-page .fx-admin-head h1{ height:44px; padding-left:40px; line-height:44px;}
+  .fxm-kpis,.fxm-meters{ grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:719px) {
+  .fxm-line .fx-segmented{ width:100%;}
+  .fxm-line .fx-segmented>button{ flex:1;}
+  .fxm-kpi{ padding:10px 12px;}
+  .fxm-kpi b{ font-size:22px;}
+  .fxm-card{ padding:12px;}
+  .fxm-bars{ height:160px;}
+  .fxm-row.head{ display:none;}
+  .fxm-row.users{ grid-template-columns:1fr auto; gap:4px 12px; padding:10px 12px;}
+  .fxm-row.users .fxm-share{ grid-column:1/-1;}
+  .fxm-row.users .calls::after{ content:" 次调用"; color:var(--fx-faint);}
+    .fxm-row.svc{ grid-template-columns:1fr auto; gap:4px 12px; padding:12px 16px;}
+  .fxm-row.svc>:nth-child(3){ grid-column:1/-1; color:var(--fx-muted); font-size:13px;}
+  .fxm-row.models{ grid-template-columns:1fr 1fr 1fr;}
+  .fxm-row.models>:first-child{ grid-column:1/-1; font-weight:500;}
+  .fxm-server-line .fx-btn{ width:100%;}
+}
+@media (prefers-reduced-motion:reduce) { .fxm-page .view.active{ animation:none;} .fxm-track i{ transition:none;} }
+/* Usage page: Chat / Agent scopes, one stats card. */
+.fxm-scope{ display:flex; flex-direction:column; gap:24px;}
+.fxm-stats-title h2{ margin:0;}
+.fxm-stats-title .fxm-note{ margin-top:2px; font-size:12px;}
+.fxm-chart,.fxm-breakdown{ display:flex; flex-direction:column; gap:12px;}
+.fxm-chart h3,.fxm-breakdown h3{ margin:0; font-size:14px; font-weight:600;}
+.fxm-kpis{ grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:899px) {
+  .fxm-scope{ gap:16px;}
+  .fxm-kpis{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+  .fxm-kpi{ padding:12px;}
+  .fxm-kpi b{ font-size:20px;}
+  .fxm-stats .fxm-card-head>.fx-segmented{ flex:1;}
+  .fxm-stats .fxm-card-head>.fx-segmented{ flex-basis:100%;}
+  .fxm-stats .fx-segmented>button{ flex:1;}
+}
+/* ---- scroll constraints (block 2) ---- */
+html,body{height:100%;overflow:hidden;overscroll-behavior-y:contain}
+.app{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.page-header{flex:0 0 auto}
+.view.active{display:flex;flex:1;min-height:0;overflow:hidden;flex-direction:column}
+.view.active>.content{height:auto;width:100%;min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.task-list{overscroll-behavior:contain;touch-action:pan-y}
+</style>
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta name="fanxin-frontend-version" content="2026.12.04.1">
+</template>
+<template data-fx-body>
+<div id="overlay" class="overlay" onclick="closeNav()"></div>
+<aside id="drawer" class="drawer" aria-label="主导航">
+  <div class="drawer-top"><a class="drawer-title" href="/bots"><img class="fanxin-mark" src="/logo.png" alt="" width="24" height="24" aria-hidden="true">繁星</a></div><nav class="workspace-nav" aria-label="主导航"><a class="menu-item" href="/bots">Bot</a><a class="menu-item" href="/machines">机器</a></nav>
+  <div class="side-bottom">
+    <a id="settingsLink" class="menu-item" href="/apis" hidden>API</a><a class="menu-item active" href="/monitor">监控</a>
+    <div class="side-divider"></div><button id="userLine" class="userline" type="button" aria-label="账号"><span class="user-avatar">?</span><span class="user-copy"><span class="user-name">正在读取…</span><span class="user-role"></span></span><span class="user-chevron">›</span></button>
+  </div>
+</aside>
+<main class="app fxm-app">
+<div class="fxm-page">
+<div id="adminHead"></div>
+<section id="usageView" class="view active" role="tabpanel" aria-label="用量"><div class="content">
+  <div id="statsScope" class="fxm-scope">
+  <section class="fxm-card fxm-stats" aria-labelledby="statsTitle"><div class="fxm-card-head"><div class="fxm-grow fxm-stats-title"><h2 id="statsTitle">用量统计</h2><p class="fxm-note">繁星服务器记录的调用和 Token（目前只有 Chat），可按用户查看</p></div><button id="usageRefresh" class="fx-btn fx-btn-ghost fx-btn-sm" type="button" onclick="refreshUsage()">刷新</button><div class="fx-segmented" role="group" aria-label="时间范围"><button class="range-btn" type="button" data-range="today" aria-pressed="false" onclick="selectRange('today')">今天</button><button class="range-btn" type="button" data-range="7d" aria-pressed="true" onclick="selectRange('7d')">7 天</button><button class="range-btn" type="button" data-range="30d" aria-pressed="false" onclick="selectRange('30d')">30 天</button><button class="range-btn" type="button" data-range="all" aria-pressed="false" onclick="selectRange('all')">全部</button></div></div>
+  <div id="usageBanner" class="fxm-banner" role="status"></div>
+  <div id="myUsage" class="fxm-kpis" aria-live="polite"></div>
+  <p id="usageNote" class="fxm-note" hidden></p>
+  <section id="usageChart" class="fxm-chart" aria-labelledby="usageChartTitle" hidden></section>
+  <section id="usageBreakdown" class="fxm-breakdown" aria-labelledby="breakdownTitle" hidden><div class="fxm-card-head"><h3 id="breakdownTitle" class="fxm-grow">明细</h3><div id="breakdownTabs" class="fx-segmented" role="group" aria-label="明细方式" hidden><button type="button" data-breakdown="users" aria-pressed="true" onclick="selectBreakdown('users')">按用户</button><button type="button" data-breakdown="models" aria-pressed="false" onclick="selectBreakdown('models')">按模型</button></div></div><div id="adminUsage"></div><div id="usageModels" class="fxm-table" hidden><div id="usageModelRows"></div></div></section>
+  </section>
+  </div>
+</div></section>
+<section id="vpsView" class="view" role="tabpanel" aria-label="服务器"><div class="content">
+  <div class="fxm-line fxm-server-line"><div class="fxm-server-title fxm-grow"><strong>服务器</strong><span id="refresh" class="refresh" role="status" aria-live="polite">读取中…</span></div></div>
+  <div id="vpsMessage" class="fxm-banner"></div>
+  <div class="fxm-meters">
+    <div class="fxm-meter"><div class="fxm-meter-top"><span>CPU</span><b id="cpu">—</b></div><div class="fxm-track" role="meter" aria-label="CPU 使用率" aria-valuemin="0" aria-valuemax="100"><i id="cpuBar"></i></div><small id="load">负载 —</small><p id="cpuWarn" class="fxm-warn"></p></div>
+    <div class="fxm-meter"><div class="fxm-meter-top"><span>内存</span><b id="memory">—</b></div><div class="fxm-track" role="meter" aria-label="内存使用率" aria-valuemin="0" aria-valuemax="100"><i id="memoryBar"></i></div><small id="memoryDetail">—</small><p id="memoryWarn" class="fxm-warn"></p></div>
+    <div class="fxm-meter"><div class="fxm-meter-top"><span>磁盘</span><b id="disk">—</b></div><div class="fxm-track" role="meter" aria-label="磁盘使用率" aria-valuemin="0" aria-valuemax="100"><i id="diskBar"></i></div><small id="diskDetail">—</small><p id="diskWarn" class="fxm-warn"></p></div>
+    <div class="fxm-meter"><div class="fxm-meter-top"><span>网络</span></div><div class="fxm-net"><div><span>上行 ↑</span><b id="upload">—</b></div><div><span>下行 ↓</span><b id="download">—</b></div></div></div>
+  </div>
+  <section class="fxm-table" aria-labelledby="svcTitle"><h2 id="svcTitle">服务</h2><div id="services"><div class="fxm-skel-row fx-skeleton-delay"><span class="fx-skeleton"></span><span class="fx-skeleton"></span><span class="fx-skeleton"></span></div><div class="fxm-skel-row fx-skeleton-delay"><span class="fx-skeleton"></span><span class="fx-skeleton"></span><span class="fx-skeleton"></span></div></div></section>
+</div></section>
+</div>
+</main>
+<!-- FANXIN_UI_SHELL_START -->
+<script src="/ui/shell.js?v=8b0753cb69e8" data-fanxin-shell></script>
+<!-- FANXIN_UI_SHELL_END -->
+<script>
+const $=id=>document.getElementById(id);const drawer=$("drawer"),overlay=$("overlay"),taskList=$("taskList"),userLine=$("userLine");let me=null,activeTab="usage",vpsTimer=null,visibilityPaused=document.visibilityState==="hidden",usageGeneration=0,usageAbort=null,usageRange="today";
+function toggleNav(){if(window.FanxinUI)return drawer.classList.contains("on")?window.FanxinUI.closeNavigation():window.FanxinUI.openNavigation();const open=!drawer.classList.contains("on");drawer.classList.toggle("on",open);overlay.classList.toggle("on",open);document.querySelector(".nav-toggle")?.setAttribute("aria-expanded",String(open))}function closeNav(){window.FanxinUI?.closeNavigation();drawer.classList.remove("on");overlay.classList.remove("on");document.querySelector(".nav-toggle")?.setAttribute("aria-expanded","false")}
+window.addEventListener("pagehide", closeNav);
+ 
+function navigationCacheKey(url){if(url==="/api/me")return"fanxin_nav_me_v1";return null}
+function readNavigationCache(url){try{const key=navigationCacheKey(url),cached=key&&JSON.parse(sessionStorage.getItem(key)||"null");if(!cached||Date.now()-Number(cached.savedAt)>60_000)return null;return new Response(cached.body,{status:200,headers:{"Content-Type":"application/json"}})}catch{return null}}
+function cacheNavigationResponse(url,response){const key=navigationCacheKey(url);if(!key||!response.ok)return;response.clone().text().then(body=>sessionStorage.setItem(key,JSON.stringify({savedAt:Date.now(),body}))).catch(()=>{})}
+async function api(url,options={}){const method=String(options.method||"GET").toUpperCase(),cached=method==="GET"?readNavigationCache(url):null;if(cached)return cached;const r=await fetch(url,{cache:"no-store",...options});if(method==="GET")cacheNavigationResponse(url,r);if(r.status===401){location.href="/login";throw new Error("login")}return r}
+async function loadMe(){const r=await api("/api/me");if(!r.ok)return;me=await r.json();window.FanxinUI.setAccount(me);const role=me.is_admin?"管理员":"普通用户";$("settingsLink").hidden=!me.is_admin;if(!me.is_admin&&activeTab==="vps")selectTab("usage")}
+let conversationCursor=null,conversationLoading=false,conversationItems=[];
+function number(value){return Number(value||0).toLocaleString("zh-CN")}
+function compact(value){const n=Number(value||0);return n>=1e6?(n/1e6).toFixed(2)+"M":n.toLocaleString("zh-CN")}
+function el(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!=null)node.textContent=text;return node}
+function usageEmpty(text){return el("div","fxm-empty",text)}
+const usageRanges=["today","7d","30d","all"],rangeNames={today:"今天",["7d"]:"过去 7 天",["30d"]:"过去 30 天",all:"全部时间"};
+let usageData={me:null,users:null,meFailed:false,usersFailed:false},usageErrors=new Map();
+function selectRange(range){if(!usageRanges.includes(range))return;document.querySelectorAll(".range-btn[data-range]").forEach(button=>{const selected=button.dataset.range===range;button.classList.toggle("active",selected);button.setAttribute("aria-pressed",String(selected))});const url=new URL(location.href);url.searchParams.set("range",range);history.replaceState(null,"",url);loadUsage(range)}
+function usageTokens(item){return item?.tokens||{input_tokens:0,output_tokens:0,total_tokens:0}}
+function usageSources(){if(me?.is_admin&&Array.isArray(usageData.users)&&!usageData.usersFailed)return usageData.users;if(usageData.me&&(!me?.is_admin||usageData.usersFailed))return[usageData.me];return null}
+function sumUsage(list){const total={calls:0,failed:0,unmetered:0,input:0,output:0,complete:true};list.forEach(d=>{total.calls+=(d.metered_calls||0)+(d.unmetered_calls||0)+(d.failed_calls||0)+(d.cancelled_calls||0);total.failed+=d.failed_calls||0;total.unmetered+=d.unmetered_calls||0;total.input+=d.input_tokens||0;total.output+=d.output_tokens||0;if(d.usage_complete===false)total.complete=false});return total}
+function dailySeries(list){const map=new Map();list.forEach(d=>{if(!Array.isArray(d.daily))return;d.daily.forEach(day=>{const key=String(day?.date||"");if(!key)return;const row=map.get(key)||{date:key,input:0,output:0};row.input+=Number(day.input_tokens)||0;row.output+=Number(day.output_tokens)||0;map.set(key,row)})});return[...map.values()].sort((a,b)=>a.date<b.date?-1:1)}
+function dayLabel(date){const match=/^\d{4}-(\d{2})-(\d{2})/.exec(date);return match?`${Number(match[1])}/${Number(match[2])}`:date}
+function kpiNumber(value){const n=Number(value||0);return n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e4?(n/1e3).toFixed(1)+"K":n.toLocaleString("zh-CN")}
+function kpiTile(label,value,hint,exact){const tile=el("div","fxm-kpi");const name=el("span","",label),big=el("b","",value),note=el("i","",hint);if(exact!=null)big.title=number(exact);tile.append(name,big,note);return tile}
+function renderKpis(sources){
+  const box=$("myUsage");box.replaceChildren();
+  if(!sources){
+    if(usageData.meFailed||usageData.usersFailed){[["调用次数","失败 — · 未计量 —"],["输入 Token","已计量调用"],["输出 Token","已计量调用"]].forEach(([label,hint])=>box.append(kpiTile(label,"—",hint)));return}
+    box.classList.add("fx-skeleton-delay");for(let index=0;index<3;index++){const tile=el("div","fxm-kpi");tile.append(el("span",""," "),el("span","fx-skeleton"),el("i",""," "));box.append(tile)}return;
+  }
+  box.classList.remove("fx-skeleton-delay");
+  const total=sumUsage(sources);
+  box.append(kpiTile("调用次数",number(total.calls),`失败 ${number(total.failed)} · 未计量 ${number(total.unmetered)}`),kpiTile("输入 Token",kpiNumber(total.input),"已计量调用",total.input),kpiTile("输出 Token",kpiNumber(total.output),"已计量调用",total.output));
+  const note=$("usageNote");note.hidden=total.complete;note.textContent=total.complete?"":"部分调用的 Provider 未返回 usage，Token 数仅包含已计量的部分。";
+}
+function renderChart(sources){
+  const section=$("usageChart");section.replaceChildren();
+  const series=sources?dailySeries(sources):[];const max=Math.max(0,...series.map(d=>d.input+d.output));
+  section.hidden=!series.length||max<=0;if(section.hidden)return;
+  const head=el("div","fxm-card-head"),title=el("h3","fxm-grow","每天的 Token");title.id="usageChartTitle";
+  head.append(title,el("span","fxm-legend","输入"),el("span","fxm-legend out","输出"));
+  const bars=el("div","fxm-bars");bars.setAttribute("role","img");bars.setAttribute("aria-label",`${rangeNames[usageRange]||""}每天的输入和输出 Token 堆叠柱状图，共 ${series.length} 天，单日最高 ${number(max)}`);
+  const axis=el("div","fxm-axis");axis.setAttribute("aria-hidden","true");const step=Math.ceil(series.length/8);
+  const table=el("table","fxm-sr"),body=el("tbody"),headRow=el("tr");["日期","输入 Token","输出 Token"].forEach(text=>headRow.append(el("th","",text)));const thead=el("thead");thead.append(headRow);table.append(thead,body);
+  series.forEach((day,index)=>{
+    const bar=el("div","fxm-bar"),stack=el("div","fxm-bar-stack");stack.style.height=Math.max(2,(day.input+day.output)/max*100)+"%";bar.title=`${dayLabel(day.date)}  输入 ${number(day.input)} · 输出 ${number(day.output)}`;
+    if(day.output>0){const out=el("div","fxm-bar-out");out.style.flex=String(day.output);stack.append(out)}
+    if(day.input>0||day.output<=0){const inp=el("div","fxm-bar-in");inp.style.flex=String(Math.max(day.input,0.0001));stack.append(inp)}
+    bar.append(stack);bars.append(bar);
+    axis.append(el("span","",index%step===0?dayLabel(day.date):""));
+    const row=el("tr");row.append(el("td","",dayLabel(day.date)),el("td","",number(day.input)),el("td","",number(day.output)));body.append(row);
+  });
+  section.append(head,bars,axis,table);
+}
+function shareRow(user,sum){
+  const row=el("div","fxm-row users");row.setAttribute("role","row");
+  const share=sum>0?(user.total_tokens||0)/sum:0,percent=Math.round(share*100);
+  const bar=el("div","fxm-share"),track=el("span","fxm-share-track"),fill=el("i");fill.style.width=(share*100)+"%";track.append(fill);bar.append(track,el("span","fxm-share-pct",sum>0?percent+"%":"—"));
+  const calls=el("span","calls",number((user.metered_calls||0)+(user.unmetered_calls||0)+(user.failed_calls||0)+(user.cancelled_calls||0)));
+  row.append(el("span","",window.FanxinUI.displayName(user.username)||"—"),calls,el("span","",compact(user.total_tokens)),bar);
+  return row;
+}
+function renderUserTable(sources){
+  const box=$("adminUsage");box.replaceChildren();
+  if(!me?.is_admin)return;
+  const table=el("section","fxm-table");table.setAttribute("aria-label","用户用量");
+  const head=el("div","fxm-row head users");head.setAttribute("role","row");["用户","调用","Token","占比"].forEach(text=>head.append(el("span","",text)));
+  table.append(head);box.append(table);
+  if(usageData.usersFailed)return table.append(usageEmpty("用户用量暂时读取不到。"));
+  if(!Array.isArray(usageData.users)){const skeleton=el("div","fx-skeleton-delay");for(let index=0;index<2;index++){const row=el("div","fxm-skel-row");row.append(el("span","fx-skeleton"),el("span","fx-skeleton"),el("span","fx-skeleton"));skeleton.append(row)}return table.append(skeleton)}
+  const users=[...usageData.users].sort((a,b)=>(b.total_tokens||0)-(a.total_tokens||0)),sum=users.reduce((value,user)=>value+(user.total_tokens||0),0);
+  const calls=users.reduce((value,user)=>value+(user.metered_calls||0)+(user.unmetered_calls||0)+(user.failed_calls||0)+(user.cancelled_calls||0),0);
+  if(!users.length||!calls){const empty=usageEmpty("");empty.innerHTML="<strong>这个时间范围内还没有调用记录</strong>可以选择更长的时间范围查看。";return table.append(empty)}
+  users.forEach(user=>table.append(shareRow(user,sum)));
+}
+function renderModels(sources){
+  const rows=$("usageModelRows");rows.replaceChildren();
+  const map=new Map();(sources||[]).forEach(d=>(d.models||[]).forEach(item=>{const key=`${item.provider} · ${item.model}`,tokens=usageTokens(item),row=map.get(key)||{name:key,input:0,output:0,total:0};row.input+=tokens.input_tokens||0;row.output+=tokens.output_tokens||0;row.total+=tokens.total_tokens||0;map.set(key,row)}));
+  usageModelCount=map.size;if(!map.size){rows.append(usageEmpty("这个时间范围内还没有按模型的记录。"));return}
+  const head=el("div","fxm-row head models");["模型","输入","输出","合计"].forEach(text=>head.append(el("span","",text)));rows.append(head);
+  [...map.values()].sort((a,b)=>b.total-a.total).forEach(item=>{const row=el("div","fxm-row models");row.append(el("span","",item.name),el("span","",number(item.input)),el("span","",number(item.output)),el("span","",number(item.total)));rows.append(row)});
+}
+function renderUsageBanner(){
+  const banner=$("usageBanner");banner.replaceChildren();
+  const entries=[...usageErrors.entries()];
+  if(entries.length>1)banner.append(window.FanxinUI.alertBanner({title:"部分用量数据读取失败",text:entries.map(([title])=>title).join("、")+"。请检查网络连接后重试。",tone:"danger",actionLabel:"重新加载",onAction:()=>loadUsage(usageRange,true)}));
+  else entries.forEach(([title,retry])=>banner.append(window.FanxinUI.alertBanner({title,text:"请检查网络连接后重试。",tone:"danger",actionLabel:"重新加载",onAction:retry})));
+}
+let usageModelCount=0,usageBreakdownMode="users";
+function selectBreakdown(mode){usageBreakdownMode=mode==="models"?"models":"users";renderBreakdown()}
+// Admins switch between users and models; everyone else only has their own per-model rows.
+function renderBreakdown(){
+  const admin=!!me?.is_admin,mode=admin?usageBreakdownMode:"models",section=$("usageBreakdown");
+  $("breakdownTabs").hidden=!admin;$("breakdownTitle").textContent=admin?"明细":"按模型";
+  document.querySelectorAll("#breakdownTabs [data-breakdown]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.breakdown===mode)));
+  $("adminUsage").hidden=mode!=="users";$("usageModels").hidden=mode!=="models";
+  section.hidden=admin?false:!usageModelCount;
+}
+function renderUsageDashboard(){const sources=usageSources();usageModelCount=0;renderKpis(sources);renderChart(sources);renderUserTable(sources);renderModels(sources);renderBreakdown()}
+async function loadMyUsage(range,generation,controller){
+  usageErrors=new Map();renderUsageBanner();usageData.me=null;usageData.meFailed=false;renderUsageDashboard();
+  try{const response=await api(`/api/usage/me?range=${encodeURIComponent(range)}`,{signal:controller.signal});if(!response.ok)throw new Error("Token 用量接口异常");const data=await response.json();if(generation!==usageGeneration)return;usageData.me=data;renderUsageDashboard()}
+  catch(error){if(error.name==="AbortError"||generation!==usageGeneration)return;usageData.meFailed=true;usageErrors.set("Token 用量读取失败",()=>loadUsage(range));renderUsageBanner();renderUsageDashboard()}
+}
+
+function refreshUsage(){return loadUsage(usageRange,true)}
+function renderAdminUsageLoading(){if(!me?.is_admin)return;usageData.users=null;usageData.usersFailed=false;renderUsageDashboard()}
+async function renderAdminUsage(range,generation){
+  if(!me?.is_admin)return;
+  renderAdminUsageLoading();
+  try{const response=await api(`/api/admin/usage/users?range=${encodeURIComponent(range)}`);if(!response.ok)throw new Error("管理员用量接口异常");const data=await response.json();if(generation!==usageGeneration)return;usageData.users=Array.isArray(data.users)?data.users:[];renderUsageDashboard()}
+  catch(error){if(generation!==usageGeneration||error.name==="AbortError")return;usageData.usersFailed=true;usageErrors.set("用户用量读取失败",()=>loadUsage(range));renderUsageBanner();renderUsageDashboard()}
+}
+
+async function loadUsage(range,force=false){
+  usageRange=range;
+  const refreshButton=$("usageRefresh");refreshButton.disabled=true;refreshButton.textContent="刷新中…";
+  const generation=++usageGeneration;
+  if(usageAbort)usageAbort.abort();
+  const controller=new AbortController();usageAbort=controller;
+  document.querySelectorAll(".range-btn[data-range]").forEach(b=>{const selected=b.dataset.range===range;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected))});
+  try{await Promise.all([loadMyUsage(range,generation,controller),renderAdminUsage(range,generation)])}
+  finally{if(generation===usageGeneration){refreshButton.disabled=false;refreshButton.textContent="刷新"}}
+}
+
+let adminHead=null,serverUptimeText="",monitorState=null,gatewayMs=null;
+function tabKeyOf(tab){return tab==="vps"?"server":"usage"}
+function mountAdminTabs(initialTab){
+  if(!window.FanxinUI?.adminTabs)return;
+  adminHead=window.FanxinUI.adminTabs("#adminHead",tabKeyOf(initialTab),{onSelect(key){if(key==="usage"||key==="server"){selectTab(key==="server"?"vps":"usage");return false}}});
+}
+function selectTab(tab){
+  if(tab==="vps"&&!me?.is_admin){tab="usage"}
+  activeTab=tab;
+  $("usageView").classList.toggle("active",tab==="usage");$("vpsView").classList.toggle("active",tab==="vps");
+  adminHead?.setActive(tabKeyOf(tab));
+  const url=new URL(location.href);url.searchParams.set("tab",tab);history.replaceState(null,"",url);
+  if(tab==="vps")startVpsPolling();else stopVpsPolling();
+}
+function limitTabsToUsage(){
+  if(!adminHead)return;
+  adminHead.querySelectorAll("a[data-fx-admin-tab]").forEach(a=>{if(a.dataset.fxAdminTab!=="usage")a.remove()});
+  const title=adminHead.querySelector("h1");if(title)title.textContent="用量";
+}
+function startVpsPolling(){if(!me?.is_admin||visibilityPaused)return;if(vpsTimer)return;updateAll();vpsTimer=setInterval(updateAll,5000)}function stopVpsPolling(){if(vpsTimer){clearInterval(vpsTimer);vpsTimer=null}}
+function level(percent){return percent>=90?"danger":percent>=70?"warn":"good"}
+const meterWarnings={cpu:{warn:"CPU 使用率偏高",danger:"CPU 使用率过高，服务可能变慢"},memory:{warn:"内存使用偏高",danger:"内存即将耗尽，建议检查进程或扩容"},disk:{warn:"磁盘使用偏高，建议清理日志",danger:"磁盘空间严重不足，请尽快清理或扩容"}};
+function setMeter(id,value){
+  const percent=Math.max(0,Math.min(100,Number(value)||0)),bar=$(id+"Bar"),track=bar.parentElement,state=level(percent),warning=$(id+"Warn");
+  bar.style.width=percent+"%";track.dataset.level=state;track.setAttribute("aria-valuenow",String(Math.round(percent)));track.setAttribute("aria-valuetext",percent+"%");
+  $(id).textContent=Number(percent.toFixed(1))+"%";
+  warning.dataset.level=state;warning.textContent=state==="good"?"":meterWarnings[id][state];
+}
+function statusNode(tone,text){const node=el("span","fxm-status",""),dot=el("span","fxm-dot");dot.setAttribute("aria-hidden","true");dot.dataset.tone=tone;node.dataset.tone=tone;node.append(dot,document.createTextNode(text));return node}
+function serviceRow(name,tone,status,detail){const row=el("div","fxm-row svc");row.setAttribute("role","row");row.append(el("span","",name),statusNode(tone,status),el("span","muted",detail));return row}
+function renderServices(){
+  const box=$("services");if(!monitorState)return;box.replaceChildren();
+  box.append(serviceRow("Gateway","good","正常",gatewayMs==null?"接口响应正常":`响应 ${gatewayMs} ms`));
+}
+async function updateMonitor(){
+  try{
+    const started=performance.now(),response=await api("/api/monitor");
+    if(response.status===403){location.href="/bots";return false}
+    if(!response.ok)throw new Error("监控接口异常");
+    const data=await response.json(),s=data.server;gatewayMs=Math.round(performance.now()-started);
+    setMeter("cpu",s.cpu_percent);$("load").textContent=`负载 ${s.load["1m"]} / ${s.load["5m"]} / ${s.load["15m"]}`;
+    setMeter("memory",s.memory_percent);$("memoryDetail").textContent=`${s.memory_used} / ${s.memory_total} · Swap ${s.swap_used} / ${s.swap_total}`;
+    setMeter("disk",s.disk_percent);$("diskDetail").textContent=`${s.disk_used} / ${s.disk_total}`;
+    $("upload").textContent=s.network.upload_speed;$("download").textContent=s.network.download_speed;
+    serverUptimeText=s.uptime||"";monitorState={server:s};
+    renderServices();
+    return true
+  }catch{
+    return false
+  }
+}
+function setRefreshStatus(ok){
+  const refresh=$("refresh"),uptime=serverUptimeText?`已运行 ${serverUptimeText} · `:"";
+  refresh.textContent=ok?`${uptime}更新于 ${new Date().toLocaleTimeString("zh-CN",{hour12:false})} · 每 5 秒刷新`:"更新失败 · 每 5 秒自动重试";
+}
+function renderVpsMessage(ok){
+  const box=$("vpsMessage");box.replaceChildren();
+  if(!ok&&!monitorState){$("services").replaceChildren(usageEmpty("暂时读取不到服务状态"))}
+  if(!ok)box.append(window.FanxinUI.alertBanner({title:"无法读取服务器状态",text:"请检查网络连接或稍后再试，页面会每 5 秒自动重试。",tone:"danger",actionLabel:"立即重试",onAction:()=>updateAll()}));
+}
+async function updateAll(){
+  if(activeTab!=="vps"||!me?.is_admin)return false;
+  const ok=await updateMonitor();setRefreshStatus(ok);renderVpsMessage(ok);return ok
+}
+let conversationSearchTimer=null;document.addEventListener("keydown",event=>{if(event.key==="Escape")closeNav()});document.addEventListener("visibilitychange",()=>{visibilityPaused=document.visibilityState==="hidden";if(visibilityPaused)stopVpsPolling();else if(activeTab==="vps")startVpsPolling()});
+const initial=new URLSearchParams(location.search).get("tab"),initialRange=new URLSearchParams(location.search).get("range");
+mountAdminTabs(initial==="vps"?"vps":"usage");
+$("vpsView").querySelector(".fxm-server-title").append($("refresh"));
+renderUsageDashboard();
+loadMe().then(()=>{if(!me?.is_admin)limitTabsToUsage();const range=usageRanges.includes(initialRange)?initialRange:"7d";document.querySelectorAll(".range-btn[data-range]").forEach(b=>{const selected=b.dataset.range===range;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected))});loadUsage(range);selectTab(initial==="vps"?"vps":"usage")});
+</script>
+
+</template>
+</template>
+<script src="/ui/host.js?v=820293901c2e" data-fx-host></script>
+</body></html>

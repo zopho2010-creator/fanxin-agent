@@ -1,0 +1,710 @@
+/* The same tokens and shell are embedded in every Fanxin document. */
+:root {
+  color-scheme: dark;
+  /* Surfaces */
+  --fx-bg:#0a0a0a; --fx-panel:#0f0f0f; --fx-sidebar:var(--fx-panel); --fx-rail:var(--fx-rail); --fx-surface:#141414; --fx-hover:#1a1a1a; --fx-selected:#222222; --fx-raised:var(--fx-hover);
+  /* Lines */
+  --fx-line:#1f1f1f; --fx-line-card:#262626; --fx-line-control:#2e2e2e;
+  /* Text */
+  --fx-text:#ededed; --fx-text-2:#c8c8c8; --fx-muted:#9a9a9a; --fx-faint:#7a7a7a; --fx-on-action:#0a0a0a;
+  /* Accent and status: black and white; only warning and danger keep colour */
+  --fx-action:#f2f2f2; --fx-accent:#ffffff; --fx-accent-soft:#262626; --fx-avatar-bg:#262626; --fx-avatar-text:#ededed;
+  --fx-good:#d4d4d4; --fx-good-text:#e5e5e5; --fx-good-bg:#1a1a1a;
+  --fx-warning:#f5a524; --fx-warning-text:#f5c46b; --fx-warning-bg:#2b2412; --fx-warning-line:#5a4a1c;
+  --fx-danger:#f87171; --fx-danger-text:#fca5a5; --fx-danger-bg:#1b1314; --fx-danger-line:#4a2a2a;
+  --fx-scrim:rgba(0,0,0,.6); --fx-shadow-color:rgba(0,0,0,.45);
+  /* Radii */
+  --fx-r-sm:8px; --fx-r-btn:10px; --fx-r-card:14px; --fx-r-pop:16px; --fx-r-field:20px; --fx-r-pill:999px;
+  --fx-control-radius:var(--fx-r-btn); --fx-panel-radius:var(--fx-r-pop);
+  /* Type */
+  --fx-font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif; --fx-font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --fx-font-meta:12px; --fx-font-label:13px; --fx-font-control:14px; --fx-font-body:16px;
+  /* Motion: fast = hover/press/exit; base = menus/tabs; enter = new content/toast; sheet = drawers/dialogs; spring = small icons only */
+  --fx-dur-fast:120ms; --fx-ease-fast:cubic-bezier(.2,0,0,1);
+  --fx-dur-base:160ms; --fx-ease-base:cubic-bezier(.16,1,.3,1);
+  --fx-dur-enter:220ms; --fx-ease-enter:cubic-bezier(.16,1,.3,1);
+  --fx-dur-sheet:320ms; --fx-dur-sheet-out:220ms; --fx-ease-sheet:cubic-bezier(.32,.72,0,1);
+  --fx-dur-spring:200ms; --fx-ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --fx-ease:var(--fx-ease-fast);
+  /* Layout: --fx-sidebar-width is the page-owned list column; the 64px rail belongs to the host */
+  --fx-rail-width:64px; --fx-sidebar-width:260px; --fx-header-height:56px; --fx-header-total:56px; --fx-global-height:0px; --fx-drawer-width:min(316px,calc(100vw - 48px));
+  --fx-nav-top:120px; --fx-nav-bottom:64px;
+  --fx-shadow:0 0 0 1px var(--fx-line-card),0 2px 8px var(--fx-shadow-color);
+  --fx-space-1:4px; --fx-space-2:8px; --fx-space-3:12px; --fx-space-4:16px; --fx-space-6:24px; --fx-space-8:32px;
+  --fx-control-height:40px;
+  /* Legacy aliases used by page styles */
+  --bg:var(--fx-bg); --surface:var(--fx-surface); --surface-2:var(--fx-hover);
+  --raised:var(--fx-hover); --line:var(--fx-line); --text:var(--fx-text); --muted:var(--fx-muted);
+  --accent:var(--fx-action); --danger:var(--fx-danger); --success:var(--fx-good); --good:var(--fx-good); --warn:var(--fx-warning);
+  --bg-base:var(--fx-bg); --bg-layer-1:var(--fx-panel); --bg-layer-2:var(--fx-hover); --bg-layer-3:var(--fx-surface);
+  --label-primary:var(--fx-text); --label-secondary:var(--fx-muted); --label-tertiary:var(--fx-faint);
+  --border-l1:var(--fx-line); --border-l2:var(--fx-line-card); --border-l3:var(--fx-line-control);
+  --feishu-blue:var(--fx-action); --brand-primary:var(--fx-accent); --brand-text:var(--fx-accent);
+  --interactive-bg-hover:var(--fx-hover); --interactive-bg-hover-accent:var(--fx-selected);
+}
+html { -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%; }
+:where(body[data-fx-page]) { background:var(--fx-bg); color:var(--fx-text); font:15px/1.6 var(--fx-font-sans); }
+:where(body[data-fx-page]) *,:where(body[data-fx-page]) *::before,:where(body[data-fx-page]) *::after { box-sizing:border-box; }
+:where(body[data-fx-page]) [hidden] { display:none!important; }
+:where(body[data-fx-page]) button,:where(body[data-fx-page]) a,:where(body[data-fx-page]) [role=button] { touch-action:manipulation; }
+/* App feel: no grey tap flash, no link/long-press callout or text selection on controls (message text stays selectable). */
+:where(body[data-fx-page]) { -webkit-tap-highlight-color:transparent; }
+@media (pointer:coarse) { :where(body[data-fx-page]) :is(button,a,[role=button],summary,nav,header,label.bt-pick) { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; } }
+:where(body[data-fx-page]) button,:where(body[data-fx-page]) [role=button],:where(body[data-fx-page]) summary { user-select:none; -webkit-user-select:none; }
+:where(body[data-fx-page]) button { font-family:inherit; border-radius:var(--fx-control-radius); cursor:pointer; transition:background-color var(--fx-dur-fast) var(--fx-ease-fast),border-color var(--fx-dur-fast) var(--fx-ease-fast),color var(--fx-dur-fast) var(--fx-ease-fast),transform var(--fx-dur-fast) var(--fx-ease-fast),opacity var(--fx-dur-fast) var(--fx-ease-fast); }
+:where(body[data-fx-page]) button:disabled { cursor:not-allowed; opacity:.5; }
+:where(body[data-fx-page]) :is(button,a,summary):focus-visible { outline:2px solid var(--fx-accent); outline-offset:3px; }
+/* Only while navigating with Tab: a tap, a click, or a dialog focusing its first button never draws a ring. */
+html:not([data-input=keyboard]) :is(button,a,summary,dialog,[role=button],[tabindex]):focus-visible { outline:0 !important; }
+:where(body[data-fx-page]) :is(input,textarea,select):focus,:where(body[data-fx-page]) :is(input,textarea,select):focus-visible { outline:0; box-shadow:none; }
+:where(body[data-fx-page]) button:active:not(:disabled) { background-color:var(--fx-selected); transform:scale(.96); }
+:where(body[data-fx-page]) :is(input,textarea,select) { color:var(--fx-text); border-color:var(--fx-line-control); background:var(--fx-surface); border-radius:var(--fx-control-radius); }
+:where(body[data-fx-page]) :is(h1,h2,h3) { letter-spacing:0; }
+:where(body[data-fx-page]) :is(time,.value,.task-time) { font-variant-numeric:tabular-nums; }
+.fx-icon { display:block; width:18px; height:18px; flex:0 0 18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.fx-brand-mark { display:grid; place-items:center; width:28px; height:28px; flex:0 0 28px; border-radius:8px; background:var(--fx-action); color:var(--fx-on-action); font-weight:600; line-height:1; }
+.fx-brand-mark svg { width:18px; height:18px; }
+:where(body[data-fx-page]) #drawer.fx-sidebar {
+  position:fixed; inset:0 auto 0 0; z-index:30; width:var(--fx-sidebar-width); height:100dvh;
+  display:flex!important; flex-direction:column; overflow:hidden; background:var(--fx-sidebar);
+  border:0; border-right:1px solid var(--fx-line); transform:none; box-shadow:none;
+}
+:where(body[data-fx-page]) .fx-brand-row { display:flex; align-items:center; flex-shrink:0; padding:0 16px; height:var(--fx-header-height); }
+:where(body[data-fx-page]) .fx-brand { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--fx-text); font-size:19px; font-weight:600; letter-spacing:0; min-width:0; }
+:where(body[data-fx-page]) .fx-close-nav { display:none; }
+:where(body[data-fx-page]) .fx-primary-nav { padding:0 12px 16px; flex-shrink:0; }
+:where(body[data-fx-page]) #drawer .fx-nav-link {
+  display:flex; align-items:center; gap:12px; width:100%; min-height:40px; margin:2px 0; padding:8px 12px;
+  border:0; border-radius:8px; color:var(--fx-muted); background:transparent; text-decoration:none;
+  font:500 14px/1.5 var(--fx-font-sans); white-space:normal;
+}
+:where(body[data-fx-page]) #drawer .fx-nav-link.active { background:var(--fx-selected); color:var(--fx-text); }
+:where(body[data-fx-page]) #drawer .fx-nav-link.active .fx-icon { color:var(--fx-accent); }
+:where(body[data-fx-page]) .fx-sidebar-context { display:flex; flex:1; min-height:0; flex-direction:column; overflow:hidden; border-top:1px solid var(--fx-line); padding:14px 0 8px; }
+:where(body[data-fx-page]) .fx-utility-nav { flex-shrink:0; margin-top:auto; padding:8px 12px 6px; border-top:1px solid var(--fx-line); }
+:where(body[data-fx-page]) #drawer .fx-utility-nav .fx-nav-link { min-height:36px; font-size:12px; }
+:where(body[data-fx-page]) #userLine.fx-user {
+  display:flex; flex-shrink:0; align-items:center; gap:12px; width:calc(100% - 24px); min-height:60px;
+  margin:0 12px; padding:12px max(12px,env(safe-area-inset-bottom,0px));
+  border:0; background:transparent; color:var(--fx-text); text-align:left; border-radius:8px;
+}
+:where(body[data-fx-page]) .fx-user .user-avatar { width:32px; height:32px; flex:0 0 32px; display:grid; place-items:center; border-radius:50%; background:var(--fx-avatar-bg); color:var(--fx-avatar-text); font-size:12px; font-weight:600; }
+:where(body[data-fx-page]) .fx-user .user-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:2px; }
+:where(body[data-fx-page]) .fx-user .user-name { display:block; color:var(--fx-text); font-size:14px; line-height:1.5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+:where(body[data-fx-page]) .fx-user .user-role { color:var(--fx-muted); font-size:12px; line-height:1.4; }
+:where(body[data-fx-page]) .fx-user>.fx-icon { color:var(--fx-muted); width:14px; height:14px; flex-basis:14px; }
+:where(body[data-fx-page]) #overlay { display:none; position:fixed; inset:0; z-index:20; background:var(--fx-scrim); }
+:where(body[data-fx-page]) #overlay.on { display:block; }
+:where(body[data-fx-page]) .fx-mobile-list { display:none; }
+:where(body[data-fx-page]) .nav-toggle { display:none; }
+:where(body[data-fx-page]) #drawer :is(.search,.search-wrap) { padding:0 16px 12px; }
+:where(body[data-fx-page]) #drawer :is(.search,.search-wrap) input { width:100%; height:36px; border:1px solid var(--fx-line); background:var(--fx-bg); padding:8px 10px; border-radius:8px; font-size:13px; }
+:where(body[data-fx-page]) #drawer .new-conversation { display:flex; align-items:center; gap:8px; width:calc(100% - 32px); min-height:36px; height:auto; line-height:1.5; margin:0 16px 12px; padding:8px 12px; background:var(--fx-raised); color:var(--fx-text); border:0; box-shadow:0 0 0 1px var(--fx-line); border-radius:8px; font-family:inherit; font-size:12px; font-weight:500; text-align:left; text-decoration:none; }
+:where(body[data-fx-page]) #drawer :is(.task-toolbar,.task-filters) { color:var(--fx-muted); font-size:12px; }
+:where(body[data-fx-page]) #drawer .task-toolbar { display:flex; justify-content:space-between; gap:8px; padding:0 12px 8px 16px; }
+:where(body[data-fx-page]) #drawer .task-group-title { padding:12px 6px; color:var(--fx-muted); font-size:12px; }
+:where(body[data-fx-page]) #drawer .task-list { flex:1; min-height:0; overflow:auto; padding:0 8px 8px; overscroll-behavior:contain; }
+:where(body[data-fx-page]) #drawer .task { border:0; padding:12px; min-height:48px; gap:8px; margin:2px 0; border-radius:8px; }
+:where(body[data-fx-page]) #drawer .task.active { background:var(--fx-raised); box-shadow:none; }
+:where(body[data-fx-page]) #drawer .task-name { font-size:14px; font-weight:400; line-height:1.5; }
+:where(body[data-fx-page]) #drawer .task-time { font-size:12px; color:var(--fx-muted); }
+:where(body[data-fx-page]) #drawer .task-badge { display:none; }
+:where(body[data-fx-page]) #drawer .task-empty { padding:16px 10px; font-size:12px; color:var(--fx-muted); }
+:where(body[data-fx-page]) #drawer .dots { flex-shrink:0; }
+:where(body[data-fx-page]) :is(.task-name,.session-row span) { min-width:0; }
+:where(body[data-fx-page]) :is(.task-list,.workspace-list,.transcript,.management,.message-list) { scrollbar-width:thin; scrollbar-color:var(--fx-line-control) transparent; }
+
+/* App content keeps its original request and state handlers. */
+:where(body[data-fx-page=chat]) .app { height:100dvh; width:100%; overflow:hidden; }
+:where(body[data-fx-page=chat]) .app>:is(header,.model-settings,#messages,footer,.settings-page) { margin-left:var(--fx-sidebar-width); width:calc(100% - var(--fx-sidebar-width)); }
+:where(body[data-fx-page=chat]) .app>header { display:flex; min-height:var(--fx-header-height); padding:16px 32px; background:var(--fx-bg); }
+:where(body[data-fx-page=chat]) .app>header .brand { font-size:12px; font-weight:500; color:var(--fx-muted); }
+:where(body[data-fx-page=chat]) .app>header .current { font-size:18px; font-weight:600; color:var(--fx-text); margin-top:1px; }
+:where(body[data-fx-page=chat]) #messages { padding:32px clamp(24px,4vw,64px); }
+:where(body[data-fx-page=chat]) #messages>.row { width:100%; max-width:840px; margin:24px auto; }
+:where(body[data-fx-page=chat]) .row.user>div { max-width:min(85%,680px); min-width:0; }
+:where(body[data-fx-page=chat]) .row.user .bubble { width:max-content; max-width:100%; border:0; box-shadow:0 0 0 1px var(--fx-line); border-radius:12px; background:var(--fx-raised); }
+:where(body[data-fx-page=chat]) .bubble { font-size:var(--fx-font-body); line-height:1.75; padding:var(--fx-space-3) var(--fx-space-4); }
+:where(body[data-fx-page=chat]) .model-settings { padding:8px clamp(18px,4vw,64px) 3px; border:0; background:var(--fx-bg); }
+:where(body[data-fx-page=chat]) .model-row { max-width:840px; margin:auto; }
+:where(body[data-fx-page=chat]) .model-row label { width:76px; font-size:13px; }
+:where(body[data-fx-page=chat]) .model-choice { grid-template-columns:minmax(0,1fr) 140px; }
+:where(body[data-fx-page=chat]) .model-row select { height:40px; border:1px solid var(--fx-line); font-size:14px; }
+:where(body[data-fx-page=chat]) footer { padding:7px max(clamp(18px,4vw,64px),calc((100vw - var(--fx-sidebar-width) - 840px)/2)) max(18px,env(safe-area-inset-bottom,0px)); border:0; background:var(--fx-bg); }
+:where(body[data-fx-page=chat]) footer textarea { min-height:46px; border:0; box-shadow:0 0 0 1px var(--fx-line); border-radius:12px; background:var(--fx-surface); color:var(--fx-text); font-size:15px; }
+:where(body[data-fx-page=chat]) :is(.send,.attach) { border:0; border-radius:8px; }
+:where(body[data-fx-page=chat]) .send { background:var(--fx-action); }
+:where(body[data-fx-page=chat]) .empty { max-width:420px; margin:15vh auto 30px; font-size:13px; line-height:1.8; }
+:where(body[data-fx-page=chat]) .empty b { font-size:23px; font-weight:600; }
+:where(body[data-fx-page=chat]) .settings-page { padding:30px clamp(20px,4vw,64px); }
+:where(body[data-fx-page=chat]) .app.settings-mode>header,:where(body[data-fx-page=chat]) #modeBadge { display:none; }
+:where(body[data-fx-page=chat]) :is(.profile-panel,.password-panel,.conversation-picker) { border:0; background:var(--fx-surface); box-shadow:0 0 0 1px var(--fx-line),0 20px 60px var(--fx-shadow-color); border-radius:14px; }
+:where(body[data-fx-page=chat]) .upload-preview { left:calc(var(--fx-sidebar-width) + max(clamp(18px,4vw,64px),calc((100vw - var(--fx-sidebar-width) - 840px)/2))); bottom:calc(124px + env(safe-area-inset-bottom,0px)); max-width:min(320px,calc(100vw - var(--fx-sidebar-width) - 40px)); }
+:where(body[data-fx-page=agent]) .app { display:block; height:100dvh; overflow:hidden; }
+:where(body[data-fx-page=agent]) #content { margin-left:var(--fx-sidebar-width); height:100dvh; width:calc(100% - var(--fx-sidebar-width)); }
+:where(body[data-fx-page=agent]) #listPane { min-height:0; height:auto; flex:1; }
+:where(body[data-fx-page=agent]) .page-header { min-height:var(--fx-header-height); padding:10px 28px; background:var(--fx-bg); }
+:where(body[data-fx-page=agent]) .page-header h1 { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:16px; font-weight:600; }
+:where(body[data-fx-page=agent]) .page-header small { font-size:12px; }
+:where(body[data-fx-page=agent]) .list-head { padding:4px 16px 8px; gap:4px; }
+:where(body[data-fx-page=agent]) .list-head h2 { flex:1; font-size:12px; font-weight:500; color:var(--fx-muted); }
+:where(body[data-fx-page=agent]) .list-head button { min-height:28px; min-width:28px; padding:1px 8px; background:transparent; border:0; }
+:where(body[data-fx-page=agent]) .workspace-list { padding:0 12px 12px; }
+:where(body[data-fx-page=agent]) .workspace { padding:4px 0 8px; border-color:var(--fx-line); }
+:where(body[data-fx-page=agent]) .workspace>summary { font-size:13px; font-weight:500; }
+:where(body[data-fx-page=agent]) .workspace>small { font-size:12px; color:var(--fx-muted); padding-left:6px; }
+:where(body[data-fx-page=agent]) .workspace>button { background:transparent; border:0; min-height:32px; font-size:12px; color:var(--fx-muted); }
+:where(body[data-fx-page=agent]) .session-row { padding:7px 10px; border:0; }
+:where(body[data-fx-page=agent]) .session-row.selected { background:var(--fx-raised); box-shadow:none; }
+:where(body[data-fx-page=agent]) .session-row span { font-size:13px; }
+:where(body[data-fx-page=agent]) .session-row small { font-size:12px; margin-top:3px; }
+:where(body[data-fx-page=agent]) .list-note { padding:10px 16px; font-size:12px; }
+:where(body[data-fx-page=agent]) .list-feedback { margin:0; padding:0; font-size:12px; overflow-wrap:anywhere; }
+:where(body[data-fx-page=agent]) .list-feedback:not(:empty) { padding:8px 16px; }
+:where(body[data-fx-page=agent]) :is(.feedback,.list-feedback).notice { color:var(--fx-muted); }
+:where(body[data-fx-page=agent]) :is(.feedback,.list-feedback).error { color:var(--fx-danger); }
+:where(body[data-fx-page=agent]) .status-line { font-size:12px; padding:8px 28px; border-color:var(--fx-line); }
+:where(body[data-fx-page=agent]) .transcript { padding:24px 28px; }
+:where(body[data-fx-page=agent]) :is(.message,.approval,.session-actions) { max-width:none; margin-left:0; margin-right:0; }
+:where(body[data-fx-page=agent]) .message { margin-bottom:24px; }
+:where(body[data-fx-page=agent]) .message.user .message-content { width:fit-content; max-width:100%; border:0; background:var(--fx-raised); box-shadow:0 0 0 1px var(--fx-line); padding:12px 16px; }
+:where(body[data-fx-page=agent]) .tool { border:1px solid var(--fx-line); box-shadow:none; background:transparent; padding:8px 12px; border-radius:8px; font-size:13px; color:var(--fx-muted); }
+:where(body[data-fx-page=agent]) .tool[open] { color:var(--fx-text); }
+:where(body[data-fx-page=agent]) .message.agent:has(>.message-head:only-child):not(:has(.warning)) { display:none; }
+:where(body[data-fx-page=agent]) .tool pre { background:var(--fx-rail); }
+:where(body[data-fx-page=agent]) .composer-wrap { padding:10px 28px max(18px,env(safe-area-inset-bottom,0px)); }
+:where(body[data-fx-page=agent]) .composer-box { max-width:none; margin:0; border:0; border-radius:12px; background:var(--fx-surface); box-shadow:0 0 0 1px var(--fx-line-control); }
+:where(body[data-fx-page=agent]) .composer-box textarea { background:transparent; border:0; box-shadow:none; min-height:52px; }
+:where(body[data-fx-page=agent]) .composer-note { max-width:none; margin-left:0; margin-right:0; font-size:12px; line-height:1.5; }
+:where(body[data-fx-page=agent]) .composer-tools select { max-width:200px; }
+:where(body[data-fx-page=agent]) .composer-tools .send { background:var(--fx-action); border:0; }
+:where(body[data-fx-page=agent]) .management { padding:32px; }
+:where(body[data-fx-page=agent]) .tabs { padding:0 16px; }
+:where(body[data-fx-page=agent]) .tabs button { font-size:14px; }
+:where(body[data-fx-page=agent]) .sidepanel { top:var(--fx-header-height); background:var(--fx-sidebar); }
+:where(body[data-fx-page=agent]) dialog { border:0; background:var(--fx-surface); box-shadow:var(--fx-shadow); border-radius:14px; }
+:where(body[data-fx-page=agent]) .welcome { margin-top:12vh; }
+:where(body[data-fx-page=agent]) .welcome h2 { font-size:22px; }
+:where(body[data-fx-page=agent]) .welcome p { font-size:13px; }
+:where(body[data-fx-page=admin]) .app,:where(body[data-fx-page=monitor]) .app { margin-left:var(--fx-sidebar-width); }
+:where(body[data-fx-page=admin]) .page-header,:where(body[data-fx-page=monitor]) .page-header { min-height:var(--fx-header-height); padding:16px 32px; background:var(--fx-bg); }
+:where(body[data-fx-page=admin]) .content,:where(body[data-fx-page=monitor]) .content { max-width:1100px; padding:32px; }
+:where(body[data-fx-page=admin]) .users-grid { gap:0; }
+:where(body[data-fx-page=admin]) .card[data-user-id] { border:0; border-bottom:1px solid var(--fx-line); background:transparent; border-radius:0; margin:0; }
+:where(body[data-fx-page=admin]) .badge { flex-shrink:0; }
+:where(body[data-fx-page=admin]) .card:not([data-user-id]),:where(body[data-fx-page=monitor]) .card { border:0; border-radius:10px; background:var(--fx-surface); box-shadow:var(--fx-shadow); padding:18px; }
+:where(body[data-fx-page=login]) { min-height:100dvh; padding:24px; }
+:where(body[data-fx-page=login]) .card { max-width:380px; padding:32px; background:var(--fx-surface); border:0; border-radius:16px; box-shadow:var(--fx-shadow); }
+:where(body[data-fx-page=login]) .logo { width:auto; height:auto; background:none; border-radius:0; }
+img.fx-brand-mark { display:block; object-fit:contain; background:none; }
+:where(body[data-fx-page=login]) .logo .fx-brand-mark { width:44px; height:44px; flex-basis:44px; border-radius:12px; }
+:where(body[data-fx-page=login]) .logo svg { width:28px; height:28px; }
+:where(body[data-fx-page=login]) h1 { font-size:23px; font-weight:600; margin:24px 0 8px; }
+:where(body[data-fx-page=login]) .sub { color:var(--fx-muted); margin-bottom:24px; }
+:where(body[data-fx-page=login]) .fx-field-label { display:block; color:var(--fx-muted); font-size:14px; margin-bottom:6px; }
+:where(body[data-fx-page=login]) input { height:48px; background:var(--fx-surface); border:1px solid var(--fx-line-control); }
+:where(body[data-fx-page=login]) button { height:48px; background:var(--fx-action); font-size:16px; }
+
+/* Global destinations and the current collection have independent space. */
+:where(body[data-fx-context=false]) { --fx-sidebar-width:0px; }
+:where(body[data-fx-page]) .fx-context-sidebar { display:none; }
+:where(body[data-fx-page]) .fx-tools-nav { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+:where(body[data-fx-page]) .fx-management { position:relative; flex-shrink:0; }
+:where(body[data-fx-page]) .fx-management>summary { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px 12px; border-radius:8px; cursor:pointer; list-style:none; color:var(--fx-muted); }
+:where(body[data-fx-page]) .fx-management>summary::-webkit-details-marker { display:none; }
+:where(body[data-fx-page]) .fx-management>summary>.fx-icon:last-child { width:14px; height:14px; flex-basis:14px; margin-left:auto; transform:rotate(90deg); }
+:where(body[data-fx-page]) .fx-management.active>summary { background:var(--fx-selected); color:var(--fx-text); }
+:where(body[data-fx-page]) .fx-management .fx-utility-nav { margin:0; padding:8px; border:0; }
+:where(body[data-fx-page]) .fx-context-sidebar :is(.search,.search-wrap) { padding:0 16px 12px; }
+:where(body[data-fx-page]) .fx-context-sidebar .search input { width:100%; height:40px; padding:8px 10px; font-size:14px; }
+:where(body[data-fx-page]) .fx-context-sidebar .new-conversation { display:flex; align-items:center; gap:8px; width:calc(100% - 32px); min-height:40px; margin:0 16px 12px; padding:8px 12px; background:var(--fx-raised); color:var(--fx-text); border:1px solid var(--fx-line); border-radius:8px; font-family:inherit; font-weight:500; line-height:1.5; text-decoration:none; }
+@media(pointer:coarse){:where(body[data-fx-page]) :is(.fx-context-sidebar,#drawer) .fx-list-actions .new-conversation { min-height:44px; }}
+:where(body[data-fx-page]) .fx-context-sidebar .task-toolbar { flex-shrink:0; height:auto; min-height:40px; padding:0 16px 8px; }
+:where(body[data-fx-page]) .fx-context-sidebar .task-list { flex:1; min-height:0; padding:0 8px 12px; overflow:auto; overscroll-behavior:contain; }
+:where(body[data-fx-page]) .fx-context-sidebar .task { min-height:64px; padding:12px; }
+:where(body[data-fx-page]) .fx-context-sidebar .task-badge { display:none; }
+:where(body[data-fx-page]) .fx-context-sidebar .task-name { font-size:14px; }
+:where(body[data-fx-page=chat]) :is(.fx-context-sidebar,#drawer) .task { display:grid; grid-template-columns:8px minmax(0,1fr) 28px; column-gap:8px; row-gap:4px; }
+:where(body[data-fx-page=chat]) :is(.fx-context-sidebar,#drawer) .task-main { grid-column:2; grid-row:1; }
+:where(body[data-fx-page=chat]) :is(.fx-context-sidebar,#drawer) .task-name { white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; }
+:where(body[data-fx-page=chat]) :is(.fx-context-sidebar,#drawer) .task-time { grid-column:2; grid-row:2; margin:0; }
+:where(body[data-fx-page=chat]) :is(.fx-context-sidebar,#drawer) .dots { grid-column:3; grid-row:1/3; align-self:center; min-height:40px; }
+:where(body[data-fx-page=chat]) :is(.fx-context-sidebar,#drawer) .batch-check { width:16px; height:16px; }
+:where(body[data-fx-page]) .fx-context-sidebar .task-empty { padding:16px; color:var(--fx-muted); font-size:13px; }
+:where(body[data-fx-page]) .fx-context-sidebar .task-time { font-size:12px; }
+:where(body[data-fx-page=chat]) .provider-form { max-width:none; gap:16px; }
+:where(body[data-fx-page=chat]) .provider-form input { height:44px; }
+:where(body[data-fx-page=chat]) .provider-meta { font-size:12px; overflow-wrap:anywhere; }
+:where(body[data-fx-page=chat]) .provider-item { flex-wrap:wrap; }
+:where(body[data-fx-page=chat]) .provider-actions button,:where(body[data-fx-page=chat]) .provider-form button { min-height:40px; }
+:where(body[data-fx-page=admin]) .add { width:auto; min-width:140px; min-height:44px; margin:0 0 0 auto; }
+:where(body[data-fx-page=chat]) .chat-experience { display:block; max-width:1040px; margin:32px auto 0; padding-top:24px; border-top:1px solid var(--fx-line); }
+:where(body[data-fx-page=chat]) .chat-experience textarea { margin:12px 0; border-radius:8px; }
+:where(body[data-fx-page=chat]) #saveChatStatus { min-height:44px; padding:8px 16px; background:var(--fx-action); color:var(--fx-on-action); border:0; }
+:where(body[data-fx-page=admin]) .card[data-user-id]>.top { gap:16px; }
+:where(body[data-fx-page=admin]) .card[data-user-id] .actions { margin-top:12px; }
+:where(body[data-fx-page=agent]) .management { width:100%; max-width:1120px; margin:0 auto; }
+:where(body[data-fx-page=agent]) .facts { grid-template-columns:140px minmax(0,1fr); row-gap:16px; }
+:where(body[data-fx-page=agent]) .tabs { flex-shrink:0; overflow-x:auto; }
+:where(body[data-fx-page=agent]) .tabs button { white-space:nowrap; min-height:44px; }
+:where(body[data-fx-page=agent]) .conversation:not(.has-session) :is(.composer-wrap,.session-actions) { display:none; }
+:where(body[data-fx-page=agent]) .conversation.has-session #agentWelcome { display:none; }
+
+/* Unslop spacing and interaction pass, informed by Damir Sokolovsky (CC BY 4.0). */
+:where(body[data-fx-page]) :is(button,select,input) { font-family:inherit; font-size:var(--fx-font-control); line-height:1.5; }
+:where(body[data-fx-page]) :is(button,select,input:not([type=checkbox]):not([type=radio])) { min-height:var(--fx-control-height); }
+:where(body[data-fx-page]) :is(input,select,textarea):focus-visible { outline-offset:2px; }
+:where(body[data-fx-page]) :is(input,select,textarea):disabled { opacity:.55; cursor:not-allowed; }
+:where(body[data-fx-page]) :is(input,textarea)::placeholder { color:var(--fx-muted); opacity:.8; }
+:where(body[data-fx-page]) :is(input,select,textarea)[aria-invalid=true] { border-color:var(--fx-danger); }
+:where(body[data-fx-page]) :is(button,a,summary,select,input,textarea) { scroll-margin:24px; }
+:where(body[data-fx-page]) :is(.primary,.new-button,.send,.send-button,.fx-btn-primary):active:not(:disabled) { background:var(--fx-action); filter:brightness(.9); }
+:where(body[data-fx-page]) :is(.badge,.mode-badge) { font-size:var(--fx-font-meta); font-weight:500; line-height:1.5; padding:2px 10px; border-radius:var(--fx-r-pill); letter-spacing:0; }
+:where(body[data-fx-page]) :is(.meta,.message-meta,.message-time,.message-author,.file-size,.file-preview,.upload-status,.model-status,.provider-meta,.user-role,.top-status,.chat-contact-time,.chat-contact-preview,.composer-note,.page-heading p,.lesson-heading .eyebrow,.msg b) { font-size:var(--fx-font-meta); line-height:1.6; opacity:1; }
+:where(body[data-fx-page]) :is(.message-actions,.actions,.provider-actions,.button-row,.password-actions) { display:flex; flex-wrap:wrap; gap:var(--fx-space-2); }
+:where(body[data-fx-page]) :is(.message-actions,.provider-actions) button { min-height:36px; padding:8px 12px; font-size:13px; }
+:where(body[data-fx-page]) :is(.profile-panel,.password-panel,dialog) { padding:var(--fx-space-6); border-radius:var(--fx-panel-radius); }
+:where(body[data-fx-page]) .dialog-head { gap:16px; margin-bottom:24px; }
+:where(body[data-fx-page]) :is(.dialog-head h2) { font-size:20px; font-weight:500; line-height:1.4; }
+:where(body[data-fx-page]) :is(.password-form label) { font-size:14px; line-height:1.6; }
+:where(body[data-fx-page]) .password-form { gap:16px; }
+:where(body[data-fx-page]) :is(.password-form label,label.field) { gap:8px; }
+:where(body[data-fx-page]) .password-error { font-size:13px; line-height:1.6; }
+:where(body[data-fx-page]) :is(.password-actions,.button-row) { margin-top:24px; }
+:where(body[data-fx-page]) :is([role=tablist]) { gap:var(--fx-space-1); }
+:where(body[data-fx-page]) .tabs button { min-height:40px; padding:8px 4px; margin:0 12px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--fx-muted); font-size:14px; font-weight:500; line-height:1.5; white-space:nowrap; }
+:where(body[data-fx-page]) .tabs button:is(.active,[aria-selected=true]) { color:var(--fx-text); background:transparent; border-bottom-color:var(--fx-action); }
+:where(body[data-fx-page]) .tabs button:active:not(:disabled) { transform:none; background:transparent; }
+:where(body[data-fx-page]) .fx-context-sidebar .task-group-title { padding:24px 16px 8px; font-size:12px; letter-spacing:0; text-transform:none; }
+:where(body[data-fx-page]) :is(.fx-context-sidebar,#drawer) .task-toolbar { height:auto; min-height:40px; gap:8px; align-items:center; }
+:where(body[data-fx-page]) :is(.task-toolbar,.task-filters) button { padding:4px 8px; min-height:32px; font-size:12px; }
+:where(body[data-fx-page]) .fx-context-sidebar .new-conversation { font-size:14px; }
+:where(body[data-fx-page=chat]) :is(.fx-context-sidebar,#drawer) .task-time { font-size:12px; }
+:where(body[data-fx-page=chat]) .bubble :is(p,ul,ol,pre,table) { margin-top:0; margin-bottom:16px; }
+:where(body[data-fx-page=chat]) .bubble :is(h1,h2,h3) { margin:24px 0 12px; font-weight:600; line-height:1.5; }
+:where(body[data-fx-page=chat]) .bubble :is(p,ul,ol,pre,table):last-child { margin-bottom:0; }
+:where(body[data-fx-page=chat]) .bubble :is(pre,code) { font-size:14px; }
+:where(body[data-fx-page=chat]) .bubble :is(th,td) { padding:12px 16px; white-space:normal; min-width:120px; line-height:1.6; }
+:where(body[data-fx-page=chat]) .message-actions { margin-top:8px; padding:0; }
+:where(body[data-fx-page=chat]) .settings-section { margin-top:var(--fx-space-8); }
+:where(body[data-fx-page=chat]) .settings-page .page-header { display:flex; align-items:center; gap:16px; }
+:where(body[data-fx-page=chat]) :is(.page-header h1) { font-size:24px; font-weight:500; }
+:where(body[data-fx-page=chat]) .settings-section h2 { font-size:18px; font-weight:500; }
+:where(body[data-fx-page=chat]) :is(.page-header p,.settings-section p) { font-size:14px; line-height:1.7; margin-top:8px; }
+:where(body[data-fx-page=chat]) .provider-item { padding:20px; gap:16px; }
+:where(body[data-fx-page=chat]) .provider-list { gap:12px; }
+:where(body[data-fx-page=chat]) .provider-name { font-size:16px; }
+:where(body[data-fx-page=chat]) .provider-form label { gap:8px; font-size:14px; }
+:where(body[data-fx-page=agent]) :is(.message-content,#text) { font-size:15px; line-height:1.75; }
+:where(body[data-fx-page=agent]) .composer-tools { gap:6px; padding-top:4px; flex-wrap:nowrap; }
+:where(body[data-fx-page=agent]) .composer-tools :is(label,button,select) { font-size:var(--fx-font-label); line-height:1.5; }
+:where(body[data-fx-page=agent]) :is(.message pre,.tool pre,.approval pre,#panelContent pre) { font-size:13px; padding:16px; line-height:1.7; }
+:where(body[data-fx-page=agent]) .tool { margin:12px 0; }
+:where(body[data-fx-page=agent]) .tool .result { margin-top:12px; padding-top:12px; }
+:where(body[data-fx-page=agent]) .panel-section { padding-bottom:var(--fx-space-8); margin-bottom:var(--fx-space-8); }
+:where(body[data-fx-page=agent]) .panel-section h2 { margin-bottom:16px; font-size:18px; font-weight:500; }
+:where(body[data-fx-page=agent]) :is(.facts,.empty-state) { font-size:14px; line-height:1.7; }
+:where(body[data-fx-page=agent]) label.field { margin:20px 0; font-size:14px; }
+:where(body[data-fx-page=agent]) .approval { padding:20px; margin:24px 0; }
+:where(body[data-fx-page=admin]) .meta { font-size:13px; }
+:where(body[data-fx-page=admin]) .name { font-size:16px; font-weight:500; }
+:where(body[data-fx-page=admin]) .actions button { padding:8px 16px; }
+:where(body[data-fx-page=monitor]) .refresh { font-size:13px; line-height:1.7; }
+:where(body[data-fx-page=monitor]) .label { font-size:13px; letter-spacing:0; margin-bottom:8px; }
+:where(body[data-fx-page=monitor]) .grid { gap:16px; }
+
+
+@media (min-width:900px) {
+  :where(body[data-fx-page]) #drawer.fx-sidebar { inset:0 0 auto; width:100%; height:var(--fx-global-height); flex-direction:row; align-items:center; gap:16px; padding:0 20px; overflow:visible; border-right:0; border-bottom:1px solid var(--fx-line); z-index:40; }
+  :where(body[data-fx-page]) .fx-brand-row { height:100%; padding:0; margin-right:16px; }
+  :where(body[data-fx-page]) .fx-primary-nav { display:flex; align-items:center; gap:4px; padding:0; flex:1; min-width:0; }
+  :where(body[data-fx-page]) #drawer .fx-nav-link { width:auto; margin:0; white-space:nowrap; min-height:40px; }
+  :where(body[data-fx-page]) #userLine.fx-user { width:160px; min-height:48px; margin:0; padding:6px 8px; }
+  :where(body[data-fx-page]) .fx-management .fx-utility-nav { position:absolute; right:0; top:calc(100% + 8px); width:208px; background:var(--fx-surface); border:1px solid var(--fx-line); border-radius:12px; box-shadow:0 8px 24px var(--fx-shadow-color); }
+  :where(body[data-fx-page]) #drawer .fx-utility-nav .fx-nav-link { min-height:44px; }
+  :where(body[data-fx-context=true]) .fx-context-sidebar { display:flex; position:fixed; inset:var(--fx-global-height) auto 0 0; width:var(--fx-sidebar-width); border-right:1px solid var(--fx-line); background:var(--fx-sidebar); z-index:10; }
+  :where(body[data-fx-page]) .fx-sidebar-context { width:100%; border:0; padding-top:20px; }
+  :where(body[data-fx-page=chat]) .app,:where(body[data-fx-page=agent]) .app,:where(body[data-fx-page=admin]) .app,:where(body[data-fx-page=monitor]) .app { padding-top:var(--fx-global-height); }
+  :where(body[data-fx-page=chat]) .settings-page { height:calc(100dvh - var(--fx-global-height)); }
+  :where(body[data-fx-page=chat]) .settings-section:not(.chat-experience) { display:grid; grid-template-columns:minmax(240px,1fr) minmax(360px,1.15fr); gap:24px 40px; align-items:start; }
+  :where(body[data-fx-page=chat]) .settings-form-head { grid-column:1/-1; }
+  :where(body[data-fx-page=chat]) .provider-list { margin:0; }
+  :where(body[data-fx-page=agent]) #content { height:calc(100dvh - var(--fx-global-height)); }
+  :where(body[data-fx-page=agent]) .sidepanel { top:var(--fx-header-height); max-width:min(440px,100%); }
+  :where(body[data-fx-page=admin]) .card[data-user-id] { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 24px; }
+  :where(body[data-fx-page=admin]) .card[data-user-id] .actions { grid-column:2; grid-row:1/3; margin:0; }
+}
+
+@media (hover:hover) and (pointer:fine) {
+  :where(body[data-fx-page]) #drawer .fx-nav-link:hover,:where(body[data-fx-page]) #userLine.fx-user:hover { background:var(--fx-raised); color:var(--fx-text); }
+  :where(body[data-fx-page]) :is(button,summary):hover:not(:disabled) { background-color:var(--fx-selected); }
+  :where(body[data-fx-page]) :is(.primary,.new-button,.send,.send-button,.fx-btn-primary):hover:not(:disabled) { background-color:var(--fx-action); filter:brightness(1.1); }
+}
+@media (max-width:899px) {
+  :root { --fx-header-total:calc(var(--fx-header-height) + env(safe-area-inset-top,0px)); }
+  :where(body[data-fx-page]) { --fx-control-height:44px; }
+  :where(body[data-fx-page]) :is(.message-actions,.provider-actions,.task-toolbar,.task-filters) button { min-height:44px; }
+  :where(body[data-fx-page=monitor]) .page-header .tabs { width:100%; margin:8px 0 0; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; }
+  :where(body[data-fx-page=chat]) .settings-page .page-header h1 { font-size:20px; }
+  :where(body[data-fx-page]) .fx-tools-nav { margin-top:auto; display:block; padding:8px 12px; border-top:1px solid var(--fx-line); }
+  :where(body[data-fx-page]) .fx-tools-nav .fx-management { margin:0; padding:0; }
+  :where(body[data-fx-page]) .fx-primary-nav { display:flex; flex-wrap:wrap; gap:4px; padding:0 12px 12px; }
+  :where(body[data-fx-page]) #drawer .fx-primary-nav .fx-nav-link { flex:1 1 40%; justify-content:center; padding:8px 4px; }
+  :where(body[data-fx-page]) .fx-management { margin-top:auto; padding:4px 12px; flex-shrink:0; }
+  :where(body[data-fx-page]) .fx-management .fx-utility-nav { display:grid; grid-template-columns:1fr 1fr; padding:4px 0; }
+  :where(body[data-fx-context=false]) .fx-sidebar-context { display:none; }
+  :where(body[data-fx-page=agent]) .facts { grid-template-columns:96px minmax(0,1fr); }
+  :where(body[data-fx-page]) #drawer.fx-sidebar { z-index:50; width:min(300px,calc(100vw - 40px)); height:100dvh; transform:translateX(-105%); visibility:hidden; pointer-events:none; border-right:0; }
+  :where(body[data-fx-page]) #drawer.fx-sidebar.on { transform:none; visibility:visible; pointer-events:auto; box-shadow:20px 0 60px var(--fx-shadow-color); }
+  :where(body[data-fx-page]) .fx-brand-row { height:calc(68px + env(safe-area-inset-top,0px)); padding-top:env(safe-area-inset-top,0px); }
+  :where(body[data-fx-page]) .fx-close-nav { display:block; min-width:44px; min-height:44px; margin-left:auto; padding:0; font-size:24px; background:transparent; border:0; color:var(--fx-muted); }
+  :where(body[data-fx-page]) #drawer .fx-nav-link,:where(body[data-fx-page]) #drawer .fx-utility-nav .fx-nav-link { min-height:44px; }
+  :where(body[data-fx-page]) #userLine.fx-user { min-height:68px; }
+  :where(body[data-fx-page]) .nav-toggle { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; border:0; background:transparent; padding:8px; }
+  :where(body[data-fx-page]) :is(button,summary,select) { min-height:44px; }
+  :where(body[data-fx-page]) button { min-width:44px; }
+  :where(body[data-fx-page]) #drawer .new-conversation { min-height:44px; }
+  :where(body[data-fx-page]) #drawer :is(.search,.search-wrap) input { height:44px; }
+  :where(body[data-fx-page]) :is(button.icon,.dots,.send,.attach,.top-action) { min-width:44px; min-height:44px; flex-shrink:0; }
+  :where(body[data-fx-page=chat]) .app>:is(header,.model-settings,#messages,footer,.settings-page) { margin-left:0; width:100%; }
+  :where(body[data-fx-page=chat]) .app>header { padding:max(10px,env(safe-area-inset-top,0px)) 12px 10px; min-height:68px; gap:8px; }
+  :where(body[data-fx-page=chat]) #messages { padding:20px 16px; }
+  :where(body[data-fx-page=chat]) .bubble { font-size:16px; }
+  :where(body[data-fx-page=chat]) .model-settings { padding:8px 12px 4px; }
+  :where(body[data-fx-page=chat]) .model-row label { width:auto; font-size:13px; }
+  :where(body[data-fx-page=chat]) .model-choice { grid-template-columns:minmax(0,1fr) 108px; gap:8px; }
+  :where(body[data-fx-page=chat]) .model-row select { height:44px; padding:0 12px; font-size:16px; }
+  :where(body[data-fx-page=chat]) footer { padding:6px 12px max(12px,env(safe-area-inset-bottom,0px)); }
+  :where(body[data-fx-page=chat]) footer textarea { font-size:16px; padding:11px 12px; }
+  :where(body[data-fx-page=chat]) .settings-page { padding:20px 16px; }
+  :where(body[data-fx-page=chat]) .upload-preview { left:12px; max-width:calc(100vw - 24px); }
+  :where(body[data-fx-page=agent]) .fx-mobile-list { display:block; height:100dvh; }
+  :where(body[data-fx-page=agent]) .mobile-only { display:inline-flex; align-items:center; justify-content:center; }
+  :where(body[data-fx-page=agent]) .fx-sidebar-context { display:none; }
+  :where(body[data-fx-page=agent]) .fx-mobile-list #listPane { height:100dvh; }
+  :where(body[data-fx-page=agent]) .mobile-list-title { display:flex; min-height:68px; padding:max(10px,env(safe-area-inset-top,0px)) 12px 10px; gap:8px; }
+  :where(body[data-fx-page=agent]) .mobile-list-title h1 { font-size:18px; font-weight:600; }
+  :where(body[data-fx-page=agent]) #content { display:none; height:100dvh; margin-left:0; width:100%; }
+  :where(body[data-fx-page=agent]).mobile-session #content,:where(body[data-fx-page=agent]).manage-mode #content { display:flex; }
+  :where(body[data-fx-page=agent]).mobile-session .fx-mobile-list,:where(body[data-fx-page=agent]).manage-mode .fx-mobile-list { display:none; }
+  :where(body[data-fx-page=agent]) .page-header { min-height:68px; padding:max(10px,env(safe-area-inset-top,0px)) 12px 10px; gap:8px; }
+  :where(body[data-fx-page=agent]) .page-header h1 { font-size:18px; line-height:1.45; }
+  :where(body[data-fx-page=agent]) .list-head { padding:4px 16px 12px; }
+  :where(body[data-fx-page=agent]) .list-head button { min-width:44px; min-height:44px; }
+  :where(body[data-fx-page=agent]) .search-wrap { padding:0 16px 12px; }
+  :where(body[data-fx-page=agent]) .search-wrap input { width:100%; height:44px; font-size:16px; }
+  :where(body[data-fx-page=agent]) .workspace-list { padding:0 12px 14px; }
+  :where(body[data-fx-page=agent]) .workspace>summary { font-size:14px; }
+  :where(body[data-fx-page=agent]) .workspace>button { min-height:44px; }
+  :where(body[data-fx-page=agent]) .session-row span { font-size:14px; }
+  :where(body[data-fx-page=agent]) .transcript { padding:20px 16px; }
+  :where(body[data-fx-page=agent]) .status-line { padding:8px 16px; }
+  :where(body[data-fx-page=agent]) .composer-wrap { padding:8px 12px max(12px,env(safe-area-inset-bottom,0px)); }
+  :where(body[data-fx-page=agent]) .composer-tools { gap:8px; }
+  :where(body[data-fx-page=agent]) .composer-tools :is(button,select) { min-height:44px; }
+  :where(body[data-fx-page=agent]) .composer-tools select { max-width:150px; }
+  :where(body[data-fx-page=agent]) .management { padding:20px 16px; }
+  :where(body[data-fx-page=agent]) .tabs { padding:0 8px; }
+  :where(body[data-fx-page=agent]) .tabs button { font-size:14px; padding:12px 9px; }
+  :where(body[data-fx-page=agent]) .sidepanel { top:0; }
+  :where(body[data-fx-page=admin]) .app,:where(body[data-fx-page=monitor]) .app { margin-left:0; }
+  :where(body[data-fx-page=admin]) .page-header,:where(body[data-fx-page=monitor]) .page-header { padding:max(10px,env(safe-area-inset-top,0px)) 12px 10px; gap:8px; flex-wrap:wrap; }
+  :where(body[data-fx-page=monitor]) .page-header .tabs { margin-left:auto; }
+  :where(body[data-fx-page=admin]) .content,:where(body[data-fx-page=monitor]) .content { padding:20px 16px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  /* No translate/scale motion; state changes become instant. Delays are kept so delayed skeletons and hide-after-exit still work. */
+  :where(body[data-fx-page]) *,:where(body[data-fx-page]) *::before,:where(body[data-fx-page]) *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+  :where(body[data-fx-page]) :is(button,a,[role=button]):active:not(:disabled) { transform:none!important; }
+}
+
+/* Keep touch targets independent of viewport width. */
+@media (pointer:coarse) {
+  :where(body[data-fx-page]) :is(button,a,[role=button],summary,select) { min-height:44px; }
+  :where(body[data-fx-page]) :is(input,textarea,select) { font-size:16px!important; }
+}
+html,:where(body[data-fx-page]) { overscroll-behavior-y:contain; }
+:where(body[data-fx-page]) :is(.tabs,.table-wrap) { overscroll-behavior-x:contain; }
+:where(body[data-fx-page=chat]) .task { min-height:52px; padding-block:6px; }
+:where(body[data-fx-page=chat]) .task-time { line-height:1.2; }
+:where(body[data-fx-page=chat]) .task-name { line-height:1.35; }
+:where(body[data-fx-page=chat]) :is(#drawer,.fx-context-sidebar) .task { min-height:48px; padding:6px 10px; }
+:where(body[data-fx-page=chat]) :is(#drawer,.fx-context-sidebar) .task { row-gap:0; margin:0; padding-block:0; }
+:where(body[data-fx-page=chat]) #chatModelRow>label { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+:where(body[data-fx-page=agent]) :is(.list-head,.workspace-list) { flex-shrink:0; }
+:where(body[data-fx-page=agent]) .workspace-list { flex:1; min-height:0; overflow:auto; }
+:where(body[data-fx-page=agent]) .workspace>summary { min-height:44px; }
+:where(body[data-fx-page=agent]) .workspace>small { line-height:1.35; }
+:where(body[data-fx-page=agent]) .workspace>button { margin-top:2px; }
+:where(body[data-fx-page=agent]) .session-row { min-height:44px; }
+:where(body[data-fx-page=agent]) .composer-note { margin:0 0 6px; }
+:where(body[data-fx-page=agent]) .composer-wrap { display:flex; flex-direction:column; }
+:where(body[data-fx-page=chat]) .message-row.self { display:flex; justify-content:flex-end; }
+:where(body[data-fx-page=chat]) .message-row.self .message-stack { width:fit-content; max-width:min(100%,840px); margin-left:auto; }
+:where(body[data-fx-page=chat]) .message-time,.message-meta { font-size:11px; }
+:where(body[data-fx-page=chat]) .row.user>div { width:fit-content; max-width:100%; margin-left:auto; }
+:where(body[data-fx-page=chat]) .row.user .bubble { width:fit-content; max-width:100%; }
+:where(body[data-fx-page=chat]) .row.user .message-time { text-align:right; }
+:where(body[data-fx-page=chat]) #modeBadge { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+:where(body[data-fx-page=chat]) :is(#reasoningEffort):disabled { display:none; }
+:where(body[data-fx-page=admin]) .card[data-user-id] { padding:14px 0; }
+:where(body[data-fx-page=admin]) .card[data-user-id] .actions { align-items:center; }
+:where(body[data-fx-page=chat]) .provider-item { align-items:flex-start; }
+:where(body[data-fx-page=monitor]) .refresh { margin-left:auto; padding:8px 12px; }
+:where(body[data-fx-page=monitor]) .value { overflow-wrap:anywhere; }
+@media(max-width:899px) {
+  :where(body[data-fx-page=monitor]) .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  :where(body[data-fx-page=chat]) :is(#drawer,.fx-context-sidebar) .task { min-height:56px; }
+  :where(body[data-fx-page=monitor]) .refresh { position:static; padding:8px 0; text-align:left; }
+}
+@media(max-width:899px){:where(body[data-fx-page=monitor]) #memory{white-space:nowrap}}
+
+/* Pages share the same application shell and drawer. */
+@media(min-width:900px){:where(body[data-fx-page]) #drawer :is(.fx-primary-nav,.fx-tools-nav){flex-direction:row}}
+@media(max-width:899px){
+ :where(body[data-fx-page]) #drawer .fx-sidebar-context{min-height:80px}
+}
+
+:where(body[data-fx-page]) #drawer :is(.fx-primary-nav,.fx-tools-nav,.fx-utility-nav){background:transparent;box-shadow:none;border:0;position:static;height:auto;justify-content:flex-start;max-width:none;letter-spacing:0;text-transform:none}
+
+/* Search stays within the existing list; filtering and draft ownership do not change. */
+:where(body[data-fx-page]) .fx-list-actions { display:flex; align-items:center; gap:8px; padding:0 16px 8px; }
+:where(body[data-fx-page]) :is(.fx-context-sidebar,#drawer) .fx-list-actions .new-conversation { flex:1; width:auto; margin:0; min-height:32px; padding:5px 10px; font-size:13px; }
+:where(body[data-fx-page]) .fx-search-toggle { --fx-control-height:32px; display:inline-flex; align-items:center; justify-content:center; width:32px; min-width:32px; height:32px; min-height:32px; padding:6px; border:0; background:transparent; color:var(--fx-muted); }
+:where(body[data-fx-page]) .fx-search-toggle[aria-expanded=true] { color:var(--fx-accent); background:var(--fx-selected); }
+:where(body[data-fx-page=agent]) .composer-box .fx-sr-only { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+:where(body[data-fx-page=agent]) .composer-tools>label { flex:0 1 200px; min-width:0; }
+:where(body[data-fx-page=agent]) .composer-tools>label select { width:100%; min-width:0; text-overflow:ellipsis; border:0; background:transparent; }
+:where(body[data-fx-page=agent]) .composer-tools>button { flex:0 0 auto; }
+:where(body[data-fx-page=agent]) .composer-tools>button:not(.send) { border-color:transparent; background:transparent; color:var(--fx-muted); }
+:where(body[data-fx-page=agent]) .new-button { color:var(--fx-on-action); }
+:where(body[data-fx-page=agent]) #cancel:disabled { display:none; }
+:where(body[data-fx-page=agent]) .composer-tools .send { font-size:16px; }
+@media(min-width:900px) and (pointer:fine){
+  :where(body[data-fx-page=agent]) :is(#workspaceView,.page-header,.list-pane) { --fx-control-height:32px; }
+  :where(body[data-fx-page=agent]) :is(.page-header button,.session-actions button,.composer-tools button,.composer-tools select) { min-height:32px; padding:5px 8px; }
+  :where(body[data-fx-page=agent]) .page-header button { min-width:32px; background:transparent; border-color:transparent; }
+  :where(body[data-fx-page=agent]) .session-actions button { background:transparent; border-color:transparent; color:var(--fx-muted); }
+  :where(body[data-fx-page=agent]) .session-actions { gap:4px; padding-bottom:8px; }
+}
+@media(max-width:899px),(pointer:coarse){
+  :where(body[data-fx-page]) .fx-search-toggle { width:44px; height:44px; min-width:44px; min-height:44px; }
+  :where(body[data-fx-page=agent]) .composer-tools { gap:4px; }
+  :where(body[data-fx-page=agent]) .composer-tools>label { flex:0 1 150px; }
+  :where(body[data-fx-page=agent]) .page-header h1 { font-size:16px; }
+  :where(body[data-fx-page=agent]) #text { font-size:16px; }
+}
+
+/* Content documents keep their own handlers; navigation is owned by the persistent host.
+   The iframe starts right of the 64px rail and owns its list column (--fx-sidebar-width: 260px when data-fx-list=true). */
+:where(body[data-fx-page])[data-fx-embedded] { --fx-global-height:0px; --fx-sidebar-width:0px; }
+:where(body[data-fx-page])[data-fx-embedded][data-fx-list=true] { --fx-sidebar-width:260px; }
+:where(body[data-fx-page])[data-fx-embedded] #drawer.fx-sidebar,
+:where(body[data-fx-page])[data-fx-embedded] :is(.fx-mobile-list,.nav-toggle,.menu-button,#backToList) { display:none!important; }
+:where(body[data-fx-page])[data-fx-embedded][data-fx-list=true]::before { content:""; position:fixed; inset:0 auto 0 0; width:var(--fx-sidebar-width); background:var(--fx-panel); border-right:1px solid var(--fx-line); }
+:where(body[data-fx-page])[data-fx-embedded] .fx-context-sidebar:not(.fx-page-context) { display:flex; position:fixed; left:0; top:0; bottom:0; width:var(--fx-sidebar-width); overflow:hidden; background:var(--fx-panel); border-right:1px solid var(--fx-line); z-index:10; }
+:where(body[data-fx-page])[data-fx-embedded] .fx-sidebar-context { display:flex; flex-direction:column; width:100%; min-height:0; padding:12px 0 8px; border:0; }
+:where(body[data-fx-page])[data-fx-embedded] .fx-context-sidebar .list-pane { height:auto; }
+:where(body[data-fx-page])[data-fx-embedded] #listPane { display:flex; flex:1; min-height:0; }
+:where(body[data-fx-page])[data-fx-embedded] .mobile-list-title { display:none; }
+:where(body[data-fx-page=admin])[data-fx-embedded] .fx-context-sidebar,
+:where(body[data-fx-page=monitor])[data-fx-embedded] .fx-context-sidebar,
+:where(body[data-fx-page=chat])[data-fx-context=false][data-fx-embedded] .fx-context-sidebar { display:none; }
+:where(body[data-fx-page=chat])[data-fx-embedded] .app>:is(header,.model-settings,#messages,footer,.settings-page) { margin-left:var(--fx-sidebar-width); width:calc(100% - var(--fx-sidebar-width)); }
+:where(body[data-fx-page=agent])[data-fx-embedded] #content { display:flex; margin-left:var(--fx-sidebar-width); width:calc(100% - var(--fx-sidebar-width)); height:100dvh; }
+:where(body[data-fx-page=admin])[data-fx-embedded] .app,:where(body[data-fx-page=monitor])[data-fx-embedded] .app { margin-left:var(--fx-sidebar-width); }
+:where(body[data-fx-page])[data-fx-embedded] .fx-context-sidebar.fx-page-context { display:flex; position:static; visibility:visible; pointer-events:auto; width:auto; max-height:260px; margin:0 24px; flex-shrink:0; overflow:auto; border:0; border-bottom:1px solid var(--fx-line); }
+/* Mobile: the host drawer leaves a hole (between --fx-nav-top and --fx-nav-bottom) that shows this document's own list. */
+@media(max-width:899px){
+ :where(body[data-fx-page])[data-fx-embedded],:where(body[data-fx-page])[data-fx-embedded][data-fx-list=true] { --fx-sidebar-width:0px; }
+ :where(body[data-fx-page])[data-fx-embedded]::before,:where(body[data-fx-page])[data-fx-embedded][data-fx-list=true]::before { content:""; position:fixed; inset:0 auto 0 0; width:var(--fx-drawer-width); z-index:9; background:var(--fx-panel); border:0; transform:translateX(-100%); visibility:hidden; transition:transform var(--fx-dur-sheet-out) var(--fx-ease-sheet),visibility 0s linear var(--fx-dur-sheet-out); }
+ :where(body[data-fx-page])[data-fx-embedded].fx-frame-mobile-open::before { transform:none; visibility:visible; transition:transform var(--fx-dur-sheet) var(--fx-ease-sheet); }
+ :where(body[data-fx-page])[data-fx-embedded] .fx-context-sidebar:not(.fx-page-context) { top:var(--fx-nav-top); bottom:var(--fx-nav-bottom); width:var(--fx-drawer-width); border-right:0; transform:translateX(-100%); visibility:hidden; pointer-events:none; transition:transform var(--fx-dur-sheet-out) var(--fx-ease-sheet),visibility 0s linear var(--fx-dur-sheet-out); }
+ :where(body[data-fx-page])[data-fx-embedded].fx-frame-mobile-open .fx-context-sidebar:not(.fx-page-context) { transform:none; visibility:visible; pointer-events:auto; transition:transform var(--fx-dur-sheet) var(--fx-ease-sheet); }
+ :where(body[data-fx-page])[data-fx-embedded] .fx-context-sidebar.fx-page-context { visibility:visible; width:auto; margin:0 16px; }
+}
+
+/* Navigation is quiet; conversation and lesson content carry the hierarchy. */
+:where(body[data-fx-page=chat]) #overlay.on { display:block!important; z-index:49; }
+:where(body[data-fx-page])[data-fx-embedded] .fx-page-context .fx-sidebar-context { padding:8px 0; }
+:where(body[data-fx-page=agent])[data-fx-embedded] .fx-page-context { max-height:160px; }
+:where(body[data-fx-page=chat]) .fx-context-sidebar .new-conversation { background:transparent; box-shadow:none; color:var(--fx-muted); }
+
+:where(body[data-fx-page=chat]) .app>header { border-bottom:0; }
+:where(body[data-fx-page])[data-fx-embedded]::before,:where(body[data-fx-page])[data-fx-embedded] .fx-context-sidebar { border-right:0; }
+
+@media(max-width:899px){
+}
+
+@media(max-width:899px){
+}
+
+/* Fixed page chrome uses one geometry; only the content below it scrolls. */
+html:has(>body[data-fx-embedded]),html:has(>body.fx-host) { height:100%; overflow:hidden; overscroll-behavior:none; }
+:where(body[data-fx-page])[data-fx-embedded] { position:fixed; inset:0; height:100%; margin:0; overflow:hidden; overscroll-behavior:none; }
+body:is([data-fx-page=admin],[data-fx-page=monitor])[data-fx-embedded]>.app { position:relative; height:100%; min-height:0; overflow-y:auto; will-change:scroll-position; overscroll-behavior:none; -webkit-overflow-scrolling:touch; }
+:where(body[data-fx-page])[data-fx-embedded] .fx-page-header.fx-page-header { position:fixed; z-index:8; top:0; left:var(--fx-sidebar-width); right:0; display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:8px; width:auto; height:var(--fx-header-total); min-height:var(--fx-header-total); margin:0; padding:10px 24px; border:0; border-bottom:1px solid var(--fx-line); background:var(--fx-bg); color:var(--fx-text); font:400 13px/1.5 var(--fx-font-sans); }
+:where(body[data-fx-page])[data-fx-embedded] .fx-page-header :is(h1,.current,.top-title,.header-location) { display:block; margin:0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--fx-text); font-size:16px; font-weight:600; line-height:24px; }
+:where(body[data-fx-page])[data-fx-embedded] .fx-page-header :is(.head,.heading,.top-copy,.header-location) { flex:1; min-width:0; }
+:where(body[data-fx-page])[data-fx-embedded] .fx-page-header :is(.brand,.heading>small,.top-copy>.top-status),:where(body[data-fx-page=chat])[data-fx-embedded] .settings-page .page-header p { display:none; }
+:where(body[data-fx-page])[data-fx-embedded] .fx-page-header :is(button,summary) { flex-shrink:0; min-height:44px; font-size:13px; }
+:where(body[data-fx-page])[data-fx-embedded] .fx-page-header :is(.icon,.nav-toggle,.menu-button) { width:44px; min-width:44px; height:44px; padding:10px; background:transparent; border:0; }
+:where(body[data-fx-page])[data-fx-embedded] :is(.app,.chat-main,.shell) { padding-top:var(--fx-header-total); }
+:where(body[data-fx-page=agent])[data-fx-embedded] #content { padding-top:var(--fx-header-total); }
+/* The legacy app selector contains #messages, so fixed headers need explicit overrides. */
+:where(body[data-fx-page=chat])[data-fx-embedded] .app>header.fx-page-header { margin-left:0!important; width:auto!important; }
+:where(body[data-fx-page=chat])[data-fx-embedded] .settings-page { height:calc(100dvh - var(--fx-header-total)); }
+:where(body[data-fx-page=chat])[data-fx-embedded] .app.settings-mode>header.fx-page-header { display:none; }
+:where(body[data-fx-page=monitor])[data-fx-embedded] .fx-page-header .tabs { flex-shrink:0; width:auto; margin:0; flex-wrap:nowrap; gap:4px; }
+:where(body[data-fx-page=monitor])[data-fx-embedded] .fx-page-header .tabs button { margin:0; padding:8px 10px; }
+:where(body[data-fx-page=monitor])[data-fx-embedded] #vpsView>.content>#refresh { margin:0 0 16px; }
+@media(max-width:899px){
+ :where(body[data-fx-page])[data-fx-embedded] .fx-page-header.fx-page-header { padding:env(safe-area-inset-top,0px) 12px 0 56px; }
+}
+/* Coarse pointers keep primary controls tappable after page-specific compact rules. */
+@media(pointer:coarse){
+  :where(body[data-fx-page]) :is(#drawer,.fx-context-sidebar) .fx-list-actions .new-conversation { min-height:44px!important; height:44px!important; }
+  :where(body[data-fx-page=chat]) #chatModelRow select { min-height:44px!important; height:44px!important; }
+  :where(body[data-fx-page=agent])[data-fx-embedded] :is(.page-header #refresh,.page-header #sessionInfo) { min-width:44px!important; min-height:44px!important; height:44px!important; }
+}
+
+/* ==========================================================================
+   Shared components (stage 1). Pages use these classes; legacy page classes
+   (.primary, .badge, .tabs, dialog ...) are restyled to match above.
+   ========================================================================== */
+:where(body[data-fx-page]) :is(.primary,.new-button) { background:var(--fx-action); color:var(--fx-on-action); border-color:transparent; border-radius:var(--fx-r-btn); font-weight:500; }
+:where(body[data-fx-page]) :is(input,textarea,select):focus-visible { border-color:var(--fx-accent); }
+:where(body[data-fx-page]) dialog[open] { animation:fx-dialog-in var(--fx-dur-sheet) var(--fx-ease-sheet) both; }
+@keyframes fx-dialog-in { from { opacity:0; transform:translateY(8px) scale(.98); } }
+/* On a phone, dialogs rise from the bottom as a sheet and keep clear of the home indicator. */
+@media (max-width:719px) {
+  body[data-fx-page] dialog:not(.bt-wide) { width:100%; max-width:100%; margin:auto 0 0; border-radius:20px 20px 0 0; border-bottom-width:0; max-height:calc(100dvh - 40px); padding-bottom:calc(20px + env(safe-area-inset-bottom,0px)); }
+  body[data-fx-page] dialog:not(.bt-wide)[open] { animation:fx-sheet-in var(--fx-dur-sheet) var(--fx-ease-sheet) both; }
+  @keyframes fx-sheet-in { from { transform:translateY(100%); } }
+  /* The grabber: a real element so it can take the drag (touch-action) without blocking the sheet's own scrolling. */
+  body[data-fx-page] dialog:not(.bt-wide) .fx-sheet-grab { position:relative; display:block; height:28px; margin:-14px 0 -4px; touch-action:none; cursor:grab; }
+  body[data-fx-page] dialog:not(.bt-wide) .fx-sheet-grab::after { content:""; position:absolute; left:50%; top:10px; width:36px; height:5px; margin-left:-18px; border-radius:3px; background:var(--fx-line-control); }
+}
+.fx-sheet-grab { display:none; }
+@keyframes fx-pop { from { opacity:0; transform:scale(.96); } }
+@keyframes fx-rise { from { opacity:0; transform:translateY(12px); } }
+@keyframes fx-shimmer { from { background-position:-240px 0; } to { background-position:240px 0; } }
+@keyframes fx-show { to { visibility:visible; } }
+
+/* Buttons */
+:where(body[data-fx-page]) .fx-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:36px; min-height:36px; padding:0 14px; border:1px solid transparent; border-radius:var(--fx-r-btn); background:transparent; color:var(--fx-text); font-size:14px; font-weight:500; line-height:1; white-space:nowrap; text-decoration:none; }
+:where(body[data-fx-page]) .fx-btn-primary { background:var(--fx-action); color:var(--fx-on-action); }
+:where(body[data-fx-page]) .fx-btn-ghost { border-color:var(--fx-line-control); background:transparent; }
+:where(body[data-fx-page]) .fx-btn-danger { border-color:var(--fx-danger-line); color:var(--fx-danger-text); background:transparent; }
+:where(body[data-fx-page]) .fx-btn-sm { height:30px; min-height:30px; padding:0 10px; border-radius:var(--fx-r-sm); font-size:13px; }
+:where(body[data-fx-page]) .fx-icon-btn { display:inline-flex; align-items:center; justify-content:center; width:32px; min-width:32px; height:32px; min-height:32px; padding:0; border:0; border-radius:var(--fx-r-sm); background:transparent; color:var(--fx-muted); }
+:where(body[data-fx-page]) .fx-icon-btn[aria-pressed=true],:where(body[data-fx-page]) .fx-icon-btn[aria-expanded=true] { background:var(--fx-selected); color:var(--fx-text); }
+@media (hover:hover) and (pointer:fine) {
+  :where(body[data-fx-page]) :is(.fx-btn-ghost,.fx-pill,.fx-segmented>button):hover:not(:disabled) { background:var(--fx-selected); }
+  :where(body[data-fx-page]) .fx-btn-danger:hover:not(:disabled) { background:var(--fx-danger-bg); }
+  :where(body[data-fx-page]) .fx-icon-btn:hover:not(:disabled) { background:var(--fx-selected); color:var(--fx-text); }
+}
+/* Inputs, pills */
+:where(body[data-fx-page]) .fx-input { width:100%; height:var(--fx-control-height); padding:0 12px; border:1px solid var(--fx-line-control); border-radius:var(--fx-r-btn); background:var(--fx-surface); color:var(--fx-text); font-size:14px; line-height:1.5; }
+/* A text area grows with its rows and keeps room above and below the text; a one-line field is centred by the browser. */
+:where(body[data-fx-page]) textarea.fx-input { height:auto; min-height:calc(var(--fx-control-height) * 2); padding:10px 12px; line-height:1.6; resize:vertical; }
+:where(body[data-fx-page]) .fx-field { display:flex; align-items:flex-end; gap:8px; padding:8px 8px 8px 16px; border:1px solid var(--fx-line-control); border-radius:var(--fx-r-field); background:var(--fx-surface); }
+:where(body[data-fx-page]) .fx-field:focus-within { border-color:var(--fx-accent); }
+:where(body[data-fx-page]) .fx-field :is(textarea,input) { flex:1; min-width:0; min-height:24px; padding:6px 0; border:0; background:transparent; outline:0; }
+:where(body[data-fx-page]) .fx-pill { display:inline-flex; align-items:center; gap:6px; height:32px; min-height:32px; padding:0 10px; border:1px solid var(--fx-line-control); border-radius:var(--fx-r-pill); background:transparent; color:var(--fx-text-2); font-size:13px; }
+/* Tabs: 2px accent underline */
+:where(body[data-fx-page]) .fx-tabs { display:flex; gap:24px; border-bottom:1px solid var(--fx-line); flex-wrap:wrap; }
+:where(body[data-fx-page]) .fx-tab { display:inline-flex; align-items:center; height:36px; min-height:36px; margin-bottom:-1px; padding:0 4px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--fx-muted); font-size:14px; text-decoration:none; white-space:nowrap; }
+:where(body[data-fx-page]) .fx-tab:is([aria-selected=true],[aria-current=page],.active) { color:var(--fx-text); border-bottom-color:var(--fx-action); }
+@media (hover:hover) and (pointer:fine) { :where(body[data-fx-page]) .fx-tab:hover { color:var(--fx-text); background:transparent; } }
+/* Badges */
+:where(body[data-fx-page]) .fx-badge { display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 10px; border-radius:var(--fx-r-pill); background:var(--fx-selected); color:var(--fx-text-2); font-size:12px; font-weight:500; white-space:nowrap; }
+:where(body[data-fx-page]) .fx-badge-good { background:var(--fx-good-bg); color:var(--fx-good-text); }
+:where(body[data-fx-page]) .fx-badge-warn { background:var(--fx-warning-bg); color:var(--fx-warning-text); }
+:where(body[data-fx-page]) .fx-badge-danger { background:var(--fx-danger-bg); color:var(--fx-danger-text); }
+:where(body[data-fx-page]) .fx-badge-accent { background:var(--fx-accent-soft); color:var(--fx-avatar-text); }
+/* Cards */
+:where(body[data-fx-page]) .fx-card { padding:16px; border:1px solid var(--fx-line-card); border-radius:var(--fx-r-card); background:var(--fx-panel); }
+/* List items: the overflow "..." only shows on hover, keyboard focus or selection */
+:where(body[data-fx-page]) .fx-list-item { display:flex; align-items:center; gap:8px; min-height:40px; padding:0 8px 0 12px; border-radius:var(--fx-r-btn); color:var(--fx-text-2); font-size:14px; text-decoration:none; }
+:where(body[data-fx-page]) .fx-list-item:is([aria-current],.selected,.active) { background:var(--fx-selected); color:var(--fx-text); }
+:where(body[data-fx-page]) :is(.fx-more,.task .dots,.session-row .dots) { opacity:0; transition:opacity var(--fx-dur-fast) var(--fx-ease-fast); }
+:where(body[data-fx-page]) :is(.fx-list-item,.task,.session-row):is(:focus-within,[aria-current],.selected,.active) :is(.fx-more,.dots),:where(body[data-fx-page]) :is(.fx-more,.dots):is(:focus-visible,[aria-expanded=true]) { opacity:1; }
+/* Touch has no hover to reveal row actions, so keep them visible (quietly). */
+@media (hover:none) { :where(body[data-fx-page]) :is(.fx-more,.task .dots,.session-row .dots) { opacity:.7; } }
+@media (hover:hover) and (pointer:fine) {
+  :where(body[data-fx-page]) .fx-list-item:hover { background:var(--fx-hover); }
+  :where(body[data-fx-page]) :is(.fx-list-item,.task,.session-row):hover :is(.fx-more,.dots) { opacity:1; }
+}
+/* Menus and popovers: scale(.96) -> 1 from the trigger */
+:where(body[data-fx-page]) .fx-menu { min-width:180px; padding:6px; border:1px solid var(--fx-line-control); border-radius:14px; background:var(--fx-surface); box-shadow:0 12px 32px var(--fx-shadow-color); animation:fx-pop var(--fx-dur-base) var(--fx-ease-base) both; transform-origin:var(--fx-origin,top left); }
+:where(body[data-fx-page]) .fx-menu-item { display:flex; align-items:center; gap:10px; width:100%; min-height:36px; padding:0 10px; border:0; border-radius:var(--fx-r-sm); background:transparent; color:var(--fx-text-2); font-size:14px; text-align:left; text-decoration:none; }
+:where(body[data-fx-page]) .fx-menu-item.danger { color:var(--fx-danger-text); }
+:where(body[data-fx-page]) .fx-menu-divider { height:1px; margin:6px 4px; background:var(--fx-line); }
+@media (hover:hover) and (pointer:fine) { :where(body[data-fx-page]) .fx-menu-item:hover { background:var(--fx-selected); color:var(--fx-text); } }
+/* Toasts */
+.fx-toast-region { position:fixed; left:50%; bottom:max(24px,env(safe-area-inset-bottom,0px)); z-index:90; display:flex; flex-direction:column; align-items:center; gap:8px; transform:translateX(-50%); pointer-events:none; width:max-content; max-width:calc(100vw - 32px); }
+.fx-toast { display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--fx-line-control); border-radius:12px; background:var(--fx-selected); color:var(--fx-text); font-size:14px; line-height:1.5; box-shadow:0 12px 32px var(--fx-shadow-color); pointer-events:auto; animation:fx-rise var(--fx-dur-enter) var(--fx-ease-enter) both; }
+.fx-toast.leaving { opacity:0; transition:opacity var(--fx-dur-fast) var(--fx-ease-fast); }
+.fx-toast button { min-height:28px; padding:0 8px; border:0; background:transparent; color:var(--fx-accent); font:inherit; font-weight:500; }
+.fx-toast-good .fx-icon { color:var(--fx-good); } .fx-toast-danger .fx-icon { color:var(--fx-danger); }
+/* Alert banners: icon, title, description, optional action */
+:where(body[data-fx-page]) .fx-alert { display:flex; align-items:flex-start; gap:12px; padding:12px 14px 12px 16px; border:1px solid var(--fx-danger-line); border-radius:12px; background:var(--fx-danger-bg); color:var(--fx-danger-text); }
+:where(body[data-fx-page]) .fx-alert-warn { border-color:var(--fx-warning-line); background:var(--fx-warning-bg); color:var(--fx-warning-text); }
+:where(body[data-fx-page]) .fx-alert-good { border-color:var(--fx-good); background:var(--fx-good-bg); color:var(--fx-good-text); }
+:where(body[data-fx-page]) .fx-alert-icon { display:flex; margin-top:1px; color:var(--fx-danger); }
+:where(body[data-fx-page]) .fx-alert-warn .fx-alert-icon { color:var(--fx-warning); }
+:where(body[data-fx-page]) .fx-alert-good .fx-alert-icon { color:var(--fx-good); }
+:where(body[data-fx-page]) .fx-alert-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:2px; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+:where(body[data-fx-page]) .fx-alert-copy strong { color:var(--fx-text); font-size:14px; font-weight:500; }
+:where(body[data-fx-page]) .fx-alert-copy details { min-width:0; max-width:100%; }
+:where(body[data-fx-page]) .fx-alert-copy pre { max-width:100%; margin:6px 0 0; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; font-size:12px; }
+:where(body[data-fx-page]) .fx-alert-action { flex:none; min-height:32px; padding:0 12px; border:1px solid currentColor; border-radius:var(--fx-r-sm); background:transparent; color:inherit; font-size:13px; font-weight:500; }
+/* Skeletons: add .fx-skeleton-delay to the container so they only appear after 300ms */
+.fx-skeleton { display:block; border-radius:6px; background:linear-gradient(90deg,var(--fx-hover) 0%,var(--fx-line-card) 50%,var(--fx-hover) 100%); background-size:480px 100%; animation:fx-shimmer 1.4s linear infinite; }
+.fx-skeleton-delay { visibility:hidden; animation:fx-show 0s linear 300ms forwards; }
+/* Segmented control */
+:where(body[data-fx-page]) .fx-segmented { display:inline-flex; gap:4px; padding:4px; border-radius:12px; background:var(--fx-rail); }
+:where(body[data-fx-page]) .fx-segmented>:is(button,a) { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:0 12px; border:0; border-radius:var(--fx-r-sm); background:transparent; color:var(--fx-muted); font-size:14px; text-decoration:none; }
+:where(body[data-fx-page]) .fx-segmented>:is([aria-selected=true],[aria-pressed=true],[aria-current],.active) { background:var(--fx-selected); color:var(--fx-text); font-weight:500; }
+/* Switch: <input type=checkbox class=fx-switch> or <button role=switch aria-checked class=fx-switch> */
+:where(body[data-fx-page]) .fx-switch { appearance:none; position:relative; flex:none; width:40px; min-width:40px; height:24px; min-height:24px; margin:0; padding:0; border:0; border-radius:var(--fx-r-pill); background:var(--fx-line-control); cursor:pointer; transition:background-color var(--fx-dur-base) var(--fx-ease-base); }
+:where(body[data-fx-page]) .fx-switch::before { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--fx-on-action); transition:transform var(--fx-dur-base) var(--fx-ease-base); }
+:where(body[data-fx-page]) .fx-switch:is(:checked,[aria-checked=true]) { background:var(--fx-action); }
+:where(body[data-fx-page]) .fx-switch:is(:checked,[aria-checked=true])::before { transform:translateX(16px); }
+:where(body[data-fx-page]) .fx-switch:active:not(:disabled) { transform:none; }
+/* Admin hub header: FanxinUI.adminTabs() */
+:where(body[data-fx-page]) .fx-admin-head { display:flex; flex-direction:column; gap:16px; margin-bottom:24px; }
+:where(body[data-fx-page]) .fx-admin-head h1 { margin:0; font-size:22px; font-weight:600; line-height:1.3; }
+:where(body[data-fx-page]) .fx-admin-sub { display:none; color:var(--fx-muted); font-weight:400; }
+@media (max-width:899px) {
+  /* The host drawer is the Bot list on every page; a page's own sub-pages stay in its header (tabs scroll sideways). */
+  :where(body[data-fx-page]) .fx-admin-head h1 { font-size:20px; }
+  :where(body[data-fx-page]) .fx-admin-head .fx-tabs { flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; padding-bottom:1px; scrollbar-width:none; }
+  :where(body[data-fx-page]) .fx-admin-head .fx-tabs::-webkit-scrollbar { display:none; }
+  /* Fade the right edge only while more tabs are hidden there (class toggled by FanxinUI.scrollableTabs). */
+  :where(body[data-fx-page]) .fx-tabs.fx-tabs-more { -webkit-mask-image:linear-gradient(to right,#000 calc(100% - var(--fx-space-8)),transparent); mask-image:linear-gradient(to right,#000 calc(100% - var(--fx-space-8)),transparent); }
+  :where(body[data-fx-page]) .fx-tab { min-height:44px; height:44px; }
+  :where(body[data-fx-page]) .fx-btn,:where(body[data-fx-page]) .fx-pill,:where(body[data-fx-page]) .fx-segmented>:is(button,a) { min-height:44px; }
+  :where(body[data-fx-page]) .fx-icon-btn { width:44px; min-width:44px; height:44px; min-height:44px; }
+}
+/* Phone density */
+/* Phones: touch targets stay 44px, the space around them shrinks so a screen shows more. */
+@media (max-width:719px) {
+  :where(body[data-fx-page]) { font-size:14px; --fx-font-body:15px; --fx-space-3:10px; --fx-space-4:12px; --fx-space-6:16px; --fx-space-8:20px; }
+  :where(body[data-fx-page]) .fx-admin-head { gap:8px; margin-bottom:12px; }
+  :where(body[data-fx-page]) .fx-admin-head h1 { font-size:18px; }
+  :where(body[data-fx-page]) dialog { padding:16px; }
+}
+
+/* Bot avatars (FanxinUI.avatar): the only colour in the UI. Eyes blink; a working Bot glances around. */
+.fx-avatar { display:block; flex:none; overflow:visible; }
+.fx-avatar-eyes { transform-box:fill-box; transform-origin:center; }
+.fx-avatar-idle .fx-avatar-eyes { animation:fx-avatar-blink 5s infinite; }
+.fx-avatar-working .fx-avatar-eyes { animation:fx-avatar-glance 2.4s var(--fx-ease-base) infinite; }
+.fx-avatar-waiting .fx-avatar-eyes { animation:fx-avatar-nudge 1.6s var(--fx-ease-base) infinite; }
+.fx-avatar-sleep .fx-avatar-orb { opacity:.45; }
+@keyframes fx-avatar-blink { 0%,94%,100% { transform:scaleY(1); } 97% { transform:scaleY(.12); } }
+@keyframes fx-avatar-glance { 0%,100% { transform:translateX(0); } 40% { transform:translateX(-6px); } 48% { transform:translateX(-6px) scaleY(.12); } 56% { transform:translateX(-6px); } }
+@keyframes fx-avatar-nudge { 0%,70%,100% { transform:translateY(0); } 80% { transform:translateY(-2px); } 90% { transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { .fx-avatar-eyes { animation:none !important; } }

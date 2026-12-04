@@ -1,0 +1,31 @@
+[Unit]
+Description=Fanxin isolated HAPI Hub 0.35.0
+After=network.target
+
+[Service]
+Type=simple
+User=fanxinhapi
+Group=fanxinhapi
+WorkingDirectory=/opt/fanxin-hapi/0.35.0/source
+EnvironmentFile=/etc/fanxin-hapi/hub.env
+Environment=BUN_BE_BUN=1
+ExecStart=/opt/fanxin-hapi/0.35.0/hapi --no-env-file --preload /opt/fanxin-hapi/0.35.0/redact.cjs ./hub/src/index.ts
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/fanxin-hapi
+InaccessiblePaths=-/etc/fanxin
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

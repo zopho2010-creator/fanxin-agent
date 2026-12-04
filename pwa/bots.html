@@ -1,0 +1,2983 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#0a0a0a"><meta name="fanxin-frontend-version" content="2026.12.04.1"><title>繁星 · Bot</title><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="繁星"><link rel="icon" type="image/png" href="/icon-192.png"><link rel="stylesheet" href="/ui/system.css?v=4a1918ba8a68" data-fx-host-style><link rel="stylesheet" href="/ui/host.css?v=e9fddd953997" data-fx-host-style></head><body data-fx-page="shell">
+<template id="fx-document" data-page="bots">
+<template data-fx-head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="繁星">
+<title>繁星 · Bot</title>
+<!-- FANXIN_UI_STYLE_START -->
+<link rel="stylesheet" href="/ui/system.css?v=4a1918ba8a68" data-fanxin-ui="2026.12.04.1">
+<!-- FANXIN_UI_STYLE_END -->
+<style data-fx-page-style data-fx-hover>
+/* Bot page: one list of Bots on the left, one conversation on the right; phones switch between the two. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fx-bg);color:var(--fx-text)}
+button{cursor:pointer}
+.bt-app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.bt-main{flex:1}
+@media (min-width:900px){.bt-quota-toggle{display:none}}
+.bt-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--fx-warning)}
+.bt-dot.unread{background:var(--fx-text)}
+.bt-count{flex:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fx-warning-bg);color:var(--fx-warning-text);font-size:11px;line-height:18px;text-align:center}
+.bt-empty{padding:24px 16px;color:var(--fx-muted);font-size:13px;line-height:1.6}
+.bt-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bt-head{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px 0 20px;border-bottom:1px solid var(--fx-line);flex:none}
+.bt-head-copy{flex:1;min-width:0}
+.bt-head-title{margin:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-head-sub{font-size:12px;color:var(--fx-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Every icon in the header right side: same size, same spacing. */
+.bt-head-actions{display:flex;align-items:center;gap:4px;flex:none}
+.bt-head-actions #headActions{display:contents}
+.bt-head-actions .fx-icon-btn{width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center}
+.bt-head-actions .fx-icon-btn .fx-icon{width:20px;height:20px}
+.bt-scroll{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.bt-column{max-width:820px;margin:0 auto;padding:24px 24px 16px}
+.bt-home{display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 0 24px;text-align:center}
+.bt-home h2{margin:4px 0 0;font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
+.bt-home p{margin:0;color:var(--fx-muted);font-size:13px}
+.bt-card-chat{display:flex;flex-direction:column;gap:12px}
+.bt-card-top{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.bt-card-name{display:flex;flex-direction:column;gap:2px}
+.bt-card-name strong{font-size:18px;font-weight:600}
+.bt-card-section{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--fx-line)}
+.bt-card-section h3{margin:0;font-size:13px;font-weight:600;color:var(--fx-muted)}
+.bt-card-rows{display:flex;flex-direction:column;border:1px solid var(--fx-line);border-radius:var(--fx-r-card);overflow:hidden}
+.bt-card-rows>*+*{border-top:1px solid var(--fx-line)}
+.bt-card-row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:46px;padding:8px 14px;font-size:14px;color:var(--fx-text)}
+.bt-card-row>span:first-child{flex:none;color:var(--fx-muted);font-size:13px}
+.bt-card-row>span:last-child{min-width:0;text-align:right;overflow-wrap:anywhere}
+.bt-card-folder .bt-folder-edit{padding:0 14px 12px}
+.bt-card-row span:first-child{color:var(--fx-muted);flex:none}
+.bt-card-row span:last-child{text-align:right;overflow-wrap:anywhere}
+.bt-head-copy{cursor:pointer}
+.bt-face{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bt-face:focus,.bt-face:focus-visible,.bt-head-copy:focus,.bt-head-copy:focus-visible{outline:0}
+.bt-steer{flex:none;align-self:flex-end;height:32px;margin:0 2px 4px;padding:0 12px;border:1px solid var(--fx-line-control);border-radius:var(--fx-r-pill);background:transparent;color:var(--fx-text-2);font-size:13px}
+.bt-steer[hidden]{display:none}
+.bt-msg.queued .bt-body{opacity:.6}
+.bt-msg.sending .bt-body{opacity:.75}
+.bt-queued{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:4px;color:var(--fx-muted);font-size:12px}
+.bt-queued-btn{height:28px;padding:0 10px;border:1px solid var(--fx-line-control);border-radius:var(--fx-r-pill);background:transparent;color:var(--fx-text-2);font-size:12px;min-height:0}
+.bt-group-face{display:inline-grid;place-items:center;flex:none;width:var(--size);height:var(--size);border-radius:30%;background:var(--fx-selected);overflow:hidden}
+.bt-group-face.grid{grid-template-columns:1fr 1fr;gap:1px;padding:2px}
+.bt-speaker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;font-size:13px;color:var(--fx-text-2);font-weight:500}
+.bt-speaker-link{height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--fx-muted);font-size:12px;text-decoration:underline;text-underline-offset:3px;min-height:0}
+.bt-group-notice{align-self:center;max-width:90%;padding:4px 10px;border-radius:var(--fx-r-pill);background:var(--fx-hover);color:var(--fx-muted);font-size:12px;text-align:center}
+.bt-mentions{position:absolute;left:12px;right:12px;bottom:calc(100% - 4px);z-index:5;display:flex;flex-direction:column;max-width:420px;max-height:240px;overflow:auto;padding:4px;border:1px solid var(--fx-line-control);border-radius:14px;background:var(--fx-surface);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.bt-mention{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--fx-text);text-align:left;font-size:14px}
+.bt-mention small{margin-left:auto;color:var(--fx-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50%}
+.bt-member-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bt-member-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 6px;border:1px solid var(--fx-line-control);border-radius:var(--fx-r-pill);background:transparent;color:var(--fx-text-2);font-size:13px}
+.bt-member-chip[aria-pressed=true]{background:var(--fx-selected);border-color:var(--fx-text-2);color:var(--fx-text)}
+.bt-role-list{display:flex;flex-direction:column;gap:8px}
+.bt-role-field{display:grid!important;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px}
+.bt-role-field span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.bt-member-row{display:flex;align-items:center;gap:10px}
+.bt-member-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:6px;flex:1;min-width:0}
+.bt-inline{display:flex;gap:8px;align-items:center}
+.bt-inline select{flex:1}
+.bt-error{margin:0;color:var(--fx-danger);font-size:13px}
+.bt-error:empty{display:none}
+@media (max-width:719px){.bt-member-fields{grid-template-columns:1fr}}
+.bt-turn{border:1px solid var(--fx-line-control);border-radius:var(--fx-r-card);background:var(--fx-surface);overflow:hidden;font-size:13px;line-height:1.5}
+.bt-turn>summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;cursor:pointer;list-style:none;color:var(--fx-text)}
+.bt-turn>summary::-webkit-details-marker{display:none}
+.bt-turn-mark{display:grid;place-items:center;flex:none;width:16px;height:16px;color:var(--fx-muted)}
+.bt-turn-mark .fx-icon{width:16px;height:16px}
+.bt-turn-mark.failed{color:var(--fx-warning)}
+.bt-turn-title{flex:1;min-width:0;overflow:hidden;font-size:14px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.bt-turn-meta{flex:none;color:var(--fx-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.bt-turn-chev{display:grid;place-items:center;color:var(--fx-faint);transform:rotate(90deg);transition:transform var(--fx-dur-fast) var(--fx-ease-fast)}
+.bt-turn-chev .fx-icon{width:14px;height:14px}
+.bt-turn[open]>summary .bt-turn-chev{transform:rotate(-90deg)}
+.bt-turn-bar{height:2px;background:var(--fx-hover);overflow:hidden}
+.bt-turn-bar i{display:block;width:40%;height:100%;background:var(--fx-text-2);animation:bt-bar 1.4s var(--fx-ease-base) infinite alternate}
+@keyframes bt-bar{from{transform:translateX(-60%)}to{transform:translateX(210%)}}
+.bt-turn-steps{display:flex;flex-direction:column;padding:4px 8px 8px;border-top:1px solid var(--fx-line)}
+.bt-step>summary{display:flex;align-items:center;gap:8px;min-height:32px;padding:4px;border-radius:8px;cursor:pointer;list-style:none;color:var(--fx-muted)}
+.bt-step>summary::-webkit-details-marker{display:none}
+.bt-step>summary b{flex:none;font-weight:500;color:var(--fx-text-2)}
+.bt-step-icon{display:grid;place-items:center;flex:none;width:16px;color:var(--fx-faint)}
+.bt-step-icon .fx-icon{width:14px;height:14px}
+.bt-step-cmd{flex:1;min-width:0;overflow:hidden;font:12px var(--fx-font-mono);text-overflow:ellipsis;white-space:nowrap}
+.bt-step-cmd.plain{font-family:inherit}
+.bt-step-bad{flex:none;color:var(--fx-warning);font-size:12px}
+.bt-step-body{margin:2px 0 6px 28px;padding:8px 10px;border-left:2px solid var(--fx-line-control);max-height:320px;overflow:auto;white-space:pre-wrap;font:12px/1.5 var(--fx-font-mono);color:var(--fx-text-2)}
+.bt-step-body.plain{font-family:inherit;font-size:13px;color:var(--fx-muted)}
+.bt-step-note{margin:2px 0 2px 28px;color:var(--fx-muted);font-size:13px;white-space:pre-wrap}
+.bt-spin{display:inline-block;flex:none;width:14px;height:14px;border:2px solid var(--fx-line-control);border-top-color:var(--fx-text-2);border-radius:50%;animation:bt-spin .8s linear infinite}
+.bt-spin.small{width:10px;height:10px;border-width:1.5px}
+@keyframes bt-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bt-spin,.bt-turn-bar i{animation:none}}
+@media (hover:hover) and (pointer:fine){.bt-step>summary:hover{background:var(--fx-hover)}}
+.bt-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.bt-mini{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px;border:1px solid var(--fx-line-control);border-radius:var(--fx-r-card);background:var(--fx-surface)}
+.bt-mini .bt-turn-bar{margin:0 -12px}
+.bt-mini-head{display:flex;align-items:center;gap:8px}
+.bt-mini-name{flex:1;min-width:0;overflow:hidden;font-size:14px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.bt-mini-badge{flex:none;padding:1px 8px;border-radius:var(--fx-r-pill);background:var(--fx-selected);color:var(--fx-text-2);font-size:12px}
+.bt-mini-badge.warn{background:var(--fx-warning-bg);color:var(--fx-warning-text)}
+.bt-mini-badge.error{background:var(--fx-danger-bg);color:var(--fx-danger-text)}
+.bt-mini-text{max-height:13.5em;overflow:hidden;font-size:14px;line-height:1.65;cursor:pointer;-webkit-mask-image:linear-gradient(#000 75%,transparent)}
+.bt-mini-text.full{max-height:none;-webkit-mask-image:none}
+.bt-mini-text.plain{color:var(--fx-muted);font-size:13px;cursor:default;-webkit-mask-image:none}
+.bt-mini .bt-speaker-link{align-self:flex-start;height:28px;min-height:0!important;margin:-2px 0 -4px -8px}
+.bt-tag{padding:0 6px;border:1px solid var(--fx-line-control);border-radius:6px;color:var(--fx-muted);font-size:11px;font-weight:400}
+.bt-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.bt-section-title{display:flex;align-items:center;justify-content:space-between;margin:24px 0 8px;color:var(--fx-muted);font-size:12px}
+.bt-threads{display:flex;flex-direction:column;gap:2px}
+.bt-swipe{position:relative;overflow:hidden;border-radius:var(--fx-r-btn);flex:none}
+.bt-swipe>.bt-thread{position:relative;z-index:1;background:var(--bt-row-bg,var(--fx-bg));transition:transform .2s ease}
+.bt-row-actions{position:absolute;inset:0 0 0 auto;display:flex;visibility:hidden}
+.bt-swipe.swiping .bt-row-actions{visibility:visible}
+.bt-swipe .bt-row-actions .bt-row-act{min-width:64px;min-height:0;height:auto;padding:0 12px;border:0;border-radius:0;font-size:13px}
+.bt-row-act.pin{background:var(--fx-selected);color:var(--fx-text)}
+.bt-row-act.archive{background:var(--fx-warning-bg);color:var(--fx-warning-text)}
+.bt-row-act.handoff{background:var(--fx-action);color:var(--fx-on-action)}
+@media (hover:hover) and (pointer:fine){
+  .bt-row-actions{visibility:visible;inset:50% 10px auto auto;height:28px;transform:translateY(-50%);z-index:2;gap:4px;opacity:0;pointer-events:none;transition:opacity .12s}
+  .bt-swipe:hover .bt-row-actions,.bt-row-actions:focus-within{opacity:1;pointer-events:auto}
+  .bt-swipe .bt-row-actions .bt-row-act{min-width:0;padding:0 10px;border-radius:var(--fx-r-pill);font-size:12px}
+  .bt-swipe:hover>.bt-thread time,.bt-swipe:hover>.bt-thread .bt-state,.bt-swipe:hover>.bt-thread .bt-dot{visibility:hidden}
+}
+.bt-swipe>.bt-thread:active,.bt-swipe>.bt-thread[aria-current="true"]{background:linear-gradient(var(--fx-selected),var(--fx-selected)),var(--bt-row-bg,var(--fx-bg))}
+@media (hover:hover) and (pointer:fine){.bt-swipe>.bt-thread:hover{background:linear-gradient(var(--fx-hover),var(--fx-hover)),var(--bt-row-bg,var(--fx-bg))}}
+.bt-pin-mark{color:var(--fx-muted);font-weight:400}
+.bt-archived-toggle{display:flex;align-items:center;gap:6px;width:100%;min-height:40px;padding:0 12px;border:0;background:transparent;color:var(--fx-muted);font-size:13px;text-align:left}
+.bt-archived-toggle .fx-icon{width:14px;height:14px;transition:transform .15s}
+.bt-archived-toggle[aria-expanded="true"] .fx-icon{transform:rotate(90deg)}
+.bt-archived{display:flex;flex-direction:column;gap:2px}
+/* List rows tint when pressed, like native lists, instead of shrinking. */
+button.bt-thread:active,button.bt-bot:active{transform:none!important;background:var(--fx-selected)}
+.bt-thread{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:0;border-radius:var(--fx-r-btn);background:transparent;color:var(--fx-text-2);text-align:left}
+.bt-thread-copy{flex:1;min-width:0}
+.bt-thread-title{font-size:14px;color:var(--fx-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-thread-sub{font-size:12px;color:var(--fx-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-thread time{flex:none;min-width:34px;text-align:right;font-size:11px;color:var(--fx-faint)}
+.bt-state{flex:none;font-size:11px;padding:1px 8px;border-radius:var(--fx-r-pill);background:var(--fx-selected);color:var(--fx-text-2)}
+.bt-state.waiting{background:var(--fx-warning-bg);color:var(--fx-warning-text)}
+.bt-state.error{background:var(--fx-danger-bg);color:var(--fx-danger-text)}
+@media (hover:hover) and (pointer:fine){@media (hover:hover) and (pointer:fine){.bt-bot:hover,.bt-thread:hover{background:var(--fx-hover)}}@media (hover:hover) and (pointer:fine){.bt-bot[aria-current]:hover{background:var(--fx-selected)}}}
+/* Messages */
+.bt-messages{display:flex;flex-direction:column;gap:14px}
+.bt-more{align-self:center}
+.bt-msg{display:flex;gap:12px;min-width:0}
+.bt-msg.user{justify-content:flex-end}
+.bt-msg.user .bt-col{display:flex;flex-direction:column;align-items:flex-end;max-width:min(78%,620px);min-width:0}
+.bt-msg.user .bt-body{max-width:100%;padding:10px 14px;border-radius:18px 18px 4px 18px;background:var(--fx-selected)}
+.bt-actions{display:flex;gap:0;margin:-8px 0 -4px -4px}
+.bt-msg.user .bt-actions{margin:0 -4px -4px 0}
+.bt-copy{display:grid;place-items:center;width:26px;height:26px;min-height:26px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--fx-faint)}
+.bt-copy .fx-icon{width:14px;height:14px}
+/* Small to look at, 44px to tap. */
+.bt-copy{position:relative}.bt-copy::after{content:"";position:absolute;inset:-9px}
+.bt-copy.done{color:var(--fx-text)}
+@media (hover:hover) and (pointer:fine){.bt-actions{opacity:0;transition:opacity .15s}.bt-msg:hover .bt-actions,.bt-actions:focus-within,.bt-copy.done{opacity:1}.bt-copy:hover{background:var(--fx-hover);color:var(--fx-text)}}
+.bt-msg.assistant .bt-body{flex:1;min-width:0}
+.bt-body{display:flex;flex-direction:column;gap:10px;min-width:0;font-size:var(--fx-font-body);line-height:1.75;overflow-wrap:anywhere}
+.bt-text>:first-child{margin-top:0}.bt-text>:last-child{margin-bottom:0}
+.bt-text :is(p,ul,ol,pre,blockquote,table,h1,h2,h3,h4){margin:0 0 .7em}
+.bt-text :is(h1,h2,h3,h4){margin-top:1em;line-height:1.4;font-weight:600}
+.bt-text h1{font-size:1.25em}.bt-text h2{font-size:1.15em}.bt-text :is(h3,h4){font-size:1.05em}
+.bt-text :is(ul,ol){padding-left:1.5em}.bt-text li{margin:.2em 0}.bt-text li>:is(ul,ol){margin:.2em 0}
+.bt-text blockquote{padding:0 0 0 12px;border-left:3px solid var(--fx-line-control);color:var(--fx-text-2)}
+.bt-text hr{height:1px;margin:1em 0;border:0;background:var(--fx-line)}
+.bt-text strong{font-weight:600}
+.bt-text pre{overflow:auto;padding:12px;border-radius:var(--fx-r-sm);background:var(--fx-surface);font:13px/1.5 var(--fx-font-mono)}
+.bt-text code{font-family:var(--fx-font-mono);font-size:.9em}
+.bt-text :not(pre)>code{padding:.15em .4em;border-radius:5px;background:var(--fx-selected)}
+.bt-text pre code{padding:0;background:none;font-size:inherit}
+.bt-text a{color:var(--fx-text);text-decoration:underline}
+.bt-text table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}.bt-text :is(td,th){border:1px solid var(--fx-line-card);padding:6px 10px;text-align:left}.bt-text th{background:var(--fx-surface);font-weight:600}
+.bt-text img{max-width:100%;border-radius:var(--fx-r-sm)}
+/* Code blocks: a bar with the language, copy, wrap and save; long code folds. */
+.bt-code{margin:0 0 .7em;border:1px solid var(--fx-line-card);border-radius:var(--fx-r-sm);background:var(--fx-surface);overflow:hidden}
+.bt-code:last-child{margin-bottom:0}
+.bt-code-head{display:flex;align-items:center;gap:2px;height:34px;padding:0 4px 0 12px;border-bottom:1px solid var(--fx-line);color:var(--fx-muted);font-size:12px;line-height:1}
+.bt-code-lang{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-code .bt-code-head .bt-code-btn{display:inline-flex;align-items:center;gap:4px;height:28px;min-height:28px;min-width:0;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--fx-muted);font-size:12px;position:relative}
+.bt-code .bt-code-head .bt-code-btn::after{content:"";position:absolute;inset:-8px -2px}
+.bt-code-btn .fx-icon{width:14px;height:14px}
+.bt-code-btn[aria-pressed="true"],.bt-code-btn.done{color:var(--fx-text)}
+@media (hover:hover){.bt-code .bt-code-head .bt-code-btn:hover{background:var(--fx-hover);color:var(--fx-text)}}
+.bt-text .bt-code pre{margin:0;padding:12px 14px;border-radius:0;background:transparent}
+.bt-code.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.bt-code.folded pre{max-height:360px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.bt-text .bt-code .bt-code-more{display:block;width:100%;height:34px;min-height:34px;border:0;border-top:1px solid var(--fx-line);border-radius:0;background:transparent;color:var(--fx-text-2);font-size:12px}
+@media (max-width:899px){.bt-code-btn span{display:none}}
+/* Files a turn wrote or its reply links to: a section of the task card (and of a group member's card). */
+.bt-file-list{display:flex;flex-direction:column}
+.bt-turn-label{padding:6px 12px;border-top:1px solid var(--fx-line);color:var(--fx-muted);font-size:12px}
+.bt-file-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:5px 8px 5px 12px;border-top:1px solid var(--fx-line)}
+.bt-file-row>.fx-icon{flex:none;width:15px;height:15px;color:var(--fx-muted)}
+.bt-file-list .bt-file-row .bt-file-name{flex:0 1 auto;min-width:0;max-width:55%;padding:0;border:0;background:none;color:var(--fx-text);font-size:13px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:0;cursor:pointer}
+.bt-file-meta{flex:1;min-width:0;color:var(--fx-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-file-list .bt-file-row .bt-file-btn{flex:none;display:inline-flex;align-items:center;height:26px;min-height:26px;min-width:0;padding:0 10px;border:1px solid var(--fx-line-control);border-radius:var(--fx-r-pill);background:transparent;color:var(--fx-text-2);font-size:12px;text-decoration:none;position:relative}
+.bt-file-list .bt-file-row .bt-file-btn::after{content:"";position:absolute;inset:-9px -3px}
+@media (hover:hover){.bt-file-list .bt-file-row .bt-file-btn:hover{border-color:var(--fx-text-2);color:var(--fx-text)}}
+.bt-file-list .bt-file-all{display:flex;align-items:center;gap:4px;width:100%;min-height:36px;padding:0 12px;border:0;border-top:1px solid var(--fx-line);border-radius:0;background:transparent;color:var(--fx-text-2);font-size:12px;text-align:left}
+.bt-file-all .fx-icon{width:12px;height:12px}
+.bt-files-card>.bt-files-head{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;color:var(--fx-text);font-size:14px;font-weight:500}
+.bt-files-card>.bt-files-head .fx-icon{width:16px;height:16px;color:var(--fx-muted)}
+.bt-files-card .bt-file-list>.bt-file-row:first-child{border-top:1px solid var(--fx-line)}
+.bt-mini .bt-file-list{margin:2px -12px -10px;border-radius:0 0 var(--fx-r-card) var(--fx-r-card);overflow:hidden}
+.bt-text code.bt-path{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+#fileDialog .bt-dialog-head{gap:4px}
+#fileDialog .bt-dialog-head h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-file-where{margin:-10px 0 12px;color:var(--fx-muted);font-size:12px;overflow-wrap:anywhere}
+.bt-file-body{flex:1;min-height:0;overflow:auto}
+.bt-file-body>img{display:block;max-width:100%;margin:0 auto;border-radius:var(--fx-r-sm)}
+.bt-file-body>pre{margin:0;padding:12px 14px;border:1px solid var(--fx-line-card);border-radius:var(--fx-r-sm);background:var(--fx-surface);font:13px/1.55 var(--fx-font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.bt-file-note{color:var(--fx-muted);font-size:13px}
+.bt-plain{white-space:pre-wrap}
+.bt-tool,.bt-reason{border:1px solid var(--fx-line-card);border-radius:var(--fx-r-btn);background:var(--fx-panel);font-size:13px;line-height:1.5}
+.bt-tool summary,.bt-reason summary{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;color:var(--fx-text-2);cursor:pointer;list-style:none}
+.bt-tool summary::-webkit-details-marker,.bt-reason summary::-webkit-details-marker{display:none}
+.bt-tool-cmd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--fx-font-mono);font-size:12px;color:var(--fx-muted)}
+.bt-tool pre,.bt-reason div{margin:0;padding:10px 12px;border-top:1px solid var(--fx-line);max-height:360px;overflow:auto;white-space:pre-wrap;font:12px/1.5 var(--fx-font-mono);color:var(--fx-text-2)}
+.bt-reason div{font-family:inherit;font-size:13px}
+.bt-status{flex:none;width:8px;height:8px;border-radius:50%;background:var(--fx-muted)}
+.bt-status.running{background:var(--fx-text);animation:bt-pulse 1.2s infinite}
+.bt-status.error{background:var(--fx-danger)}
+@keyframes bt-pulse{50%{opacity:.3}}
+.bt-notice{font-size:12px;color:var(--fx-muted)}
+.bt-notice.error{color:var(--fx-danger-text)}
+.bt-attach img{display:block;max-width:240px;max-height:240px;border-radius:var(--fx-r-sm)}
+.bt-attach a{color:var(--fx-text-2);font-size:13px}
+.bt-live{max-width:772px;margin:0 auto 6px;padding:0 4px;display:flex;align-items:center;gap:8px;min-height:24px;color:var(--fx-muted);font-size:13px}
+.bt-live-text{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fx-text-2,var(--fx-muted))}
+.bt-live-face{flex:none;display:inline-flex;animation:bt-hop 1.1s cubic-bezier(.3,0,.3,1) infinite;transform-origin:50% 100%}
+@keyframes bt-hop{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.08,.9)}40%{transform:translateY(-5px) scale(.95,1.05)}70%{transform:translateY(0) scale(1.04,.96)}}
+@media (prefers-reduced-motion:reduce){.bt-live-face{animation:none}}
+.bt-statusline{display:flex;align-items:center;gap:8px;min-height:28px;color:var(--fx-muted);font-size:13px}
+.bt-statusline .bt-typing{padding:0}
+.bt-body>.bt-statusline{margin-top:6px}
+.bt-typing{display:flex;gap:4px;padding:8px 0}.bt-typing i{width:6px;height:6px;border-radius:50%;background:var(--fx-muted);animation:bt-pulse 1.2s infinite}.bt-typing i:nth-child(2){animation-delay:.2s}.bt-typing i:nth-child(3){animation-delay:.4s}
+/* Approvals */
+.bt-approvals{display:flex;flex-direction:column;gap:8px}
+.bt-handoff{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--fx-line);border-radius:var(--fx-r-card);background:var(--fx-bg)}
+.bt-handoff strong{font-size:14px}
+.bt-handoff p{margin:0;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.bt-link-line{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fx-muted)}
+.bt-link-line .fx-icon{width:14px;height:14px}
+.bt-link-line button{padding:0;border:0;background:none;color:var(--fx-accent);font:inherit;cursor:pointer}
+.bt-preview{margin:0;padding:10px 12px;max-height:40vh;overflow:auto;border-radius:var(--fx-r-sm);background:var(--fx-hover);white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 var(--fx-font-mono)}
+.bt-memory-list{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
+.bt-memory{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--fx-line);border-radius:var(--fx-r-sm)}
+.bt-memory-copy{flex:1;min-width:0;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.bt-memory-copy b{font-weight:600}
+.bt-memory-meta{margin-top:4px;font-size:12px;color:var(--fx-muted)}
+.bt-approval{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--fx-warning-line);border-radius:var(--fx-r-card);background:var(--fx-warning-bg)}
+.bt-approval strong{font-size:14px;color:var(--fx-warning-text)}
+.bt-approval pre{margin:0;padding:8px 10px;border-radius:var(--fx-r-sm);background:var(--fx-bg);white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 var(--fx-font-mono);max-height:200px;overflow:auto}
+.bt-approval-actions{display:flex;flex-wrap:wrap;gap:8px}
+/* Form questions inside an approval card */
+.bt-form-q{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--fx-warning-line)}
+.bt-form-q:first-of-type{border-top:0;padding-top:0}
+.bt-form-q-head{font-size:12px;color:var(--fx-muted)}
+.bt-form-q-text{font-size:14px;line-height:1.5;color:var(--fx-text);white-space:pre-wrap}
+.bt-form-options{display:flex;flex-direction:column;gap:6px}
+.bt-form-option{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid var(--fx-line-control);border-radius:var(--fx-r-sm);background:var(--fx-bg);color:var(--fx-text);font-size:13px;text-align:left;cursor:pointer}
+.bt-form-option input{margin:2px 0 0}
+.bt-form-option small{display:block;margin-top:2px;color:var(--fx-muted);font-size:12px;line-height:1.5}
+.bt-form-option:has(input:checked){border-color:var(--fx-accent);background:var(--fx-selected)}
+.bt-form-other{width:100%}
+/* Git changes */
+dialog.bt-wide{width:min(960px,calc(100vw - 32px));height:min(760px,calc(100dvh - 32px))}
+dialog.bt-wide[open]{display:flex;flex-direction:column}
+.bt-changes{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.bt-changes-list{display:flex;flex-direction:column;gap:2px;overflow-y:auto;border-right:1px solid var(--fx-line);padding-right:8px}
+.bt-change{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:36px;padding:6px 8px;border:0;border-radius:var(--fx-r-sm);background:transparent;color:var(--fx-text);font-size:13px;text-align:left}
+.bt-change[aria-current=true]{background:var(--fx-selected)}
+.bt-change-code{font:600 12px/1 var(--fx-font-mono);text-align:center}
+.bt-change-path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.bt-change-stat{font:12px/1 var(--fx-font-mono);color:var(--fx-muted);white-space:nowrap}
+.bt-add{color:var(--fx-success,#3fb950)}.bt-del{color:var(--fx-danger,#f85149)}
+.bt-diff{overflow:auto;min-height:0;margin:0;padding:8px 0;border-radius:var(--fx-r-sm);background:var(--fx-bg);font:12px/1.55 var(--fx-font-mono)}
+.bt-diff div{padding:0 12px;white-space:pre}
+.bt-diff .a{background:color-mix(in srgb,var(--fx-success,#3fb950) 14%,transparent)}
+.bt-diff .d{background:color-mix(in srgb,var(--fx-danger,#f85149) 14%,transparent)}
+.bt-diff .h{color:var(--fx-accent)}
+.bt-diff .m{color:var(--fx-muted)}
+.bt-changes-sub{margin:0 0 10px;color:var(--fx-muted);font-size:13px}
+@media (max-width:719px){
+  .bt-changes{grid-template-columns:1fr;grid-template-rows:minmax(120px,38%) minmax(0,1fr)}
+  .bt-changes-list{border-right:0;border-bottom:1px solid var(--fx-line);padding:0 0 8px}
+}
+
+/* Composer */
+.bt-composer{position:relative;flex:none;padding:8px 24px max(16px,env(safe-area-inset-bottom))}
+/* One row: [+] [text] [send], all 36px high so the text sits level with the buttons. No focus effect. */
+.bt-box{max-width:772px;margin:0 auto;padding:6px;border:1px solid var(--fx-line-control);border-radius:22px;background:var(--fx-surface)}
+.bt-input{display:flex;align-items:flex-end;gap:4px;--bt-h:44px}
+.bt-input textarea{flex:1;min-width:0;height:var(--bt-h);min-height:var(--bt-h);max-height:200px;margin:0;padding:10px 0;border:0;border-radius:0;outline:0;box-shadow:none;resize:none;background:transparent;font:inherit;font-size:16px;line-height:24px;color:var(--fx-text)}
+.bt-input textarea:focus,.bt-input textarea:focus-visible{outline:0;box-shadow:none}
+.bt-input textarea::placeholder{color:var(--fx-faint);opacity:1}
+.bt-input .bt-round{display:grid;place-items:center;flex:none;width:var(--bt-h);height:var(--bt-h);min-height:var(--bt-h);padding:0;border:0;border-radius:50%;background:transparent;color:var(--fx-muted)}
+.bt-input .bt-round .fx-icon{width:20px;height:20px}
+.bt-input .bt-round[hidden]{display:none}
+/* Chips above the box: a label the user reads, and an invisible select on top that takes the tap (16px, so iOS does not zoom). */
+.bt-pending{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 8px}
+.bt-chip{display:inline-flex;align-items:center;gap:6px;max-width:220px;height:28px;padding:0 4px 0 10px;border-radius:var(--fx-r-pill);background:var(--fx-selected);font-size:12px;color:var(--fx-text-2)}
+.bt-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-chip button{display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--fx-muted)}
+.bt-chip .fx-icon{width:12px;height:12px}
+.bt-plus{position:absolute;left:max(24px,calc(50% - 386px));bottom:calc(100% - 4px);z-index:5;width:min(300px,calc(100% - 48px));max-height:min(60dvh,440px);overflow-y:auto;padding:6px 0;border:1px solid var(--fx-line-control);border-radius:16px;background:var(--fx-surface);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.bt-plus[hidden]{display:none}
+.bt-plus .bt-plus-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 14px;border:0;border-radius:0;background:transparent;color:var(--fx-text);font:inherit;font-size:14px;text-align:left}
+.bt-plus .bt-plus-row .fx-icon{width:18px;height:18px;color:var(--fx-muted);flex:none}
+.bt-plus .bt-plus-row.on .fx-icon{color:var(--fx-accent)}
+.bt-plus-gap{width:18px;flex:none}
+.bt-plus-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-plus .bt-plus-row small{color:var(--fx-muted);font-size:12px;white-space:nowrap}
+.bt-plus .bt-plus-back{font-weight:600}
+.bt-plus .bt-plus-back .fx-icon:first-child{transform:rotate(180deg)}
+.bt-plus-sep{height:1px;margin:4px 0;background:var(--fx-line)}
+.bt-plus-note{padding:6px 14px 4px;color:var(--fx-faint);font-size:12px}
+.bt-input .bt-round[aria-expanded=true]{background:var(--fx-selected);color:var(--fx-text)}
+/* Bot card, scheme C */
+.bt-c-head{display:flex;align-items:center;gap:12px}
+.bt-c-name{flex:1;min-width:0;display:flex;flex-direction:column}
+.bt-c-name strong{font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-c-name span{display:flex;align-items:center;gap:6px;color:var(--fx-muted);font-size:12px;min-width:0}
+.bt-c-dot{width:7px;height:7px;border-radius:50%;background:var(--fx-faint);flex:none}
+.bt-c-dot.on{background:var(--fx-success,#3fb950)}
+.bt-c-head .bt-c-edit{min-height:32px;min-width:0;padding:0 4px;border:0;background:transparent;color:var(--fx-accent);font:inherit;font-size:14px}
+.bt-c-alert{padding:8px 12px;border-radius:var(--fx-r-sm);background:color-mix(in srgb,var(--fx-warn,#e3b341) 14%,transparent);color:var(--fx-warn-text,var(--fx-warn,#e3b341));font-size:13px}
+.bt-c-tabs{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--fx-hover)}
+.bt-c-tabs button{flex:1;min-height:34px;min-width:0;padding:0 4px;border:0;border-radius:9px;background:transparent;color:var(--fx-muted);font:inherit;font-size:13px;white-space:nowrap}
+.bt-c-tabs button.on{background:var(--fx-surface);color:var(--fx-text)}
+.bt-c-page{display:flex;flex-direction:column;gap:12px;min-height:260px}
+.bt-c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bt-c-stats>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:62px;padding:8px;border:0;border-radius:12px;background:var(--fx-hover);color:var(--fx-text);font:inherit;text-align:center}
+.bt-c-stats b{font-size:17px;font-weight:600}
+.bt-c-stats small{color:var(--fx-muted);font-size:11px}
+.bt-c-page .bt-c-new{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border:1px dashed var(--fx-line-control);border-radius:12px;background:transparent;color:var(--fx-text-2);font:inherit;font-size:14px}
+.bt-c-new .fx-icon{width:16px;height:16px}
+.bt-c-threads{display:flex;flex-direction:column}
+.bt-c-memory{display:flex;flex-direction:column;gap:8px}
+.bt-c-mem{padding:10px 12px;border-radius:12px;background:var(--fx-hover)}
+.bt-c-mem b{font-size:12px;font-weight:600;color:var(--fx-text-2)}
+.bt-c-mem p{margin:2px 0 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bt-c-mem-meta{display:flex;justify-content:space-between;margin-top:4px;color:var(--fx-muted);font-size:12px}
+.bt-composer-note{max-width:772px;margin:6px auto 0;color:var(--fx-faint);font-size:12px;text-align:center}
+.bt-send{background:var(--fx-action);color:var(--fx-on-action)}
+.bt-send:disabled{opacity:.35;cursor:default}
+.bt-send.stop{background:var(--fx-selected);color:var(--fx-text)}
+/* Dialogs */
+dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:1px solid var(--fx-line-control);background:var(--fx-surface);color:var(--fx-text)}
+dialog::backdrop{background:var(--fx-scrim)}
+.bt-title-input{width:100%;margin:0;padding:0;border:0;border-bottom:1px solid var(--fx-line-control);border-radius:0;background:transparent;color:var(--fx-text);font:inherit;font-size:15px;font-weight:600;line-height:inherit;outline:0;box-shadow:none}
+.bt-title-input:focus,.bt-title-input:focus-visible{outline:0;box-shadow:none}
+#threadsDialog .bt-dialog-head{gap:4px;margin-bottom:8px}
+#threadsDialog .bt-dialog-head h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#threadsList{display:flex;flex-direction:column;gap:2px;max-height:min(60vh,520px);overflow:auto;margin:0 -12px;padding:0 4px}
+#threadsList{--bt-row-bg:var(--fx-surface)}
+#threadsList .bt-thread[aria-current="true"]{background:linear-gradient(var(--fx-selected),var(--fx-selected)),var(--bt-row-bg)}
+#threadsList .bt-thread[aria-current="true"] .bt-thread-title{font-weight:600}
+.bt-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bt-dialog-head h2{margin:0;font-size:17px;font-weight:600}
+.bt-form{display:flex;flex-direction:column;gap:14px}
+.bt-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--fx-text-2)}
+.bt-form select.fx-input{appearance:auto}
+.bt-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--fx-text-2)}
+.bt-hint{margin:0;color:var(--fx-muted);font-size:12px;line-height:1.5}
+.bt-choices-2 .bt-choice-sm{padding:10px 12px}
+.bt-choices.bt-choices-2{grid-template-columns:1fr 1fr}
+.bt-choice:disabled{opacity:.5}
+.bt-field{display:flex;flex-direction:column;gap:6px}
+.bt-label{font-size:13px;color:var(--fx-text-2)}
+.bt-radios{display:flex;flex-direction:column;border:1px solid var(--fx-line);border-radius:var(--fx-r-card);overflow:hidden}
+.bt-radios .bt-radio{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 12px;border:0;border-top:1px solid var(--fx-line);border-radius:0;background:transparent;color:var(--fx-text);font:inherit;font-size:14px;text-align:left}
+.bt-radios .bt-radio:first-child{border-top:0}
+.bt-radios .bt-radio.on{background:var(--fx-selected)}
+.bt-radio-dot{width:16px;height:16px;flex:none;border-radius:50%;border:1.5px solid var(--fx-faint)}
+.bt-radio.on .bt-radio-dot{border:5px solid var(--fx-text)}
+.bt-radio-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.bt-radio-text small{color:var(--fx-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-folder-icon{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--fx-hover);color:var(--fx-text-2)}
+.bt-folder-icon svg{width:15px;height:15px}
+.bt-folder-fx{color:var(--fx-accent)}
+.bt-card-folder{display:flex;flex-direction:column;gap:8px}
+.bt-folder-val{display:flex;align-items:center;gap:10px;min-width:0;text-align:right;overflow-wrap:anywhere}
+.bt-card-folder .bt-folder-val .bt-link{flex:none;min-height:0;min-width:0;padding:0;border:0;background:transparent;color:var(--fx-accent);font:inherit;font-size:13px}
+.bt-folder-edit{display:flex;flex-direction:column;gap:6px}
+/* Wizard name check and the folder chooser (12-04) */
+.bt-name-status{margin:-8px 0 0;font-size:12px;color:var(--fx-muted)}
+.bt-name-status.ok{color:var(--fx-good)}
+.bt-name-status.bad{color:var(--fx-danger)}
+.bt-form .fx-input.bt-input-bad{border-color:var(--fx-danger)}
+.bt-folder-row{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1px solid var(--fx-line);border-radius:var(--fx-r-card)}
+.bt-folder-row .bt-radio-text span{overflow-wrap:anywhere;font-size:14px;color:var(--fx-text)}
+.bt-folder-row .bt-link,.bt-folder-edit .bt-link{flex:none;min-height:0!important;min-width:0;padding:0;border:0;background:transparent;color:var(--fx-accent);font:inherit;font-size:13px}
+.bt-pick-sec{margin:2px 0 -6px;font-size:12px;color:var(--fx-muted)}
+.bt-pick{display:flex;flex-direction:column;border:1px solid var(--fx-line);border-radius:var(--fx-r-card);overflow:hidden}
+.bt-pick-browse{max-height:min(44dvh,360px);overflow-y:auto}
+.bt-pick.bt-loading{opacity:.55;pointer-events:none}
+.bt-pick-row{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 8px 6px 12px;border-top:1px solid var(--fx-line);font-size:14px;color:var(--fx-text)}
+.bt-pick-row:first-child{border-top:0}
+.bt-pick-row.off{color:var(--fx-faint)}
+.bt-pick-row .bt-radio-text span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-pick-row.on .bt-clickable{cursor:pointer}
+.bt-chips{display:flex;flex-wrap:wrap;gap:6px}
+.bt-chip{display:inline-flex;align-items:center;gap:5px;min-width:0;min-height:32px!important;padding:0 12px;border:1px solid var(--fx-line-control);border-radius:var(--fx-r-pill);background:transparent;color:var(--fx-text-2);font:inherit;font-size:13px}
+.bt-chip svg{width:13px;height:13px}
+.bt-chip.bt-chip-star{color:var(--fx-accent)}
+.bt-chip.on{background:var(--fx-selected);border-color:var(--fx-text-2);color:var(--fx-text)}
+.bt-pick-why{color:var(--fx-warn,var(--fx-muted))}
+.bt-pick-chev{flex:none;display:grid;place-items:center;width:28px;color:var(--fx-muted)}
+.bt-pick-chev svg{width:15px;height:15px}
+.bt-pick-new .fx-input{flex:1;min-width:0;height:34px}
+.bt-pick-empty{padding:14px 12px;color:var(--fx-muted);font-size:13px}
+.bt-pick-note{margin:0;padding:9px 11px;border-radius:10px;background:var(--fx-hover);font-size:12px;line-height:1.5;color:var(--fx-text-2);overflow-wrap:anywhere}
+.bt-crumb{display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin-bottom:-6px}
+.bt-crumb button{min-height:30px!important;min-width:0;padding:0 8px;border:0;border-radius:7px;background:transparent;color:var(--fx-text-2);font:inherit;font-size:13px}
+.bt-crumb button.cur{background:var(--fx-hover);color:var(--fx-text)}
+.bt-crumb-sep{color:var(--fx-faint)}
+.bt-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bt-choice{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--fx-line-control);border-radius:var(--fx-r-card);background:transparent;color:var(--fx-text);text-align:left}
+.bt-choice[aria-pressed=true]{border-color:var(--fx-accent);background:var(--fx-selected)}
+.bt-choice small{color:var(--fx-muted);font-size:12px;line-height:1.5}
+.bt-colors{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:8px}
+/* A fixed round swatch: the avatar sits in the middle and the selection ring is a true circle (min-height beats the global touch size). */
+.bt-color{display:grid;place-items:center;width:44px;height:44px!important;min-height:0!important;padding:0;border:2px solid transparent;border-radius:50%;background:transparent}
+.bt-color>*{display:block}
+.bt-color[aria-pressed=true]{border-color:var(--fx-text)}
+.bt-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.bt-history-pick{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13px;color:var(--fx-text-2)}
+.bt-history-pick select{appearance:auto}
+.bt-history-list{display:flex;flex-direction:column;gap:2px;max-height:50dvh;overflow:auto}
+.bt-history-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--fx-r-sm);font-size:13px}
+.bt-history-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* On phones the host's menu button (which opens the Bot list) sits over the top-left corner. */
+body.fx-host-mobile .bt-head{height:calc(56px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);padding-left:56px}
+/* Two screens only when the page itself is narrow (a phone, or a small window with the quota panel open). */
+@media (max-width:719px){
+  .bt-column{padding:8px 12px}
+  .bt-composer{padding:4px 8px max(8px,env(safe-area-inset-bottom))}
+  .bt-home{gap:8px;padding:16px 0 8px}
+  .bt-section-title{margin:12px 0 4px}
+  .bt-thread{min-height:48px;padding:6px 10px}
+  .bt-empty{padding:16px 12px}
+  .bt-messages{gap:10px}
+  .bt-msg{gap:8px}
+  .bt-actions{margin:-6px 0 -10px -4px}
+  .bt-msg.user .bt-actions{margin:-4px -4px -10px 0}
+  .bt-body{gap:8px;line-height:1.65}
+  .bt-msg.user .bt-body{padding:8px 12px}
+  .bt-text :is(p,ul,ol,pre,blockquote,table,h1,h2,h3,h4){margin-bottom:.5em}
+  .bt-text :is(h1,h2,h3,h4){margin-top:.8em}
+  .bt-handoff,.bt-approval{gap:8px;padding:10px 12px}
+  .bt-form-q{gap:6px;padding:8px 0}
+  .bt-msg.user .bt-col{max-width:88%}
+  .bt-choices{grid-template-columns:1fr}
+}
+</style>
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta name="fanxin-frontend-version" content="2026.12.04.1">
+</template>
+<template data-fx-body>
+<div class="bt-app" id="app">
+  <main class="bt-main" id="main">
+    <header class="bt-head" id="head">
+      <span id="headAvatar"></span>
+      <div class="bt-head-copy" id="headCopy"><p class="bt-head-title" id="headTitle"></p><div class="bt-head-sub" id="headSub"></div></div>
+      <div class="bt-head-actions"><div id="headActions"></div><button class="fx-icon-btn" id="quotaToggle" type="button" aria-label="额度" title="额度"></button></div>
+    </header>
+    <div class="bt-scroll" id="scroll"><div class="bt-column" id="content"><div class="bt-empty">正在读取…</div></div></div>
+    <form class="bt-composer" id="composer" hidden>
+      <div class="bt-live" id="turnStatus" role="status" aria-live="polite" hidden></div>
+      <div class="bt-plus" id="plusMenu" hidden></div>
+      <div class="bt-box">
+        <div class="bt-pending" id="pending" hidden></div>
+        <div class="bt-input">
+          <button class="bt-round" id="attach" type="button" aria-label="添加附件" title="添加附件"></button>
+          <input id="fileInput" type="file" multiple hidden>
+          <textarea id="text" rows="1" aria-label="消息" placeholder="发消息" enterkeyhint="send"></textarea>
+          <button class="bt-steer" id="steer" type="button" hidden title="插队：放进正在进行的回复（不行就先停下它）">插队</button>
+          <button class="bt-round bt-send" id="send" type="submit" aria-label="发送"></button>
+        </div>
+      </div>
+      <p class="bt-composer-note" id="composerNote" hidden></p>
+    </form>
+  </main>
+</div>
+
+
+
+<dialog id="wizard" aria-labelledby="wizardTitle">
+  <div class="bt-dialog-head"><h2 id="wizardTitle">新建 Bot</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <form class="bt-form" id="wizardForm" method="dialog"></form>
+</dialog>
+
+<dialog id="groupDialog" aria-labelledby="groupTitle">
+  <div class="bt-dialog-head"><h2 id="groupTitle">新建群聊</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <form class="bt-form" id="groupForm" method="dialog"></form>
+</dialog>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <div class="bt-dialog-head"><h2 id="settingsTitle">名片</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <form class="bt-form" id="settingsForm" method="dialog"></form>
+</dialog>
+
+<dialog id="fileDialog" class="bt-wide" aria-labelledby="fileTitle">
+  <div class="bt-dialog-head"><h2 id="fileTitle">文件</h2><a class="fx-icon-btn" id="fileDownload" aria-label="下载" title="下载"></a><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div class="bt-file-where" id="fileWhere"></div>
+  <div class="bt-file-body" id="fileBody"></div>
+</dialog>
+
+<dialog id="changes" class="bt-wide" aria-labelledby="changesTitle">
+  <div class="bt-dialog-head"><h2 id="changesTitle">文件改动</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div id="changesBody" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+</dialog>
+
+<dialog id="handoffDialog" aria-labelledby="handoffTitle">
+  <div class="bt-dialog-head"><h2 id="handoffTitle">转交给另一个 Bot</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <form class="bt-form" id="handoffForm" method="dialog"></form>
+</dialog>
+
+<dialog id="threadsDialog" aria-labelledby="threadsTitle">
+  <div class="bt-dialog-head"><h2 id="threadsTitle">对话</h2><button class="fx-icon-btn" type="button" id="threadsNew" aria-label="新对话" title="新对话"></button><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div id="threadsList"></div>
+</dialog>
+
+<dialog id="memoryDialog" aria-labelledby="memoryTitle">
+  <div class="bt-dialog-head"><h2 id="memoryTitle">共享记忆</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div class="bt-form" id="memoryBody"></div>
+</dialog>
+
+<dialog id="history" aria-labelledby="historyTitle">
+  <div class="bt-dialog-head"><h2 id="historyTitle">导入历史</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div class="bt-form" id="historyBody"></div>
+</dialog>
+
+<!-- FANXIN_UI_SHELL_START -->
+<script src="/ui/shell.js?v=8b0753cb69e8" data-fanxin-shell></script>
+<!-- FANXIN_UI_SHELL_END -->
+<script src="/vendor/markdown-it.js"></script>
+<script>
+'use strict';
+const UI = window.FanxinUI;
+const $ = id => document.getElementById(id);
+const STATE_LABEL = {idle: '空闲', running: '执行中', waiting: '等你确认', error: '出错'};
+const MOOD = {idle: 'idle', running: 'working', waiting: 'waiting', error: 'idle'};
+const md = typeof markdownit === 'function' ? markdownit({html: false, breaks: true, linkify: true}) : null;
+if (md) {
+  const link = md.renderer.rules.link_open || ((t, i, o, e, r) => r.renderToken(t, i, o));
+  md.renderer.rules.link_open = (t, i, o, e, r) => { t[i].attrSet('target', '_blank'); t[i].attrSet('rel', 'noopener noreferrer'); return link(t, i, o, e, r); };
+}
+
+let bots = [], options = null, me = null;
+let selectedBot = null, selectedThread = null, thread = null, messages = [], approvals = [], nextCursor = null;
+let stream = null, sending = false, version = 0;
+let handoffs = {incoming: [], outgoing: []};
+
+function h(tag, cls, ...children) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  for (const child of children) if (child != null && child !== false) el.append(child);
+  return el;
+}
+function button(label, cls, onClick, attrs = {}) {
+  const b = h('button', cls, label);
+  b.type = 'button';
+  for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v);
+  if (onClick) b.addEventListener('click', onClick);
+  return b;
+}
+function iconButton(name, label, onClick) {
+  const b = button(UI.icon(name), 'fx-icon-btn', onClick, {'aria-label': label, title: label});
+  return b;
+}
+function when(ms) {
+  if (!ms) return '';
+  const d = new Date(ms), now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('zh-CN', {hour: '2-digit', minute: '2-digit'});
+  const days = (now - d) / 86400000;
+  if (days < 7) return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+function uuid() { return crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)); }
+
+async function api(path, {method = 'GET', body} = {}) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (method !== 'GET') headers['X-Request-ID'] = uuid();
+  const response = await fetch(path, {method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'same-origin'});
+  if (response.status === 401) { location.href = '/login?next=/bots'; throw Error('请先登录'); }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : `请求失败（${response.status}）`);
+  return data;
+}
+async function run(task, control) {
+  if (control) control.disabled = true;
+  try { return await task(); }
+  catch (error) { UI.toast(error.message || String(error), {tone: 'danger'}); }
+  finally { if (control) control.disabled = false; }
+}
+
+function avatar(bot, size = 40, state) {
+  const offline = bot.machine && bot.machine.online === false || bot.available === false;
+  return UI.avatar({color: bot.avatar_color, seed: bot.id, size, label: bot.name,
+                    mood: offline ? 'sleep' : MOOD[state || bot.state] || 'idle'});
+}
+// The Bot card (名片) opens from the Bot's avatar wherever it is shown, and from the conversation title; nowhere else.
+// The avatar element itself takes the click (no wrapper), so it keeps its place in every layout.
+function clickable(face, label, open) {
+  face.classList.add('bt-face');
+  face.setAttribute('role', 'button');
+  face.setAttribute('aria-label', label);
+  face.addEventListener('click', event => { event.stopPropagation(); open(); });
+  return face;
+}
+function cardFace(face, bot) {
+  return bot ? clickable(face, `${bot.name} 的名片`, () => run(() => openSettings(bot))) : face;
+}
+const botById = id => bots.find(b => b.id === id);
+function botSubtitle(bot) {
+  if (bot.available === false) return bot.unavailable_reason || '不可用';
+  if (bot.last_thread?.title) return bot.last_thread.title;
+  if (bot.runtime === 'direct') return bot.model || 'API';
+  return [bot.machine?.name, bot.harness].filter(Boolean).join(' · ');
+}
+// The account a Bot signs in with: the machine's subscription, or the fanxin API it uses.
+function botAccount(bot) {
+  const api = id => options?.apis?.find(x => x.id === id)?.name;
+  if (bot.runtime === 'direct') return api(bot.provider_id) || 'API';
+  if (bot.auth_type === 'api') return api(bot.auth_provider_id) || 'API';
+  return '订阅';
+}
+// One short line for headers and the Bot home (Harness + machine; the API only when it uses one).
+function botBrief(bot) {
+  if (bot.runtime === 'direct') return botAccount(bot);
+  return [harnessName(bot.harness), bot.machine?.name, bot.auth_type === 'api' ? botAccount(bot) : null].filter(Boolean).join(' · ');
+}
+function botDescription(bot) {
+  if (bot.runtime === 'direct') return `直接调用 · ${bot.model || ''}`;
+  const parts = [bot.machine?.name || '机器已移除', harnessName(bot.harness)];
+  if (bot.auth_type === 'api') parts.push('API');
+  if (!bot.tools) parts.push('不使用工具');
+  return parts.join(' · ');
+}
+function harnessName(id) {
+  const all = (options?.machines || []).flatMap(m => m.harnesses);
+  return all.find(x => x.id === id)?.name || {codex: 'Codex', claude: 'Claude Code', dsh: 'DeepSeek Harness', agy: 'Antigravity', antigravity: 'Antigravity', chatgpt: 'ChatGPT'}[id] || id || '';
+}
+
+/* ------------------------------------------------------------ Bots (listed by the host sidebar) */
+async function loadBots() {
+  const data = await api('/api/bots');
+  bots = data.items;
+  if (selectedBot) selectedBot = bots.find(b => b.id === selectedBot.id) || selectedBot;
+}
+function renderBots() {}
+function botsChanged() { UI.botsChanged(); }
+
+/* ------------------------------------------------------------ routing */
+function route(push = true) {
+  const url = new URL(location.href);
+  for (const key of ['bot', 'thread', 'group', 'new', 'newgroup', 'card']) url.searchParams.delete(key);
+  if (selectedGroup) url.searchParams.set('group', selectedGroup);
+  else {
+    if (selectedBot) url.searchParams.set('bot', selectedBot.id);
+    if (selectedThread) url.searchParams.set('thread', selectedThread);
+  }
+  if (url.href !== location.href) history[push ? 'pushState' : 'replaceState'](null, '', url);
+}
+async function openBot(id, push = true) {
+  closeStream();
+  selectedGroup = null; group = null;
+  selectedBot = bots.find(b => b.id === id) || null;
+  selectedThread = null; thread = null;
+  route(push);
+  renderBots();
+  renderBotHome();
+}
+async function openThread(tid, push = true) {
+  closeStream();
+  selectedGroup = null; group = null;
+  const mine = ++version;
+  selectedThread = tid;
+  route(push);
+  $('content').replaceChildren(h('div', 'bt-empty', '正在读取对话…'));
+  try {
+    const data = await api(`/api/threads/${encodeURIComponent(tid)}`);
+    if (mine !== version) return;
+    thread = data.thread; messages = data.messages; approvals = data.approvals; nextCursor = data.next_cursor;
+    selectedBot = bots.find(b => b.id === data.bot.id) || data.bot;
+    route(false);
+    renderBots();
+    handoffs = {incoming: [], outgoing: []};
+    renderThread(true);
+    subscribe(tid);
+    loadHandoffs(tid);
+    loadOptions();
+    if (thread.unread) api(`/api/threads/${encodeURIComponent(tid)}`, {method: 'PATCH', body: {read: true}}).then(loadBots).catch(() => {});
+  } catch (error) {
+    if (mine !== version) return;
+    $('content').replaceChildren(UI.alertBanner({title: '读取对话失败', text: error.message, actionLabel: '重试', onAction: () => openThread(tid, false)}));
+  }
+}
+
+/* ------------------------------------------------------------ Bot home */
+async function renderBotHome() {
+  $('turnStatus').hidden = true;
+  const bot = selectedBot;
+  if (!bot) { renderNothing(); return; }
+  setHead(bot, bot.name, botBrief(bot), [
+    bot.capabilities?.import_history ? iconButton('refresh', '导入历史', () => openHistory(bot)) : null,
+  ]);
+  const home = h('div', 'bt-home', cardFace(avatar(bot, 72), bot), h('h2', null, bot.name), h('p', null, botBrief(bot)));
+  const badges = h('div', 'bt-badges');
+  if (bot.available === false) badges.append(h('span', 'fx-badge fx-badge-danger', bot.unavailable_reason || '不可用'));
+  if (bot.machine && bot.machine.online === false) badges.append(h('span', 'fx-badge fx-badge-warn', '机器离线'));
+  home.append(badges);
+  const list = h('div', 'bt-threads');
+  const content = h('div', null, home, h('div', 'bt-section-title', h('span', null, '对话')), list);
+  $('content').replaceChildren(content);
+  showComposer(`给 ${bot.name} 发消息`, bot.available !== false);
+  loadOptions();
+  if (!options) api('/api/bots/options').then(o => { options = o; if (selectedBot?.id === bot.id && !selectedThread) renderBotHome(); }).catch(() => {});
+  await fillThreads(list, bot, {still: () => selectedBot?.id === bot.id && !selectedThread,
+                                 empty: '还没有对话。在下面输入第一条消息就会开始。'});
+}
+// A Bot's conversation list (Bot home and the 对话 dialog): rows, then "已归档（N）" which unfolds the archived ones.
+async function fillThreads(list, bot, opts = {}) {
+  const still = opts.still || (() => true);
+  const reload = () => fillThreads(list, bot, opts);
+  let data;
+  try { data = await api(`/api/bots/${encodeURIComponent(bot.id)}/threads?limit=100`); }
+  catch (error) { if (still()) list.replaceChildren(UI.alertBanner({title: '读取对话列表失败', text: error.message})); return; }
+  if (!still()) return;
+  const rows = data.items.map(t => threadRow(t, {...opts, reload}));
+  if (!rows.length && !data.archived_count) rows.push(h('div', 'bt-empty', opts.empty || '还没有对话。'));
+  if (data.archived_count) {
+    const fold = h('div', 'bt-archived');
+    const toggle = button(null, 'bt-archived-toggle', () => run(async () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      if (open) { fold.replaceChildren(); return; }
+      const archived = await api(`/api/bots/${encodeURIComponent(bot.id)}/threads?limit=100&archived=true`);
+      fold.replaceChildren(...archived.items.map(t => threadRow(t, {...opts, reload})));
+    }), {'aria-expanded': 'false'});
+    toggle.append(UI.icon('chevron'), h('span', null, `已归档（${data.archived_count}）`));
+    rows.push(toggle, fold);
+  }
+  list.replaceChildren(...rows);
+}
+let openSwipe = null;
+function closeSwipe() {
+  if (!openSwipe) return;
+  const row = openSwipe; openSwipe = null; row.style.transform = '';
+  setTimeout(() => { if (openSwipe !== row) row.parentElement?.classList.remove('swiping'); }, 220);
+}
+document.addEventListener('pointerdown', event => { if (openSwipe && !event.target.closest('.bt-swipe')) closeSwipe(); }, true);
+function threadRow(t, opts = {}) {
+  const row = threadButton(t);
+  if (opts.current === t.id) row.setAttribute('aria-current', 'true');
+  if (opts.onOpen) row.addEventListener('click', opts.onOpen, true);
+  const act = (label, cls, fn) => button(label, `bt-row-act ${cls}`, event => { event.stopPropagation(); closeSwipe(); run(fn); });
+  const patch = body => api(`/api/threads/${encodeURIComponent(t.id)}`, {method: 'PATCH', body}).then(() => { opts.reload?.(); loadBots().then(botsChanged).catch(() => {}); });
+  const actions = h('div', 'bt-row-actions',
+    t.archived ? null : act(t.pinned ? '取消置顶' : '置顶', 'pin', () => patch({pinned: !t.pinned})),
+    act(t.archived ? '取消归档' : '归档', 'archive', () => patch({archived: !t.archived})),
+    t.readonly ? null : act('转交', 'handoff', () => { if (opts.onOpen) opts.onOpen(); openHandoff(null, t.id); }));
+  const wrap = h('div', 'bt-swipe', actions, row);
+  swipeable(wrap, row, actions);
+  return wrap;
+}
+// Swipe a row left to show its actions (touch only; with a mouse they appear on hover).
+function swipeable(wrap, row, actions) {
+  let x0 = 0, y0 = 0, base = 0, dx = 0, mode = null;
+  wrap.addEventListener('touchstart', event => {
+    const p = event.touches[0]; x0 = p.clientX; y0 = p.clientY; dx = 0; mode = null;
+    base = openSwipe === row ? -actions.offsetWidth : 0;
+    if (openSwipe && openSwipe !== row) closeSwipe();
+  }, {passive: true});
+  wrap.addEventListener('touchmove', event => {
+    const p = event.touches[0], mx = p.clientX - x0, my = p.clientY - y0;
+    if (!mode) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; mode = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; }
+    if (mode !== 'x') return;
+    event.preventDefault();
+    wrap.classList.add('swiping');
+    dx = Math.max(-actions.offsetWidth, Math.min(0, base + mx));
+    row.style.transition = 'none'; row.style.transform = `translateX(${dx}px)`;
+  }, {passive: false});
+  wrap.addEventListener('touchend', () => {
+    if (mode !== 'x') return;
+    row.style.transition = '';
+    const open = dx < -actions.offsetWidth / 2;
+    row.style.transform = open ? `translateX(${-actions.offsetWidth}px)` : '';
+    openSwipe = open ? row : null;
+    if (!open) setTimeout(() => { if (openSwipe !== row) wrap.classList.remove('swiping'); }, 220);
+  });
+  // A tap on an open row closes it instead of opening the conversation.
+  row.addEventListener('click', event => { if (openSwipe === row) { event.preventDefault(); event.stopImmediatePropagation(); closeSwipe(); } }, true);
+}
+function threadButton(t) {
+  const row = button(null, 'bt-thread', () => openThread(t.id));
+  const copy = h('div', 'bt-thread-copy', h('div', 'bt-thread-title', t.title || '新对话'));
+  if (t.preview) copy.append(h('div', 'bt-thread-sub', t.preview));
+  row.append(copy);
+  if (t.pinned) copy.firstChild.prepend(h('span', 'bt-pin-mark', '置顶 · '));
+  if (t.state !== 'idle') row.append(h('span', `bt-state ${t.state}`, t.pending_approvals ? `${t.pending_approvals} 项待确认` : STATE_LABEL[t.state]));
+  else if (t.unread) row.append(h('span', 'bt-dot unread'));
+  if (t.readonly) row.append(h('span', 'bt-state', '只读'));
+  const time = h('time', null, when(t.updated_at));
+  row.append(time);
+  if (t.pinned) row.classList.add('pinned');
+  return row;
+}
+function renderNothing() {
+  setHead(null, bots.length ? '选择一个 Bot' : '欢迎使用繁星', '');
+  const create = button('新建 Bot', 'fx-btn fx-btn-primary', event => run(openWizard, event.currentTarget));
+  const text = bots.length ? '从侧边栏选择一个 Bot。' : 'Bot 可以直接调用 API 聊天，也可以在你的电脑或服务器上运行 Claude Code、Codex 等。';
+  $('content').replaceChildren(h('div', 'bt-home', h('h2', null, bots.length ? '选择一个 Bot' : '先建一个 Bot'), h('p', null, text), create));
+  $('composer').hidden = true;
+}
+// Header actions, each its own button (no "⋯" menu).
+function setHead(bot, title, sub, actions = [], state) {
+  $('headAvatar').replaceChildren(bot ? cardFace(avatar(bot, 32, state), bot) : '');
+  if (!$('headCopy').querySelector('.bt-title-input')) $('headTitle').textContent = title;
+  $('headSub').textContent = sub || '';
+  $('headActions').replaceChildren(...actions.filter(Boolean));
+}
+
+/* ------------------------------------------------------------ conversation */
+function threadCaps() { return thread?.capabilities || selectedBot?.capabilities || {}; }
+function renderThread(scrollToEnd) {
+  const bot = selectedBot;
+  const scroll = $('scroll'), atEnd = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 80;
+  const state = thread.state;
+  setHead(bot, thread.title || '对话', `${bot.name} · ${STATE_LABEL[state] || ''}${thread.readonly ? ' · 只读' : ''}`, [
+    iconButton('chat', `${bot.name} 的对话`, () => openThreads(bot)),
+  ], state);
+  const list = h('div', 'bt-messages');
+  if (nextCursor) list.append(button('读取更早的消息', 'fx-btn fx-btn-ghost fx-btn-sm bt-more', loadOlder));
+  for (const item of handoffs.incoming.filter(x => x.state === 'done'))
+    list.append(linkLine(`由 ${item.from_bot?.name || '另一个 Bot'} 转来`, '查看原对话', item.from_thread));
+  const lastReply = messages.findLast(m => m.role === 'assistant');
+  const idle = thread.state === 'idle' || thread.state === 'error';
+  const busy = state === 'running' || state === 'waiting';
+  for (const message of messages) {
+    // A reply that has started but shows nothing yet stays out of the list; the status line above the input says what is going on.
+    if (message.role === 'assistant' && message.streaming && !message.parts.some(visiblePart)) continue;
+    list.append(renderMessage(message, idle && message === lastReply && !thread.readonly && !String(message.id).startsWith('local-'), busy && message === lastReply));
+  }
+  for (const item of localQueue[selectedThread] || []) list.append(queuedRow(item));
+  for (const item of handoffs.outgoing) {
+    if (item.state === 'done' && item.to_thread) list.append(linkLine(`已转交给 ${item.to_bot?.name || '另一个 Bot'}`, '打开', item.to_thread));
+    if (item.state === 'proposed') list.append(proposalCard(item));
+  }
+  // Under the messages, the usual indicator (working avatar and dots) until the reply shows something.
+  const shown = messages.at(-1)?.role === 'assistant' && messages.at(-1).parts.some(visiblePart);
+  if (state === 'running' && !shown) list.append(h('div', 'bt-msg assistant', cardFace(avatar(bot, 28, 'running'), bot), stateLine()));
+  if (approvals.length) list.append(renderApprovals());
+  $('content').replaceChildren(list);
+  const note = thread.readonly ? (thread.resumable ? '发送后会继续这个会话' : '这是导入的只读历史，不能继续发送') : '';
+  showComposer('发消息', !thread.readonly || thread.resumable, note);
+  renderLive();
+  if (scrollToEnd || atEnd) scroll.scrollTop = scroll.scrollHeight;
+}
+// The status line above the input while a reply runs (like Claude's): the Bot's working avatar, what it is doing
+// ("正在连接 Antigravity", "正在运行 pytest …", "正在回复…", "等你确认") and for how long.
+// The line above the input is not used in this build (no custom loading lines); the status line under the message does the job.
+function turnLine() { return null; }
+// What the Bot is actually doing, shown under its message with the dots: the server's status ("任务已排队",
+// "正在连接 Antigravity"), the current step ("正在运行 pytest …") or "等你确认".
+function concreteStatus() {
+  if (thread.state === 'waiting') return approvals[0]?.title ? `等你确认：${approvals[0].title}` : '等你确认';
+  const last = messages.findLast(m => m.role === 'assistant');
+  const tail = last?.streaming ? last.parts.filter(visiblePart).at(-1) : null;
+  if (tail && (tail.type === 'tool' || tail.type === 'reasoning')) return stepTitle(tail);
+  if (tail) return '正在回复…';   // the server's status ("正在连接 …") is stale once words arrive
+  return thread.detail || '';
+}
+function stateLine() {
+  const text = concreteStatus();
+  return h('div', 'bt-statusline', h('div', 'bt-typing', h('i'), h('i'), h('i')), text ? h('span', null, text) : null);
+}
+// Above the input: reserved for a per-turn line; empty here, so the box stays hidden.
+function renderLive() {
+  const box = $('turnStatus');
+  const busy = !selectedGroup && !!selectedThread && !!thread && (thread.state === 'running' || thread.state === 'waiting');
+  const line = busy ? turnLine() : null;
+  box.hidden = !line;
+  if (!line) { box.replaceChildren(); delete box.dataset.key; return; }
+  // The Bot hops at the left while it is busy. Rebuilt only when something changes, so the hop is not restarted
+  // by every streamed word.
+  const key = [selectedBot?.id, thread.state, line].join('|');
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.replaceChildren(h('span', 'bt-live-face', cardFace(avatar(selectedBot, 20, thread.state), selectedBot)), h('span', 'bt-live-text', line));
+}
+function visiblePart(part) { return part && (part.type !== 'text' && part.type !== 'reasoning' || !!String(part.text || '').trim()); }
+function renderMessage(message, regenerable, live = false) {
+  const row = h('div', `bt-msg ${message.role}`);
+  const body = h('div', 'bt-body');
+  // A turn with tool calls or reasoning: the process goes into one folded card, the answer stays below it.
+  const turn = message.role === 'assistant' ? splitTurn(message.parts) : null;
+  if (turn) {
+    body.append(turnCard(message, turn.process, live || !!message.streaming));
+    for (const part of turn.answer) body.append(renderPart(part, message.role));
+  } else for (const part of message.parts) body.append(renderPart(part, message.role));
+  // Files with no task card to hold them (a reply that only links to files): a small card of their own.
+  if (!turn && message.role === 'assistant' && threadCaps().files) {
+    const files = turnFiles(message);
+    if (files.length) body.prepend(filesCard(files, selectedThread));
+  }
+  // A reply still being written: what the Bot is doing goes right under it.
+  if (live && message.role === 'assistant' && message === messages.at(-1) && thread?.state === 'running') body.append(stateLine());
+  const actions = message.streaming ? null : messageActions(message, regenerable);
+  if (message.role === 'assistant') {
+    row.append(cardFace(avatar(selectedBot, 28, 'idle'), selectedBot), body);
+    if (actions) body.append(actions);
+  } else row.append(h('div', 'bt-col', body, message.queued ? queuedControls(message) : actions));
+  if (message.queued) row.classList.add('queued');
+  row.dataset.id = message.id;
+  return row;
+}
+// The text a message's copy button copies: what the user typed, or the reply as written (Markdown);
+// tool steps, reasoning and attachments are left out.
+function messageText(message) {
+  return message.parts.filter(part => part.type === 'text' && part.text).map(part => part.text.trim()).filter(Boolean).join('\n\n');
+}
+function messageActions(message, regenerable) {
+  const text = messageText(message);
+  if (!text) return null;
+  const copy = button(UI.icon('copy'), 'bt-copy', async () => {
+    try { await copyText(text); }
+    catch { UI.toast('复制失败，请手动选择文字复制', {tone: 'danger'}); return; }
+    copy.replaceChildren(UI.icon('check')); copy.classList.add('done'); copy.setAttribute('aria-label', '已复制');
+    clearTimeout(copy._reset);
+    copy._reset = setTimeout(() => { copy.replaceChildren(UI.icon('copy')); copy.classList.remove('done'); copy.setAttribute('aria-label', '复制'); }, 1500);
+  }, {'aria-label': '复制', title: '复制'});
+  // Regenerate: ask again with the question above this reply (only the last reply of an idle conversation).
+  const again = regenerable ? button(UI.icon('refresh'), 'bt-copy', () => regenerate(), {'aria-label': '重新生成', title: '重新生成'}) : null;
+  return h('div', 'bt-actions', copy, again);
+}
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  // Plain-http deployments have no Clipboard API.
+  const area = h('textarea'); area.value = text; area.setAttribute('readonly', ''); area.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+  document.body.append(area); area.select();
+  const ok = document.execCommand('copy'); area.remove();
+  if (!ok) throw Error('copy failed');
+}
+/* ------------------------------------------------------------ task cards
+ * Everything up to the last tool call or reasoning block is the process (always folded); the text after it is the answer.
+ * Cards stay folded until opened; opened cards and steps are remembered across redraws. */
+const openCards = new Set();
+const PROCESS_PARTS = new Set(['tool', 'reasoning']);
+function splitTurn(parts) {
+  let last = -1;
+  parts.forEach((part, index) => { if (PROCESS_PARTS.has(part.type)) last = index; });
+  if (last < 0) return null;
+  const answer = parts.slice(last + 1);
+  // Notices (errors) and attachments produced along the way still belong under the card, visible.
+  const process = parts.slice(0, last + 1).filter(p => p.type !== 'notice' && p.type !== 'attachment');
+  return {process, answer: [...parts.slice(0, last + 1).filter(p => p.type === 'notice' || p.type === 'attachment'), ...answer]};
+}
+const TOOL_KINDS = {
+  read: {verb: '读取', unit: '个文件', icon: 'file', test: /read|view|cat\b|open_file|get_file/},
+  edit: {verb: '修改', unit: '个文件', icon: 'edit', test: /edit|write|patch|replace|create_file|notebook/},
+  run: {verb: '运行', unit: '条命令', icon: 'terminal', test: /bash|shell|exec|command|run|terminal|powershell/},
+  search: {verb: '搜索', unit: '次', icon: 'search', test: /grep|glob|search|find|list|ls\b/},
+  web: {verb: '查网页', unit: '次', icon: 'globe', test: /web|fetch|http|browse|url/},
+  tool: {verb: '调用', unit: '次工具', icon: 'tool', test: /.*/},
+};
+// ACP agents (Antigravity) say what kind of tool it is; the others are told apart by the tool's name.
+const ACP_TOOL_KINDS = {read: 'read', edit: 'edit', delete: 'edit', move: 'edit', search: 'search', execute: 'run', fetch: 'web'};
+function toolKind(part) {
+  if (ACP_TOOL_KINDS[part.acp_kind]) return ACP_TOOL_KINDS[part.acp_kind];
+  const name = String(part.name || '').toLowerCase();
+  return Object.keys(TOOL_KINDS).find(k => TOOL_KINDS[k].test.test(name)) || 'tool';
+}
+function shortCmd(part) {
+  const cmd = toolSummary(part).replace(/\s+/g, ' ').trim();
+  const file = cmd.match(/[^\\/\s"']+\.[A-Za-z0-9]{1,8}$/);
+  return toolKind(part) !== 'run' && file ? file[0] : cmd.slice(0, 80);
+}
+function stepTitle(part) {
+  if (!part) return '正在开始…';
+  if (part.type === 'reasoning') return '正在思考…';
+  if (part.type === 'tool') { const k = TOOL_KINDS[toolKind(part)]; return `正在${k.verb} ${shortCmd(part)}`.trim(); }
+  return '正在回复…';
+}
+function turnSummary(process) {
+  const counts = {};
+  for (const part of process) if (part.type === 'tool') { const k = toolKind(part); counts[k] = (counts[k] || 0) + 1; }
+  // The two most frequent kinds keep the title short on a phone; the step count sits beside it.
+  const bits = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${TOOL_KINDS[k].verb} ${n} ${TOOL_KINDS[k].unit}`);
+  return bits.length ? bits.slice(0, 2).join('、') + (bits.length > 2 ? ' 等' : '') : '思考过程';
+}
+function elapsed(ms) {
+  const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  return s < 60 ? `${s} 秒` : `${Math.floor(s / 60)} 分 ${s % 60} 秒`;
+}
+function remembered(details, key) {
+  details.open = openCards.has(key);
+  details.addEventListener('toggle', () => { if (details.open) openCards.add(key); else openCards.delete(key); });
+  return details;
+}
+function turnCard(message, process, live) {
+  const steps = process.filter(p => p.type !== 'text' || (p.text || '').trim());
+  // Only a failure that was not followed by another try marks the card (a retried step that then worked does not).
+  const failed = ['error', 'failed'].includes(process.findLast(p => p.type === 'tool')?.status);
+  const waiting = live && thread?.state === 'waiting';
+  const card = remembered(h('details', 'bt-turn' + (live ? ' live' : '')), 'card:' + message.id);
+  const mark = live ? (waiting ? UI.icon('alert') : h('span', 'bt-spin')) : UI.icon(failed ? 'alert' : 'check');
+  const title = waiting ? '等你确认' : live ? stepTitle(steps.at(-1)) : turnSummary(process);
+  const meta = live ? `第 ${steps.length} 步` + (message.created_at ? ` · ${elapsed(message.created_at)}` : '') : `${steps.length} 步`;
+  card.append(h('summary', null, h('span', 'bt-turn-mark' + (failed ? ' failed' : ''), mark), h('span', 'bt-turn-title', title),
+    h('span', 'bt-turn-meta', meta), h('span', 'bt-turn-chev', UI.icon('chevron'))));
+  if (live && !waiting) card.append(h('div', 'bt-turn-bar', h('i')));
+  const list = h('div', 'bt-turn-steps');
+  steps.forEach((part, index) => list.append(stepRow(part, `step:${message.id}:${index}`)));
+  const files = threadCaps().files ? turnFiles(message) : [];
+  if (files.length) card.append(fileList(files, selectedThread, {changes: threadCaps().git_changes}), h('div', 'bt-turn-label', '步骤'));
+  card.append(list);
+  return card;
+}
+function stepRow(part, key) {
+  if (part.type === 'text') return h('div', 'bt-step-note', part.text.trim());
+  if (part.type === 'reasoning') {
+    const d = remembered(h('details', 'bt-step'), key);
+    const first = String(part.text || '').trim().split('\n')[0].slice(0, 60);
+    d.append(h('summary', null, h('span', 'bt-step-icon', UI.icon('spark')), h('b', null, '思考'), h('span', 'bt-step-cmd plain', first)),
+      h('div', 'bt-step-body plain', part.text || ''));
+    return d;
+  }
+  const kind = TOOL_KINDS[toolKind(part)];
+  const d = remembered(h('details', 'bt-step'), key);
+  const status = part.status === 'running' ? h('span', 'bt-spin small') : ['error', 'failed'].includes(part.status) ? h('span', 'bt-step-bad', '失败') : null;
+  d.append(h('summary', null, h('span', 'bt-step-icon', UI.icon(kind.icon)), h('b', null, kind === TOOL_KINDS.tool ? (part.name || '工具') : kind.verb),
+    h('span', 'bt-step-cmd', shortCmd(part)), status));
+  const cmd = toolSummary(part);
+  const detail = [cmd, part.output || (part.status === 'running' ? '执行中…' : '')].filter(Boolean).join('\n\n');
+  if (detail) d.append(h('pre', 'bt-step-body', detail));
+  return d;
+}
+
+/* ------------------------------------------------------------ reply content: code blocks, files */
+const CODE_NAMES = {js: 'JavaScript', javascript: 'JavaScript', jsx: 'JSX', ts: 'TypeScript', typescript: 'TypeScript', tsx: 'TSX',
+  py: 'Python', python: 'Python', rs: 'Rust', rust: 'Rust', go: 'Go', golang: 'Go', java: 'Java', kt: 'Kotlin', kotlin: 'Kotlin',
+  swift: 'Swift', c: 'C', h: 'C', cpp: 'C++', 'c++': 'C++', cs: 'C#', csharp: 'C#', rb: 'Ruby', ruby: 'Ruby', php: 'PHP',
+  sh: 'Shell', bash: 'Bash', zsh: 'Shell', shell: 'Shell', console: 'Shell', ps1: 'PowerShell', powershell: 'PowerShell',
+  bat: 'Batch', cmd: 'Batch', json: 'JSON', jsonc: 'JSON', yaml: 'YAML', yml: 'YAML', toml: 'TOML', ini: 'INI', xml: 'XML',
+  html: 'HTML', css: 'CSS', scss: 'SCSS', sql: 'SQL', md: 'Markdown', markdown: 'Markdown', diff: 'Diff', patch: 'Diff',
+  dockerfile: 'Dockerfile', makefile: 'Makefile', lua: 'Lua', r: 'R', dart: 'Dart', vue: 'Vue', svelte: 'Svelte',
+  text: '文本', txt: '文本', plaintext: '文本'};
+const CODE_EXT = {javascript: 'js', typescript: 'ts', python: 'py', rust: 'rs', golang: 'go', kotlin: 'kt', ruby: 'rb', csharp: 'cs',
+  'c++': 'cpp', bash: 'sh', zsh: 'sh', shell: 'sh', console: 'sh', powershell: 'ps1', yml: 'yaml', markdown: 'md', plaintext: 'txt',
+  text: 'txt', dockerfile: 'Dockerfile', makefile: 'Makefile', patch: 'diff', jsonc: 'json', cmd: 'bat'};
+// Code blocks the reader opened, set to wrap, keyed by their content so a redraw (a reply still streaming) keeps them.
+const openCode = new Set(), wrapCode = new Set();
+const codeKey = text => `${text.length}:${text.slice(0, 120)}`;
+function enhanceText(root, files = threadCaps().files) {
+  for (const pre of [...root.querySelectorAll('pre')]) {
+    const code = pre.querySelector('code');
+    if (!code) continue;
+    const lang = ((code.className.match(/language-([\w+#.-]+)/) || [])[1] || '').toLowerCase();
+    const text = code.textContent.replace(/\n$/, '');
+    const lines = text ? text.split('\n').length : 0;
+    const key = codeKey(text);
+    const box = h('div', 'bt-code');
+    if (wrapCode.has(key)) box.classList.add('wrap');
+    const label = [CODE_NAMES[lang] || (lang ? lang : '代码'), lines > 1 ? `${lines} 行` : ''].filter(Boolean).join(' · ');
+    const tool = (icon, name, fn, attrs = {}) => {
+      const b = button(null, 'bt-code-btn', fn, {title: name, 'aria-label': name, ...attrs});
+      b.append(UI.icon(icon), h('span', null, name));
+      return b;
+    };
+    const copy = tool('copy', '复制', async () => {
+      try { await copyText(text); } catch { UI.toast('复制失败，请手动选择文字复制', {tone: 'danger'}); return; }
+      copy.replaceChildren(UI.icon('check'), h('span', null, '已复制')); copy.classList.add('done');
+      clearTimeout(copy._reset);
+      copy._reset = setTimeout(() => { copy.replaceChildren(UI.icon('copy'), h('span', null, '复制')); copy.classList.remove('done'); }, 1500);
+    });
+    const wrap = tool('wrap', '换行', () => {
+      const on = box.classList.toggle('wrap');
+      if (on) wrapCode.add(key); else wrapCode.delete(key);
+      wrap.setAttribute('aria-pressed', String(on));
+    }, {'aria-pressed': String(wrapCode.has(key))});
+    const save = tool('download', '下载', () => {
+      const ext = CODE_EXT[lang] || (/^[a-z0-9]{1,10}$/.test(lang) ? lang : 'txt');
+      const name = /^[A-Z]/.test(ext) ? ext : `snippet.${ext}`;
+      const url = URL.createObjectURL(new Blob([text + '\n'], {type: 'text/plain;charset=utf-8'}));
+      const a = h('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    pre.replaceWith(box);
+    box.append(h('div', 'bt-code-head', h('span', 'bt-code-lang', label), copy, wrap, save), pre);
+    if (lines > 18) {
+      const fold = () => more.textContent = box.classList.contains('folded') ? `展开全部（${lines} 行）` : '收起';
+      const more = button(null, 'bt-code-more', () => {
+        box.classList.toggle('folded');
+        if (box.classList.contains('folded')) openCode.delete(key); else openCode.add(key);
+        fold();
+      });
+      if (!openCode.has(key)) box.classList.add('folded');
+      fold(); box.append(more);
+    }
+  }
+  // File paths written as inline code (`src/app.py`) open the file, in conversations that can read their folder.
+  if (files) {
+    for (const code of root.querySelectorAll('code:not(pre code)')) {
+      if (looksLikePath(code.textContent)) { code.classList.add('bt-path'); code.dataset.path = code.textContent.trim(); code.title = '打开文件'; }
+    }
+  }
+}
+const FILE_EXT = new Set(['md', 'txt', 'py', 'rs', 'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'json', 'yaml', 'yml', 'toml', 'ini', 'cfg', 'csv',
+  'tsv', 'html', 'htm', 'css', 'scss', 'go', 'java', 'kt', 'swift', 'c', 'h', 'cpp', 'hpp', 'cs', 'rb', 'php', 'sh', 'ps1', 'bat', 'sql',
+  'xml', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'pdf', 'docx', 'xlsx', 'pptx', 'zip', 'vue', 'svelte', 'lua', 'dart', 'r', 'ipynb', 'env', 'lock']);
+function looksLikePath(text) {
+  const t = (text || '').trim();
+  if (!t || t.length > 260 || /\s/.test(t) || /^[a-z]+:\/\//i.test(t)) return false;
+  const m = t.match(/^(?:[A-Za-z]:[\\/]|~?[\\/]|\.{1,2}[\\/])?(?:[^\\/:*?"<>|]+[\\/])*[^\\/:*?"<>|]+\.([A-Za-z0-9]{1,8})$/);
+  if (!m) return false;
+  return /[\\/]/.test(t) || FILE_EXT.has(m[1].toLowerCase());
+}
+function isLocalHref(href) {
+  return !!href && !/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(href) && !/^(?:mailto|tel|data|javascript|https?):/i.test(href) && !href.startsWith('#');
+}
+// The files of a turn: what its tool steps wrote or changed, then the local files its text links to; once each.
+const LOCAL_LINK = /\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g;
+function turnFiles(message) {
+  const seen = new Map();
+  const add = (path, how) => {
+    const p = String(path || '').trim();
+    const key = p.replace(/\\/g, '/').toLowerCase();
+    if (!p || p.length > 1000) return;
+    if (seen.has(key)) { if (how !== '提到') seen.get(key).how = how; return; }
+    // A relative link to a file a step already wrote by its full path is the same file.
+    if (how === '提到' && !/^(?:[a-z]:)?\//i.test(key) && [...seen.keys()].some(k => k.endsWith('/' + key.replace(/^\.\//, '')))) return;
+    seen.set(key, {path: p, how});
+  };
+  for (const part of message.parts) {
+    if (part.type !== 'tool' || toolKind(part) !== 'edit' || ['error', 'failed'].includes(part.status)) continue;
+    const input = part.input && typeof part.input === 'object' ? part.input : {};
+    const name = String(part.name || part.acp_kind || '').toLowerCase();
+    // Codex's patch step lists every file it touches: changes: [{path, kind: {type: add | update | delete}}].
+    if (Array.isArray(input.changes)) {
+      for (const change of input.changes) {
+        const type = change?.kind?.type || change?.type;
+        add(change?.path, type === 'add' ? '新建' : type === 'delete' ? '删除' : '修改');
+      }
+      continue;
+    }
+    add(input.file_path || input.filePath || input.path || input.target_file,
+        part.acp_kind === 'delete' || /delete|remove/.test(name) ? '删除' : /write|create/.test(name) ? '写入' : '修改');
+  }
+  for (const part of message.parts) {
+    if (part.type !== 'text' || !part.text) continue;
+    for (const m of part.text.matchAll(LOCAL_LINK)) if (isLocalHref(m[1])) { let p = m[1]; try { p = decodeURI(p); } catch {} add(p, '提到'); }
+  }
+  return [...seen.values()];
+}
+// One row per file: name (opens the preview), folder and what happened, 预览 and 下载.
+function fileList(files, tid, {changes = false} = {}) {
+  const list = h('div', 'bt-file-list');
+  list.append(h('div', 'bt-turn-label', `文件 ${files.length}`));
+  const row = file => {
+    const folder = file.path.replace(/\\/g, '/').split('/').slice(0, -1).join('/');
+    const r = h('div', 'bt-file-row', UI.icon('file'));
+    r.append(button(fileName(file.path), 'bt-file-name', () => openFile(file.path, tid), {title: file.path}),
+      h('span', 'bt-file-meta', [folder ? folder + '/' : '', file.how].filter(Boolean).join(' · ')));
+    if (file.how !== '删除') {
+      r.append(button('预览', 'bt-file-btn', () => openFile(file.path, tid)));
+      const dl = h('a', 'bt-file-btn', '下载');
+      dl.href = fileUrl(tid, file.path) + '&download=true'; dl.setAttribute('download', fileName(file.path));
+      r.append(dl);
+    }
+    return r;
+  };
+  files.slice(0, 8).forEach(f => list.append(row(f)));
+  if (files.length > 8) {
+    const more = button(`还有 ${files.length - 8} 个文件`, 'bt-file-all', () => { more.replaceWith(...files.slice(8).map(row)); });
+    list.append(more);
+  }
+  if (changes && files.some(f => f.how !== '提到')) {
+    const all = button(null, 'bt-file-all', () => openChanges());
+    all.append(h('span', null, '查看工作目录的全部改动'), UI.icon('chevron'));
+    list.append(all);
+  }
+  return list;
+}
+function filesCard(files, tid) {
+  const list = fileList(files, tid);
+  list.firstChild.remove();
+  return h('div', 'bt-turn bt-files-card', h('div', 'bt-files-head', UI.icon('file'), h('span', null, `文件 ${files.length}`)), list);
+}
+const fileUrl = (tid, path) => `/api/threads/${encodeURIComponent(tid)}/file?path=${encodeURIComponent(path)}`;
+const fileName = path => String(path).replace(/[\\/]+$/, '').split(/[\\/]/).pop() || path;
+// Preview a file from the conversation's folder: images and text inline, anything else as a download.
+async function openFile(path, tid = selectedThread) {
+  if (!tid) return;
+  const url = fileUrl(tid, path);
+  const body = $('fileBody'), name = fileName(path);
+  $('fileTitle').textContent = name;
+  $('fileWhere').textContent = path;
+  const dl = $('fileDownload');
+  dl.href = url + '&download=true'; dl.setAttribute('download', name);
+  body.replaceChildren(h('p', 'bt-file-note', '正在读取…'));
+  if (!$('fileDialog').open) $('fileDialog').showModal();
+  try {
+    const response = await fetch(url, {credentials: 'same-origin', cache: 'no-store'});
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw Error(typeof data.detail === 'string' ? data.detail : `读取失败（${response.status}）`);
+    }
+    if (!$('fileDialog').open || $('fileWhere').textContent !== path) return;
+    const type = response.headers.get('content-type') || '';
+    if (type.startsWith('image/')) {
+      const img = h('img'); img.alt = name; img.src = URL.createObjectURL(await response.blob());
+      body.replaceChildren(img);
+    } else if (type.startsWith('text/plain')) {
+      let text = await response.text();
+      const cut = text.length > 300_000;
+      if (cut) text = text.slice(0, 300_000);
+      const view = /\.(md|markdown)$/i.test(name) && md ? (() => { const d = h('div', 'bt-text'); d.innerHTML = md.render(text); enhanceText(d, false); return d; })() : h('pre', null, text);
+      body.replaceChildren(view, ...(cut ? [h('p', 'bt-file-note', '文件较长，只显示了开头；完整内容请下载。')] : []));
+    } else {
+      body.replaceChildren(h('p', 'bt-file-note', '这个文件不能在这里预览，点右上角下载后查看。'));
+    }
+  } catch (error) {
+    body.replaceChildren(h('p', 'bt-file-note', error.message || '读取失败'));
+  }
+}
+
+function renderPart(part, role, ctx = {}) {
+  switch (part.type) {
+    case 'text': {
+      // A handoff package from another Bot: show who handed over and the note, the rest on demand.
+      if (role === 'user' && (part.text || '').startsWith('【繁星转交】')) {
+        const [first, note] = part.text.split('\n');
+        const d = h('details', 'bt-reason', h('summary', null, `转交 · ${first.slice(6)}${note ? ' · ' + note : ''}`));
+        d.append(h('div', 'bt-text bt-plain', part.text));
+        return d;
+      }
+      const el = h('div', 'bt-text');
+      if (md && role === 'assistant') { el.innerHTML = md.render(part.text || ''); enhanceText(el, ctx.files); }
+      else { el.classList.add('bt-plain'); el.textContent = part.text || ''; }
+      return el;
+    }
+    case 'reasoning': {
+      const d = h('details', 'bt-reason', h('summary', null, '思考过程'));
+      d.append(h('div', null, part.text || ''));
+      return d;
+    }
+    case 'tool': {
+      const d = h('details', 'bt-tool');
+      const cmd = toolSummary(part);
+      d.append(h('summary', null, h('span', `bt-status ${part.status}`), h('span', null, part.name || '工具'), h('span', 'bt-tool-cmd', cmd)));
+      const detail = [cmd && cmd.length > 60 ? cmd : '', part.output ? part.output : (part.status === 'running' ? '执行中…' : '')].filter(Boolean).join('\n\n');
+      if (detail) d.append(h('pre', null, detail));
+      return d;
+    }
+    case 'attachment': {
+      const el = h('div', 'bt-attach');
+      if (part.kind === 'image' && part.url) { const img = h('img'); img.src = part.url; img.alt = part.name || '图片'; img.loading = 'lazy'; el.append(img); }
+      else if (part.url) { const a = h('a', null, part.name || '附件'); a.href = part.url; a.target = '_blank'; a.rel = 'noopener'; el.append(a); }
+      return el;
+    }
+    case 'notice': return h('div', `bt-notice ${part.kind === 'error' ? 'error' : ''}`, part.kind === 'error' ? `出错：${part.text}` : part.kind === 'summary' ? `上下文摘要：${part.text}` : part.text || '');
+    default: return h('div', 'bt-notice', part.text || '');
+  }
+}
+function toolSummary(part) {
+  const input = part.input;
+  if (!input) return '';
+  if (typeof input === 'string') return input;
+  const command = Array.isArray(input.command) ? input.command.join(' ') : input.command || input.cmd;
+  if (command) return String(command);
+  const file = input.file_path || input.filePath || input.path;
+  if (file) return String(file);
+  const query = input.pattern || input.query || input.url || input.q;
+  if (query) return String(query);
+  try { return JSON.stringify(input); } catch { return ''; }
+}
+function renderApprovals() {
+  const box = h('div', 'bt-approvals');
+  for (const item of approvals) {
+    const card = h('section', 'bt-approval', h('strong', null, `${selectedBot.name} ${item.title}`));
+    card.setAttribute('aria-label', '需要你确认的操作');
+    if (item.detail) card.append(h('pre', null, item.detail));
+    const actions = h('div', 'bt-approval-actions');
+    const decide = decision => event => run(async () => {
+      await api(`/api/threads/${encodeURIComponent(selectedThread)}/approvals/${encodeURIComponent(item.id)}`, {method: 'POST', body: {decision}});
+      approvals = approvals.filter(a => a.id !== item.id);
+      renderThread();
+    }, event.currentTarget);
+    if (item.kind === 'question' && item.form) {
+      const form = renderQuestionForm(item);
+      card.append(form.node);
+      actions.append(button('提交回答', 'fx-btn fx-btn-primary fx-btn-sm', event => run(async () => {
+        const answers = form.answers();
+        await api(`/api/threads/${encodeURIComponent(selectedThread)}/approvals/${encodeURIComponent(item.id)}`, {method: 'POST', body: {decision: 'allow_once', answers}});
+        formDrafts.delete(item.id);
+        approvals = approvals.filter(a => a.id !== item.id);
+        renderThread();
+      }, event.currentTarget)));
+    } else if (item.kind === 'question') {
+      card.append(h('p', 'bt-hint', '这个问题需要在原生客户端或 Agent 页面里回答。'));
+    } else {
+      actions.append(button('允许', 'fx-btn fx-btn-primary fx-btn-sm', decide('allow_once')));
+      if ((selectedBot.capabilities?.approval_scopes || []).includes('thread')) actions.append(button('本对话内都允许', 'fx-btn fx-btn-ghost fx-btn-sm', decide('allow_thread')));
+    }
+    actions.append(button('拒绝', 'fx-btn fx-btn-danger fx-btn-sm', decide('deny')));
+    card.append(actions);
+    box.append(card);
+  }
+  return box;
+}
+/* A form-style question (Claude AskUserQuestion, Codex request_user_input) answered in place.
+   The thread re-renders on every live event, so choices and typed text are kept per request. */
+const formDrafts = new Map();
+function renderQuestionForm(item) {
+  const {style, questions, other_value: otherValue} = item.form;
+  const draft = formDrafts.get(item.id) || {};
+  formDrafts.set(item.id, draft);
+  const node = h('div', 'bt-form-questions');
+  const readers = [];
+  questions.forEach((q, qi) => {
+    const box = h('div', 'bt-form-q');
+    if (q.header) box.append(h('div', 'bt-form-q-head', q.header));
+    if (q.question) box.append(h('div', 'bt-form-q-text', q.question));
+    const name = `q-${item.id}-${qi}`;
+    const inputs = [];
+    if (q.options.length) {
+      const list = h('div', 'bt-form-options');
+      for (const option of q.options) {
+        const input = h('input'); input.type = q.multiple ? 'checkbox' : 'radio'; input.name = name; input.value = option.label;
+        const label = h('label', 'bt-form-option', input, h('span', null, option.label, option.description ? h('small', null, option.description) : null));
+        list.append(label); inputs.push(input);
+      }
+      box.append(list);
+    }
+    const saved = draft[qi] || {picked: [], text: ''};
+    inputs.forEach(i => { i.checked = saved.picked.includes(i.value); });
+    let other = null;
+    if (q.other) {
+      other = h('input', 'fx-input bt-form-other');
+      other.placeholder = q.options.length ? '其他（自己填写）' : '你的回答';
+      other.setAttribute('aria-label', q.question || '回答');
+      // Typing a custom answer clears a single choice so the two never disagree.
+      other.addEventListener('input', () => { if (other.value.trim() && !q.multiple) inputs.forEach(i => { i.checked = false; }); });
+      inputs.forEach(i => i.addEventListener('change', () => { if (i.checked && !q.multiple) other.value = ''; }));
+      other.value = saved.text;
+      box.append(other);
+    }
+    const remember = () => { draft[qi] = {picked: inputs.filter(i => i.checked).map(i => i.value), text: other ? other.value : ''}; };
+    box.addEventListener('input', remember);
+    box.addEventListener('change', remember);
+    readers.push(() => {
+      const picked = inputs.filter(i => i.checked).map(i => i.value);
+      const text = other ? other.value.trim() : '';
+      if (q.required && !picked.length && !text) throw Error(`请回答：${q.question || q.header || '第 ' + (qi + 1) + ' 题'}`);
+      if (style === 'input') {
+        const values = [...picked];
+        if (text) { if (q.options.length && !values.includes(otherValue)) values.push(otherValue); values.push('user_note: ' + text); }
+        return [q.key, {answers: values}];
+      }
+      return [q.key, text ? [...picked, text] : picked];
+    });
+    node.append(box);
+  });
+  return {node, answers: () => Object.fromEntries(readers.map(read => read()))};
+}
+
+/* ------------------------------------------------------------ Git changes */
+const CHANGE_CODE = {modified: 'M', added: 'A', deleted: 'D', renamed: 'R', copied: 'C', untracked: 'U', conflict: '!'};
+const CHANGE_LABEL = {modified: '修改', added: '新增', deleted: '删除', renamed: '重命名', copied: '复制', untracked: '未加入 Git 的新文件', conflict: '有冲突'};
+async function openChanges() {
+  const body = $('changesBody');
+  body.replaceChildren(h('p', 'bt-hint', '正在读取这台机器上的改动…'));
+  if (!$('changes').open) $('changes').showModal();
+  const tid = selectedThread;
+  let data;
+  try { data = await api(`/api/threads/${encodeURIComponent(tid)}/changes`); }
+  catch (error) { body.replaceChildren(h('p', 'bt-hint', error.message), h('div', 'bt-dialog-actions', button('重试', 'fx-btn fx-btn-ghost', () => openChanges()))); return; }
+  if (selectedThread !== tid) return;
+  const branch = data.branch || {};
+  const summary = [branch.head ? `分支 ${branch.head}` : null, branch.ahead ? `领先 ${branch.ahead}` : null, branch.behind ? `落后 ${branch.behind}` : null,
+                   data.files.length ? `${data.files.length} 处改动` : null].filter(Boolean).join(' · ');
+  const refresh = button('刷新', 'fx-btn fx-btn-ghost fx-btn-sm', () => openChanges());
+  if (!data.files.length) {
+    body.replaceChildren(h('p', 'bt-changes-sub', summary || ''), h('p', 'bt-hint', '工作目录里没有未提交的改动。'), h('div', 'bt-dialog-actions', refresh));
+    return;
+  }
+  const list = h('div', 'bt-changes-list');
+  const diff = h('pre', 'bt-diff');
+  diff.append(h('div', 'm', '选择一个文件查看改动。'));
+  const show = async (file, row) => {
+    list.querySelectorAll('.bt-change').forEach(b => b.setAttribute('aria-current', String(b === row)));
+    if (file.status === 'untracked') { diff.replaceChildren(h('div', 'm', '这是还没有加入 Git 的新文件，没有可以对比的版本。')); return; }
+    diff.replaceChildren(h('div', 'm', '正在读取…'));
+    try {
+      const result = await api(`/api/threads/${encodeURIComponent(tid)}/changes/diff?path=${encodeURIComponent(file.path)}&staged=${file.staged}`);
+      const lines = result.diff ? result.diff.split('\n') : [];
+      diff.replaceChildren(...(lines.length ? lines.map(line => {
+        const cls = line.startsWith('@@') ? 'h' : line.startsWith('+++') || line.startsWith('---') || line.startsWith('diff ') || line.startsWith('index ') ? 'm'
+          : line.startsWith('+') ? 'a' : line.startsWith('-') ? 'd' : '';
+        return h('div', cls, line || ' ');
+      }) : [h('div', 'm', file.binary ? '二进制文件，无法显示改动。' : '没有可以显示的改动。')]));
+      if (result.truncated) diff.append(h('div', 'm', '…改动太长，只显示前一部分。'));
+    } catch (error) { diff.replaceChildren(h('div', 'm', error.message)); }
+  };
+  for (const file of data.files) {
+    const stat = file.binary ? h('span', 'bt-change-stat', '二进制')
+      : h('span', 'bt-change-stat', file.insertions != null ? h('span', 'bt-add', '+' + file.insertions) : null, ' ', file.deletions != null ? h('span', 'bt-del', '−' + file.deletions) : null);
+    const row = button(null, 'bt-change', null, {title: `${file.path}（${CHANGE_LABEL[file.status] || file.status}${file.staged ? '，已暂存' : ''}）`});
+    row.append(h('span', 'bt-change-code', CHANGE_CODE[file.status] || 'M'), h('span', 'bt-change-path', '\u200e' + file.path), stat);
+    row.addEventListener('click', () => show(file, row));
+    list.append(row);
+  }
+  body.replaceChildren(h('p', 'bt-changes-sub', summary + `（+${data.insertions} −${data.deletions}）`), h('div', 'bt-changes', list, diff),
+                       h('div', 'bt-dialog-actions', refresh));
+  show(data.files[0], list.firstChild);
+}
+
+async function loadOlder(event) {
+  await run(async () => {
+    const data = await api(`/api/threads/${encodeURIComponent(selectedThread)}/messages?before=${encodeURIComponent(nextCursor)}`);
+    const known = new Set(messages.map(m => m.id));
+    messages = [...data.items.filter(m => !known.has(m.id)), ...messages];
+    nextCursor = data.next_cursor;
+    const scroll = $('scroll'), before = scroll.scrollHeight;
+    renderThread();
+    scroll.scrollTop = scroll.scrollHeight - before;
+  }, event.currentTarget);
+}
+
+/* ------------------------------------------------------------ live events */
+function closeStream() { stream?.close(); stream = null; }
+function subscribe(tid) {
+  closeStream();
+  const source = new EventSource(`/api/threads/${encodeURIComponent(tid)}/events`);
+  stream = source;
+  let frame = 0;
+  const redraw = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (stream === source) renderThread(); }); };
+  source.onmessage = event => {
+    if (stream !== source) return;
+    let e; try { e = JSON.parse(event.data); } catch { return; }
+    applyEvent(e);
+    redraw();
+  };
+}
+function messageFor(id, role = 'assistant') {
+  let m = messages.find(x => x.id === id);
+  if (!m) { m = {id, role, created_at: Date.now(), parts: []}; messages.push(m); }
+  return m;
+}
+function applyEvent(e) {
+  if (e.type === 'thread.state') {
+    // A finished turn in the open conversation has been seen; keep the list's unread mark in step.
+    if (thread.state !== e.state && (e.state === 'idle' || e.state === 'error') && !document.hidden && selectedThread)
+      api(`/api/threads/${encodeURIComponent(selectedThread)}`, {method: 'PATCH', body: {read: true}}).then(loadBots).catch(() => {});
+    const was = thread.state;
+    const active = s => s === 'running' || s === 'waiting';
+    if (active(e.state) && !active(thread.state)) { thread.since = Date.now(); thread.line = null; }
+    thread.state = e.state;
+    thread.detail = active(e.state) ? (e.detail || '') : '';
+    const bot = bots.find(b => b.id === selectedBot?.id);
+    if (bot) { bot.state = e.state; renderBots(); }
+    if (was !== e.state && (e.state === 'idle' || e.state === 'error')) setTimeout(flushQueue, 300);
+    return;
+  }
+  if (e.message_id === 'approvals') {
+    if (e.type === 'part.add' && !approvals.some(a => a.id === e.part.id)) approvals.push(e.part);
+    if (e.type === 'part.update') approvals = approvals.filter(a => a.id !== e.part.id);
+    return;
+  }
+  if (e.type === 'message.start') {
+    // A new reply has started: the messages that were waiting in the queue have been read.
+    if (e.role === 'assistant') for (const q of messages) if (q.queued) q.queued = false;
+    const m = messageFor(e.message_id, e.role); m.streaming = e.role === 'assistant'; return;
+  }
+  if (e.type === 'part.delta') {
+    const m = messageFor(e.message_id); m.streaming = true;
+    const part = m.parts[e.index] || (m.parts[e.index] = {type: e.part_type || 'text', text: ''});
+    part.text = (part.text || '') + (e.text || '');
+    return;
+  }
+  if (e.type === 'part.replace' || e.type === 'part.update' || e.type === 'part.add') {
+    const m = messageFor(e.message_id);
+    if (e.index == null) m.parts.push(e.part); else m.parts[e.index] = e.part;
+    return;
+  }
+  if (e.type === 'message.done') {
+    const m = messages.find(x => x.id === e.message_id);
+    if (m) { m.streaming = false; if (e.final_id) m.id = e.final_id; }
+    if (selectedThread) loadHandoffs(selectedThread);
+    return;
+  }
+  if (e.type === 'error') {
+    const m = messageFor(e.message_id || 'error-' + Date.now());
+    m.streaming = false;
+    m.parts.push({type: 'notice', kind: 'error', text: e.message});
+  }
+}
+
+/* ------------------------------------------------------------ composer */
+const PERMISSION_LABEL = {default: '每步确认', acceptEdits: '自动改文件', auto: '自动', bypassPermissions: '完全访问', plan: '只规划',
+                          'read-only': '只读', autoReview: '自动审查', yolo: '完全访问',
+                          'request-review': '每步确认', 'always-proceed': '完全访问'};
+const OPEN_PERMISSIONS = new Set(['bypassPermissions', 'yolo', 'always-proceed']);
+let composerOptions = null, optionsFor = null, pendingFiles = [], newThreadChoice = {};
+const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+
+async function loadOptions() {
+  const key = selectedThread || ('bot:' + selectedBot?.id);
+  if (!selectedBot || optionsFor === key) return;
+  optionsFor = key; composerOptions = null; renderTools();
+  try {
+    const data = await api(selectedThread ? `/api/threads/${encodeURIComponent(selectedThread)}/options` : `/api/bots/${encodeURIComponent(selectedBot.id)}/options`);
+    if (optionsFor !== key) return;
+    composerOptions = data;
+    if (!selectedThread) newThreadChoice = {model: data.current.model || '', effort: data.current.effort || ''};
+    renderTools();
+  } catch { if (optionsFor === key) optionsFor = null; }
+}
+function fillSelect(select, items, value) {
+  select.replaceChildren(...items.map(([v, label]) => { const o = h('option', null, label); o.value = v; o.selected = v === value; return o; }));
+  select.hidden = items.length < 2 && !(items.length === 1 && items[0][0] !== '');
+}
+function currentChoice() {
+  if (!composerOptions) return {};
+  return selectedThread ? composerOptions.current : {...composerOptions.current, ...newThreadChoice};
+}
+function renderTools() {
+  const attach = selectedBot?.capabilities?.attachments !== false;
+  const opts = composerOptions;
+  const choices = !!(opts && (opts.models?.length || opts.permissions?.length));
+  $('attach').hidden = !attach && !choices;
+  $('attach').setAttribute('aria-label', choices ? '附件和对话设置' : '添加附件');
+  $('attach').title = choices ? '附件、模型、推理强度、权限' : '添加附件';
+  if (!$('plusMenu').hidden) renderPlus(plusView);
+}
+// The ＋ menu: attachments, and this conversation's model, reasoning and permission (the Bot card has none of these).
+const EFFORT_LABEL = {minimal: '最低', low: '低', medium: '中', high: '高', xhigh: '很高', max: '最高', ultra: '超高'};
+let plusView = 'main';
+function plusRow(icon, label, value, onClick, cls = '') {
+  const row = button(null, 'bt-plus-row ' + cls, onClick);
+  row.append(icon ? UI.icon(icon) : h('span', 'bt-plus-gap'), h('span', 'bt-plus-label', label));
+  if (value !== undefined) row.append(h('small', null, value));
+  return row;
+}
+function renderPlus(view = 'main') {
+  plusView = view;
+  const menu = $('plusMenu'), opts = composerOptions, pick = currentChoice(), live = !!selectedThread;
+  const model = opts?.models?.find(m => m.id === pick.model);
+  const efforts = opts?.models?.find(m => m.id === pick.model)?.efforts || (pick.model ? [] : opts?.models?.[0]?.efforts || []);
+  const permissions = live ? opts?.permissions || [] : [];
+  const choose = (field, value) => run(async () => { await changeChoice(field, value); renderPlus('main'); });
+  const rows = [];
+  if (view === 'main') {
+    if (selectedBot?.capabilities?.attachments !== false) rows.push(plusRow('file', '添加附件', undefined, () => { closePlus(); $('fileInput').click(); }));
+    if (!opts) rows.push(h('div', 'bt-plus-note', '正在读取对话设置…'));
+    else if (opts.models?.length || permissions.length) {
+      if (rows.length) rows.push(h('div', 'bt-plus-sep'));
+      if (opts.models?.length) rows.push(plusRow('spark', '模型', (model?.label || pick.model || '默认') + ' ›', () => renderPlus('model')));
+      if (efforts.length) rows.push(plusRow('tool', '推理强度', (pick.effort ? EFFORT_LABEL[pick.effort] || pick.effort : '默认') + ' ›', () => renderPlus('effort')));
+      if (permissions.length) rows.push(plusRow('alert', '权限', (PERMISSION_LABEL[pick.permission] || pick.permission || '默认') + ' ›', () => renderPlus('permission')));
+      rows.push(h('div', 'bt-plus-note', live ? '改动立刻用在这个对话。' : '用在接下来发起的新对话。'));
+    }
+  } else {
+    const lists = {
+      model: ['模型', [['', '默认模型'], ...(opts?.models || []).map(m => [m.id, m.label])], pick.model || ''],
+      effort: ['推理强度', [['', '默认'], ...efforts.map(e => [e, EFFORT_LABEL[e] || e])], pick.effort || ''],
+      permission: ['权限', permissions.map(p => [p, PERMISSION_LABEL[p] || p]), pick.permission || ''],
+    };
+    const [title, items, current] = lists[view];
+    const back = plusRow(null, title, undefined, () => renderPlus('main'), 'bt-plus-back');
+    back.prepend(UI.icon('chevron'));
+    rows.push(back, h('div', 'bt-plus-sep'));
+    for (const [value, label] of items) {
+      const row = plusRow(value === current ? 'check' : null, label, undefined, () => choose(view, value), value === current ? 'on' : '');
+      rows.push(row);
+    }
+    if (view === 'permission') rows.push(h('div', 'bt-plus-note', '每步确认：修改文件、运行命令前先问你。'));
+  }
+  menu.replaceChildren(...rows);
+}
+function openPlus() {
+  renderPlus('main');
+  $('plusMenu').hidden = false;
+  $('attach').setAttribute('aria-expanded', 'true');
+}
+function closePlus() {
+  $('plusMenu').hidden = true;
+  $('attach').setAttribute('aria-expanded', 'false');
+}
+async function changeChoice(field, value) {
+  if (!selectedThread) { newThreadChoice[field] = value; if (field === 'model') newThreadChoice.effort = ''; renderTools(); return; }
+  if (field === 'permission' && OPEN_PERMISSIONS.has(value) && !confirm('切换到“完全访问”后，修改文件、运行命令都不再请你确认。确定吗？')) { renderTools(); return; }
+  const before = {...composerOptions.current};
+  composerOptions.current[field] = value;
+  if (field === 'model') composerOptions.current.effort = '';
+  renderTools();
+  try {
+    await api(`/api/threads/${encodeURIComponent(selectedThread)}`, {method: 'PATCH', body: {[field]: value}});
+  } catch (error) {
+    composerOptions.current = before; renderTools();
+    UI.toast(error.message, {tone: 'danger'});
+  }
+}
+function renderPending() {
+  const box = $('pending');
+  box.hidden = !pendingFiles.length;
+  box.replaceChildren(...pendingFiles.map((item, index) => {
+    const remove = button(UI.icon('close'), null, () => { pendingFiles.splice(index, 1); renderPending(); updateSend(); }, {'aria-label': '移除 ' + item.file.name});
+    return h('span', 'bt-chip', h('span', null, (IMAGE_TYPES.has(item.file.type) ? '图片 · ' : '') + item.file.name), remove);
+  }));
+}
+function addFiles(files) {
+  const harness = !!(selectedThread ? threadCaps() : selectedBot?.capabilities)?.host_uploads;
+  for (const file of files) {
+    if (pendingFiles.length >= 10) { UI.toast('一次最多 10 个附件', {tone: 'danger'}); break; }
+    if (file.size > (harness ? 15 : 20) * 1024 * 1024) { UI.toast(`${file.name} 太大了`, {tone: 'danger'}); continue; }
+    if (!harness && pendingFiles.filter(f => IMAGE_TYPES.has(f.file.type)).length >= 4 && IMAGE_TYPES.has(file.type)) { UI.toast('一次最多 4 张图片', {tone: 'danger'}); continue; }
+    pendingFiles.push({file});
+  }
+  renderPending(); updateSend();
+}
+function base64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = () => reject(Error('读取文件失败'));
+    reader.readAsDataURL(file);
+  });
+}
+// Every conversation takes files the same way: /api/threads/{id}/upload, then the message carries the attachments
+// (Harness Bots put the file on their machine, the others keep it on the server).
+async function uploadFiles(tid, files) {
+  const attachments = [];
+  for (const {file} of files) {
+    const result = await api(`/api/threads/${encodeURIComponent(tid)}/upload`, {method: 'POST',
+      body: {filename: file.name, content: await base64(file), mimeType: file.type || 'application/octet-stream'}});
+    attachments.push(result.attachment);
+  }
+  return attachments;
+}
+function showComposer(placeholder, enabled, note = '') {
+  $('composer').hidden = false;
+  $('text').placeholder = placeholder;
+  $('text').disabled = !enabled;
+  $('composerNote').hidden = !note;
+  $('composerNote').textContent = note;
+  updateSend();
+}
+// While a reply runs: empty box -> the button stops it; with text -> the button queues it and "插队" appears beside it.
+function updateSend() {
+  const busy = isBusy();
+  const send = $('send');
+  const has = !!$('text').value.trim() || pendingFiles.length > 0;
+  const stopping = busy && !has;
+  send.classList.toggle('stop', stopping);
+  send.replaceChildren(UI.icon(stopping ? 'stop' : 'send'));
+  const label = stopping ? '停止' : busy ? '排队发送：这一轮结束后再处理' : '发送';
+  send.setAttribute('aria-label', label); send.title = label;
+  send.disabled = sending || $('text').disabled || (!stopping && !has);
+  $('steer').hidden = !(busy && has) || $('text').disabled;
+}
+function grow() { const t = $('text'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 200) + 'px'; updateSend(); }
+async function submit(event, mode) {
+  event?.preventDefault();
+  document.querySelector('.bt-mentions')?.remove();
+  if ($('send').classList.contains('stop') && !mode) { stopCurrent(); return; }
+  if (selectedGroup) return submitGroup(mode);
+  const text = $('text').value.trim();
+  const files = pendingFiles.slice();
+  if ((!text && !files.length) || sending || !selectedBot) return;
+  // While a reply runs the server queues the message (in the Hub, or in the Gateway for other Bots).
+  const busy = isBusy();
+  sending = true; updateSend();
+  try {
+    const body = {text};
+    if (!selectedThread) {
+      const choice = {model: newThreadChoice.model || undefined, effort: newThreadChoice.effort || undefined};
+      if (files.length) {
+        // The conversation must exist before files can be uploaded to it.
+        const created = await api(`/api/bots/${encodeURIComponent(selectedBot.id)}/threads`, {method: 'POST', body: {...choice}});
+        const attachments = await uploadFiles(created.thread_id, files);
+        await api(`/api/threads/${encodeURIComponent(created.thread_id)}/messages`, {method: 'POST', body: {text, attachments}});
+        pendingFiles = []; renderPending(); $('text').value = ''; grow();
+        botsChanged();
+        await openThread(created.thread_id);
+      } else {
+        const created = await api(`/api/bots/${encodeURIComponent(selectedBot.id)}/threads`, {method: 'POST', body: {...body, ...choice}});
+        pendingFiles = []; renderPending(); $('text').value = ''; grow();
+        botsChanged();
+        await openThread(created.thread_id);
+      }
+    } else {
+      if (files.length) body.attachments = await uploadFiles(selectedThread, files);
+      const parts = [{type: 'text', text}, ...files.map(({file}) => ({type: 'notice', kind: 'event', text: '附件：' + file.name}))].filter(p => p.text);
+      const local = {id: 'local-' + Date.now(), role: 'user', created_at: Date.now(), parts, queued: busy && mode !== 'steer'};
+      messages.push(local);
+      thread.state = 'running';
+      pendingFiles = []; renderPending(); $('text').value = ''; grow();
+      renderThread(true);
+      if (busy) body.mode = mode || 'queue';
+      const result = await api(`/api/threads/${encodeURIComponent(selectedThread)}/messages`, {method: 'POST', body});
+      if (result.local_id) local.local_id = result.local_id;
+      if (result.steered === 'interrupted') UI.toast('已停止当前回复，接着处理这条');
+      if (busy) renderThread();
+      if (result.resumed || !stream) subscribe(selectedThread);
+    }
+  } catch (error) {
+    UI.toast(error.message, {tone: 'danger'});
+    if (selectedThread) openThread(selectedThread, false);
+  } finally { sending = false; updateSend(); }
+}
+async function regenerate() {
+  const index = messages.findLastIndex(m => m.role === 'assistant');
+  const question = messages.slice(0, index).findLast(m => m.role === 'user');
+  const text = question ? messageText(question) : '';
+  if (!text) { UI.toast('找不到上一个问题', {tone: 'danger'}); return; }
+  if (pendingFiles.length) { UI.toast('请先发送或移除输入框里的附件', {tone: 'danger'}); return; }
+  const draft = $('text').value;
+  $('text').value = text;
+  await submit();
+  $('text').value = draft; grow();
+}
+async function stop() {
+  if (!selectedThread) return;
+  await run(async () => { await api(`/api/threads/${encodeURIComponent(selectedThread)}/stop`, {method: 'POST'}); UI.toast('已请求停止'); });
+}
+// Tapping the conversation title edits it in place: Enter or leaving the field saves, Esc cancels.
+function renameThread() {
+  if (!thread || thread.readonly || $('headCopy').querySelector('.bt-title-input')) return;
+  const tid = selectedThread, before = thread.title || '';
+  const input = h('input', 'bt-title-input');
+  input.value = before; input.maxLength = 120; input.setAttribute('aria-label', '对话名称');
+  let done = false;
+  const finish = async save => {
+    if (done) return; done = true;
+    const title = input.value.trim();
+    $('headTitle').textContent = save && title ? title : before || '对话';
+    if (!save || !title || title === before || tid !== selectedThread) return;
+    await run(async () => { await api(`/api/threads/${encodeURIComponent(tid)}`, {method: 'PATCH', body: {title}}); if (tid === selectedThread) thread.title = title; });
+  };
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); finish(true); }
+    if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+  });
+  input.addEventListener('blur', () => finish(true));
+  input.addEventListener('click', event => event.stopPropagation());
+  $('headTitle').replaceChildren(input);
+  input.focus(); input.select();
+}
+
+// The Bot's conversations in a dialog, from the conversation page; "新对话" goes to the Bot home to start one.
+async function openThreads(bot) {
+  const list = $('threadsList');
+  $('threadsTitle').textContent = `${bot.name} 的对话`;
+  list.replaceChildren(h('div', 'bt-empty', '正在读取…'));
+  $('threadsDialog').showModal();
+  await fillThreads(list, bot, {current: selectedThread, onOpen: () => $('threadsDialog').close()});
+}
+
+/* ------------------------------------------------------------ folders */
+// A Bot works in one folder on its machine: by default a folder of its own inside the machine's Fanxin folder (named
+// after the Bot, whose name is unique), or a directory already added to the machine, or (for the machine's owner) any
+// folder found by browsing the machine, which is then added for it.
+// A choice is {kind: 'own'} | {kind: 'ws', workspace_id, subdir, path} | {kind: 'new', path}.
+function ownFolderName(name, machine, current) {
+  const base = String(name || 'Bot').replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 40) || 'Bot';
+  const taken = new Set((machine?.taken || []).map(x => x.toLowerCase()));
+  if (current) taken.delete(current.toLowerCase());
+  let folder = base, i = 2;
+  while (taken.has(folder.toLowerCase())) folder = `${base} ${i++}`;
+  return folder;
+}
+function radioList(items, value, onPick) {
+  const list = h('div', 'bt-radios');
+  for (const item of items) {
+    const row = button(null, 'bt-radio' + (item.value === value ? ' on' : ''), () => onPick(item.value), {'aria-pressed': String(item.value === value)});
+    row.append(h('span', 'bt-radio-dot'), item.icon || '', h('span', 'bt-radio-text', h('span', null, item.title), item.sub ? h('small', null, item.sub) : ''));
+    if (item.disabled) row.disabled = true;
+    list.append(row);
+  }
+  return list;
+}
+const isWindowsPath = path => /^[A-Za-z]:/.test(path || '');
+function pathKey(path) {
+  const p = String(path || '');
+  return isWindowsPath(p) ? p.replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase() : p.replace(/\/+$/, '') || '/';
+}
+function baseName(path) { return String(path || '').replace(/[\\/]+$/, '').split(/[\\/]/).pop() || path; }
+function joinPath(base, subdir) {
+  if (!subdir) return base;
+  const sep = isWindowsPath(base) ? '\\' : '/';
+  return base.replace(/[\\/]+$/, '') + sep + subdir.split('/').join(sep);
+}
+// The added directory a folder lies in (the deepest one), with the folder's path inside it.
+function inWorkspace(machine, path) {
+  const key = pathKey(path);
+  let best = null;
+  for (const w of machine.workspaces) {
+    const root = pathKey(w.path), sep = isWindowsPath(w.path) ? '\\' : '/';
+    if (key !== root && !key.startsWith(root === '/' ? '/' : root + sep)) continue;
+    if (best && pathKey(best.w.path).length >= root.length) continue;
+    const rest = String(path).slice(w.path.replace(/[\\/]+$/, '').length).split(/[\\/]/).filter(Boolean).join('/');
+    best = {w, subdir: rest || null};
+  }
+  return best;
+}
+function folderPath(machine, pick, botName, keep) {
+  const fx = machine?.workspaces.find(w => w.kind === 'fanxin');
+  if (!pick) return '';
+  if (pick.kind === 'own') return fx ? joinPath(fx.path, keep || ownFolderName(botName, machine)) : '';
+  return pick.path;
+}
+// One line for the chosen folder: icon, path, what it is, and 更换.
+function folderRow(machine, pick, botName, onChange, keep) {
+  const fx = machine.workspaces.find(w => w.kind === 'fanxin');
+  let title = '还没有选择', sub = '', star = false;
+  if (pick?.kind === 'own' && fx) { title = `Fanxin\\${keep || ownFolderName(botName, machine)}`; sub = keep ? '自己的文件夹' : '自己的文件夹 · 创建时新建'; star = true; }
+  else if (pick?.kind === 'ws') {
+    const w = machine.workspaces.find(x => x.id === pick.workspace_id);
+    title = pick.path; star = w?.kind === 'fanxin';
+    sub = !pick.subdir ? '已添加的目录' : `在“${w?.name || '目录'}”里`;
+  } else if (pick?.kind === 'new') { title = pick.path; sub = '创建时添加到这台机器的目录'; }
+  const row = h('div', 'bt-folder-row', h('span', 'bt-folder-icon' + (star ? ' bt-folder-fx' : ''), UI.icon(star ? 'star' : 'folder')),
+    h('span', 'bt-radio-text', h('span', null, title), sub ? h('small', null, sub) : null),
+    button('更换', 'bt-link', onChange));
+  return row;
+}
+async function folderTask(machine, action, body) {
+  const task = await api(`/api/hapi/devices/${encodeURIComponent(machine.id)}/folders/${action}`, {method: 'POST', body});
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, i < 4 ? 400 : 900));
+    const data = await api(`/api/hapi/devices/${encodeURIComponent(machine.id)}/folders/${task.id}`);
+    if (data.state === 'completed') return data.result;
+    if (data.state === 'failed') throw Error(data.error || '这台电脑没能完成操作');
+  }
+  throw Error('这台电脑没有回应，请确认它在线后重试');
+}
+// Choosing the folder, drawn into `host`, like a system folder dialog (12-04, scheme B): there is one choice, and it is
+// where you are. Quick jumps (the Bot's own folder, the directories already added) sit on top; below, the machine's own
+// folders from "此电脑" down (for the machine's owner), with a row to make a new folder. The button at the bottom
+// names what it will use. onDone(choice) or onBack().
+function folderPicker(host, {machine, botName, keep, current, onDone, onBack}) {
+  const fx = machine.workspaces.find(w => w.kind === 'fanxin');
+  const taken = new Set((machine.taken || []).map(x => x.toLowerCase()));
+  if (keep) taken.delete(keep.toLowerCase());
+  const own = fx ? joinPath(fx.path, keep || ownFolderName(botName, machine)) : null;
+  const ownName = keep || ownFolderName(botName, machine);
+  const canBrowse = machine.browse && machine.online;
+  // target: 'own' (the Bot's own folder, which does not exist yet), a folder path, or null (nothing chosen yet).
+  const s = {target: current?.kind === 'own' ? 'own' : current?.path || (fx ? 'own' : null), listing: null, busy: false, error: ''};
+  // What a folder at `path` would be as a choice, or why it cannot be one.
+  const protectedParents = new Set();  // folders the machine said hold protected folders: only their children can be chosen
+  const choiceFor = path => {
+    if (own && pathKey(path) === pathKey(own)) return {pick: {kind: 'own'}};
+    if (/^([A-Za-z]:[\\/]?|\/)$/.test(path)) return {why: '不能选整个磁盘，请进到里面的文件夹'};
+    if (protectedParents.has(pathKey(path))) return {why: '里面有受保护的文件夹，只能选其中的子文件夹'};
+    const at = inWorkspace(machine, path);
+    if (at?.w.kind === 'fanxin' && !at.subdir) return {why: '繁星工作区本身不能选，请进到里面选或新建一个文件夹'};
+    if (at?.w.kind === 'fanxin' && taken.has(at.subdir.toLowerCase())) return {why: '已经有 Bot 在用这个文件夹'};
+    if (at) return {pick: {kind: 'ws', workspace_id: at.w.id, subdir: at.subdir, path}};
+    return {pick: {kind: 'new', path}};
+  };
+  const here = () => s.target === 'own' ? choiceFor(own) : s.target ? choiceFor(s.target) : {};
+  const go = async path => {  // where you are is the choice
+    s.target = path; s.busy = true; s.error = ''; draw();
+    if (!canBrowse) { s.busy = false; draw(); return; }
+    try {
+      s.listing = await folderTask(machine, 'list', {path});
+      for (const e of s.listing.entries) if (e.blocked === 'parent') protectedParents.add(pathKey(e.path));
+    } catch (error) { s.error = error.message; }
+    s.busy = false; draw();
+  };
+  const top = async (keep = false) => {  // "此电脑": nothing is chosen until you go into a folder
+    if (!keep) s.target = null;
+    s.busy = true; s.error = ''; draw();
+    try { s.listing = await folderTask(machine, 'list', {}); }
+    catch (error) { s.error = error.message; }
+    s.busy = false; draw();
+  };
+  function draw() {
+    const parts = [];
+    // Quick jumps.
+    const chips = h('div', 'bt-chips');
+    const chip = (label, active, onClick, star) => {
+      const b = button(null, 'bt-chip' + (active ? ' on' : '') + (star ? ' bt-chip-star' : ''), onClick, {'aria-pressed': String(active)});
+      if (star) b.append(UI.icon('star'));
+      b.append(label);
+      return b;
+    };
+    if (own) chips.append(chip('自己的文件夹（默认）', s.target === 'own', () => { s.target = 'own'; s.error = ''; draw(); }, true));
+    for (const w of machine.workspaces.filter(w => w.kind !== 'fanxin'))
+      chips.append(chip(w.name, s.target !== 'own' && s.target && pathKey(s.target) === pathKey(w.path), () => go(w.path)));
+    parts.push(h('div', 'bt-pick-sec', '快速跳转'), chips);
+    if (canBrowse) {
+      const l = s.listing;
+      const crumb = h('div', 'bt-crumb', button('此电脑', !l?.path ? 'cur' : '', () => top()));
+      if (l?.path) {
+        const win = isWindowsPath(l.path);
+        const segs = l.path.split(/[\\/]/).filter(Boolean);
+        let acc = '';
+        segs.forEach((seg, i) => {
+          acc = win ? (i === 0 ? seg + '\\' : acc.replace(/\\?$/, '\\') + seg) : acc + '/' + seg;
+          const target = acc;
+          crumb.append(h('span', 'bt-crumb-sep', '›'), button(seg, i === segs.length - 1 ? 'cur' : '', () => go(target)));
+        });
+      }
+      const list = h('div', 'bt-pick bt-pick-browse' + (s.busy && l ? ' bt-loading' : ''));
+      if (!l) list.append(h('div', 'bt-pick-empty', s.busy ? '正在读取这台电脑上的文件夹…' : '读不到这台电脑上的文件夹。'));
+      else {
+        for (const e of l.entries) {
+          const icon = e.drive ? (e.name.endsWith(':') || e.name === '/' ? 'drive' : 'home') : e.blocked === 'protected' ? 'shield' : e.git ? 'branch' : 'folder';
+          const sub = e.blocked === 'protected' ? '受保护，不能进入' : e.blocked === 'parent' ? '里面有受保护的文件夹' : e.git ? 'Git' + (e.branch ? ' · ' + e.branch : '') : e.sub || '';
+          const line = h('div', 'bt-pick-row' + (e.blocked === 'protected' ? ' off' : ''), h('span', 'bt-folder-icon' + (e.git ? ' bt-folder-fx' : ''), UI.icon(icon)),
+            h('span', 'bt-radio-text', h('span', null, e.name), sub ? h('small', null, sub) : null));
+          if (e.blocked !== 'protected') {
+            line.classList.add('bt-clickable'); line.addEventListener('click', () => go(e.path));
+            line.append(h('span', 'bt-pick-chev', UI.icon('chevron')));
+          }
+          list.append(line);
+        }
+        if (!l.entries.length) list.append(h('div', 'bt-pick-empty', '这里没有文件夹。'));
+        if (l.path) {
+          const input = h('input', 'fx-input'); input.placeholder = '新文件夹名称'; input.maxLength = 80;
+          const make = button('新建', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(async () => {
+            const name = input.value.trim();
+            if (!name) throw Error('请填写文件夹名称');
+            const made = await folderTask(machine, 'make', {path: l.path, name});
+            await go(made.path);  // into the new folder, which is then what is chosen
+          }, event.currentTarget));
+          input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); make.click(); } });
+          list.append(h('div', 'bt-pick-row bt-pick-new', h('span', 'bt-folder-icon', UI.icon('plus')), input, make));
+        }
+      }
+      parts.push(h('div', 'bt-pick-sec', '浏览'), crumb, list);
+      if (s.error) parts.push(h('p', 'bt-error', s.error));
+    } else {
+      parts.push(h('p', 'bt-hint', machine.browse ? '这台电脑连上后可以浏览里面的文件夹。'
+        : '只能从这台机器已添加的目录里选；要用别的文件夹，请管理员在“管理 → 机器 → 目录”里添加。'));
+    }
+    // What the button will use.
+    const c = here();
+    const path = s.target === 'own' ? `Fanxin\\${ownName}` : s.target || '';
+    const label = s.target === 'own' ? `选择「${ownName}」` : s.target ? `选择「${baseName(s.target)}」` : '先进到一个文件夹';
+    if (s.target === 'own') parts.push(h('p', 'bt-pick-note', `选中：Fanxin\\${ownName}。这是这个 Bot 自己的文件夹，开第一个对话时由电脑新建。`));
+    else if (c.why) parts.push(h('p', 'bt-pick-note bt-pick-why', c.why));
+    else if (c.pick?.kind === 'new') parts.push(h('p', 'bt-pick-note', `选中：${path}。它还没有添加到 ${machine.name} 的目录里，确定后会自动添加，等这台电脑确认后（通常不到一分钟）就能用。`));
+    else if (c.pick) parts.push(h('p', 'bt-pick-note', `选中：${path}`));
+    const done = button(label, 'fx-btn fx-btn-primary bt-pick-done', () => onDone(c.pick), c.pick ? {} : {disabled: ''});
+    parts.push(h('div', 'bt-dialog-actions', button('返回', 'fx-btn fx-btn-ghost', onBack), done));
+    host.replaceChildren(...parts);
+  }
+  draw();
+  if (canBrowse) { if (s.target && s.target !== 'own') go(s.target); else top(true); }
+}
+
+// The folder fields for creating or changing a Bot; a folder found by browsing is added to the machine first.
+async function folderFields(machine, pick, botName, keep) {
+  const fx = machine.workspaces.find(w => w.kind === 'fanxin');
+  if (pick.kind === 'own') return {workspace_id: fx.id, workspace_subdir: keep || ownFolderName(botName, machine)};
+  if (pick.kind === 'ws') return {workspace_id: pick.workspace_id, workspace_subdir: pick.subdir || null};
+  const added = await api(`/api/hapi/devices/${encodeURIComponent(machine.id)}/workspaces`, {method: 'POST', body: {name: baseName(pick.path).slice(0, 64), path: pick.path}});
+  return {workspace_id: added.id, workspace_subdir: null};
+}
+function botFolderPick(bot, machine) {
+  const w = bot.workspace;
+  if (!w) return null;
+  if (w.kind === 'fanxin' && w.subdir && !w.subdir.includes('/')) return {kind: 'own'};
+  return {kind: 'ws', workspace_id: w.id, subdir: w.subdir || null, path: w.path};
+}
+
+/* ------------------------------------------------------------ wizard */
+// Two steps (12-04): first the name (unique, so the Bot's own folder is too), look and how it runs; then where.
+const draft = {};
+async function openWizard() {
+  if (!options) options = await api('/api/bots/options');
+  Object.assign(draft, {step: 1, view: null, runtime: null, provider_id: null, model: null, device_id: null, harness: null, folder: null,
+                        auth_type: 'subscription', auth_provider_id: null, tools: true, name: '', nameCheck: null,
+                        avatar_color: options.avatar_colors[Math.floor(Math.random() * options.avatar_colors.length)]});
+  renderWizard();
+  $('wizard').showModal();
+}
+function field(label, control, hint) {
+  const l = h('label', null, label, control);
+  if (hint) l.append(h('span', 'bt-hint', hint));
+  return l;
+}
+function select(items, value, onChange, empty) {
+  const s = h('select', 'fx-input');
+  if (empty) { const o = h('option', null, empty); o.value = ''; s.append(o); }
+  for (const [v, label, disabled] of items) { const o = h('option', null, label); o.value = v; o.disabled = !!disabled; if (v === value) o.selected = true; s.append(o); }
+  s.addEventListener('change', () => onChange(s.value || null));
+  return s;
+}
+let nameTimer = 0, paintName = () => {};  // paintName draws the result into whatever the wizard shows now
+function checkName() {
+  const onResult = () => paintName();
+  const d = draft, name = d.name.trim();
+  clearTimeout(nameTimer);
+  if (!name) { d.nameCheck = null; onResult(); return; }
+  d.nameCheck = {name, checking: true}; onResult();
+  nameTimer = setTimeout(async () => {
+    let result;
+    try { result = await api(`/api/bots/name-check?name=${encodeURIComponent(name)}`); }
+    catch (error) { result = {ok: false, error: error.message}; }
+    if (d.name.trim() === name) { d.nameCheck = {name, ...result}; onResult(); }
+  }, 300);
+}
+function machineOf(d) { return options.machines.find(m => m.id === d.device_id); }
+function renderWizard() {
+  const form = $('wizardForm'), d = draft;
+  const machine = machineOf(d);
+  if (d.view === 'folder' && machine) {
+    $('wizardTitle').textContent = '选择工作目录';
+    folderPicker(form, {machine, botName: d.name.trim(), current: d.folder,
+                        onDone: pick => { d.folder = pick; d.view = null; renderWizard(); },
+                        onBack: () => { d.view = null; renderWizard(); }});
+    return;
+  }
+  const nodes = [];
+  const actions = h('div', 'bt-dialog-actions');
+  if (d.step === 1) {
+    const face = h('div', 'bt-home', UI.avatar({color: d.avatar_color, size: 64, mood: 'happy'}));
+    const name = h('input', 'fx-input'); name.value = d.name; name.placeholder = '给 Bot 取个名字'; name.maxLength = 40;
+    name.setAttribute('aria-label', '名称');
+    const status = h('p', 'bt-name-status');
+    const next = button('下一步', 'fx-btn fx-btn-primary', () => { d.step = 2; renderWizard(); });
+    const paint = () => {
+      const c = d.nameCheck;
+      const ok = !!(c && c.ok && c.name === d.name.trim());
+      status.className = 'bt-name-status' + (c && !c.checking ? (ok ? ' ok' : ' bad') : '');
+      status.textContent = !c ? '名字不能和别的 Bot 重复，它自己的文件夹也用这个名字。' : c.checking ? '正在检查…'
+        : ok ? '可以用' : c.error || '换个名字';
+      name.classList.toggle('bt-input-bad', !!(c && !c.checking && !ok));
+      next.disabled = !(ok && d.runtime);
+    };
+    paintName = paint;
+    name.addEventListener('input', () => { d.name = name.value; checkName(); });
+    const colors = h('div', 'bt-colors');
+    for (const color of options.avatar_colors) {
+      colors.append(button(UI.avatar({color, size: 32, mood: 'idle'}), 'bt-color', () => { d.avatar_color = color; renderWizard(); },
+        {'aria-pressed': String(d.avatar_color === color), 'aria-label': color}));
+    }
+    const choice = (runtime, title, text) => {
+      const b = button(null, 'bt-choice', () => { d.runtime = runtime; renderWizard(); }, {'aria-pressed': String(d.runtime === runtime)});
+      b.append(h('strong', null, title), h('small', null, text));
+      return b;
+    };
+    nodes.push(face, field('名称', name), status, h('div', null, h('span', 'bt-hint', '头像颜色'), colors),
+      h('div', 'bt-field', h('span', 'bt-label', '运行方式'), h('div', 'bt-choices bt-choices-2',
+        choice('direct', '直接调用 API', '用繁星的 API 和模型聊天'),
+        choice('harness', '在机器上运行', 'Claude Code、Codex 等，可以读写文件、运行命令'))));
+    if (!options.apis.length) nodes.push(h('p', 'bt-hint', '目前没有你可以使用的 API。管理员可以在“管理 → API”里添加。'));
+    actions.append(next);
+    paint();
+    if (d.name.trim() && !d.nameCheck) checkName();
+    if (!d.name) requestAnimationFrame(() => name.focus());
+  } else if (d.runtime === 'direct') {
+    const apiRow = options.apis.find(a => a.id === d.provider_id);
+    nodes.push(field('API', select(options.apis.map(a => [a.id, a.name]), d.provider_id, v => { d.provider_id = v; d.model = null; renderWizard(); }, '选择 API')));
+    if (apiRow) nodes.push(field('模型', select(apiRow.models.map(m => [m, m]), d.model, v => { d.model = v; renderWizard(); }, '选择模型')));
+  } else {
+    nodes.push(field('机器', select(options.machines.map(m => [m.id, `${m.name}${m.online ? '' : '（离线）'}`]), d.device_id, v => {
+      Object.assign(d, {device_id: v, harness: null, folder: null, auth_type: 'subscription', auth_provider_id: null});
+      if (machineOf(d)?.workspaces?.some(w => w.kind === 'fanxin')) d.folder = {kind: 'own'};
+      renderWizard();
+    }, '选择机器'), options.machines.length === 1 ? '还没有可用的电脑或服务器。管理员可以在“管理 → 机器”里配对机器，并在用户里授权给你。' : ''));
+    if (machine) {
+      if (!machine.harnesses.length) nodes.push(h('p', 'bt-hint', '这台机器上没有你可以使用的 Harness。'));
+      else nodes.push(field('Harness', select(machine.harnesses.map(x => [x.id, x.name]), d.harness, v => { d.harness = v; d.model = null; renderWizard(); }, '选择 Harness')));
+      const harness = machine.harnesses.find(x => x.id === d.harness);
+      if (harness && machine.id === 'server') {
+        nodes.push(field('模型', select(harness.models.map(m => [m, m.split(':').slice(1).join(':') || m]), d.model, v => { d.model = v; renderWizard(); }, '默认模型')));
+        nodes.push(h('p', 'bt-hint', '使用这台服务器上已登录的订阅，只聊天，不使用工具。'));
+      } else if (harness) {
+        // How it starts: the machine's own subscription sign-in, or one of Fanxin's APIs this machine offers.
+        const startChoice = (value, title, text, disabled) => {
+          const b = button(null, 'bt-choice bt-choice-sm', () => { d.auth_type = value; if (value !== 'api') d.auth_provider_id = null; renderWizard(); },
+            {'aria-pressed': String(d.auth_type === value)});
+          b.append(h('strong', null, title), h('small', null, text));
+          b.disabled = !!disabled;
+          return b;
+        };
+        const offered = harness.apis ? options.apis.filter(a => harness.apis.includes(a.id)) : options.apis;
+        nodes.push(h('div', 'bt-field', h('span', 'bt-label', '启动方式'), h('div', 'bt-choices bt-choices-2',
+          startChoice('subscription', '订阅账号', `用 ${machine.name} 上登录的账号`),
+          startChoice('api', '繁星 API', !harness.api ? '这个 Harness 暂不支持' : offered.length ? `按用量计费 · ${offered.length} 个可选` : harness.apis ? '这台机器没有开放 API' : '繁星里还没有你能用的 API', !harness.api))));
+        if (d.auth_type === 'api') {
+          if (!machine.api_credentials) nodes.push(h('p', 'bt-hint', '这台机器的客户端还不支持用 API Key 启动，Bot 会显示为不可用，更新客户端后即可使用。'));
+          nodes.push(h('div', 'bt-field', h('span', 'bt-label', '用哪个 API'), offered.length
+            ? radioList(offered.map(a => ({value: a.id, title: a.name})), d.auth_provider_id, v => { d.auth_provider_id = v; renderWizard(); })
+            : h('p', 'bt-hint', `${machine.name} 上的 ${harness.name} 没有开放可选的 API，请管理员在“管理 → 机器”里加进候选。`)));
+        }
+        nodes.push(h('div', 'bt-field', h('span', 'bt-label', '工作目录'),
+          folderRow(machine, d.folder, d.name.trim(), () => { d.view = 'folder'; renderWizard(); }),
+          h('span', 'bt-hint', 'Bot 只能读写这个目录里的文件。')));
+        if (harness.no_tools) {
+          const sw = h('input', 'fx-switch'); sw.type = 'checkbox'; sw.checked = d.tools; sw.addEventListener('change', () => { d.tools = sw.checked; });
+          nodes.push(h('div', 'bt-row', h('span', null, '允许使用工具（读写文件、运行命令）'), sw));
+        }
+      }
+    }
+  }
+  if (d.step === 2) {
+    const ready = d.runtime === 'direct' ? d.provider_id && d.model
+      : d.device_id && d.harness && (d.device_id === 'server' || (d.folder && (d.auth_type !== 'api' || d.auth_provider_id)));
+    const create = button('创建', 'fx-btn fx-btn-primary', event => run(createBot, event.currentTarget));
+    create.disabled = !ready;
+    actions.append(button('上一步', 'fx-btn fx-btn-ghost', () => { d.step = 1; renderWizard(); }), create);
+  }
+  form.replaceChildren(...nodes, actions);
+  $('wizardTitle').textContent = d.step === 1 ? '新建 Bot' : `${d.name.trim()} · ${d.runtime === 'direct' ? '选择 API 和模型' : '在机器上运行'}`;
+}
+async function createBot() {
+  const d = draft;
+  const body = {runtime: d.runtime, name: d.name.trim(), avatar_color: d.avatar_color};
+  if (d.runtime === 'direct') Object.assign(body, {provider_id: d.provider_id, model: d.model});
+  else {
+    const machine = machineOf(d);
+    const folder = d.device_id === 'server' ? {} : await folderFields(machine, d.folder, body.name);
+    Object.assign(body, {device_id: d.device_id, harness: d.harness, ...folder,
+                         auth_type: d.device_id === 'server' ? 'subscription' : d.auth_type,
+                         auth_provider_id: d.auth_type === 'api' ? d.auth_provider_id : null, tools: d.device_id === 'server' ? false : d.tools, model: d.model});
+  }
+  const bot = await api('/api/bots', {method: 'POST', body});
+  $('wizard').close();
+  options = await api('/api/bots/options').catch(() => options);  // taken folders, added directories
+  await loadBots();
+  botsChanged();
+  openBot(bot.id);
+}
+
+/* ------------------------------------------------------------ settings */
+function cardRow(label, value) { return value ? h('div', 'bt-card-row', h('span', null, label), h('span', null, value)) : null; }
+// The Bot card (scheme C, 12-04): a compact header, then 资料 / 对话 / 记忆 / 设置. Conversation settings (model,
+// reasoning, permission) are in the composer's ＋ menu, not here.
+let cardTab = 'about';
+async function openSettings(bot, tab = 'about') {
+  const form = $('settingsForm');
+  try { if (!options) options = await api('/api/bots/options'); } catch { /* the card still works without the machine list */ }
+  const machine = options?.machines?.find(m => m.id === bot.device_id);
+  const harness = machine?.harnesses?.find(x => x.id === bot.harness);
+  const own = !selectedGroup && bot.id === selectedBot?.id;
+  const editable = bot.runtime === 'harness' && bot.device_id !== 'server';
+  const refresh = async () => {
+    await loadBots(); botsChanged();
+    if (selectedGroup) { if (group) renderGroup(); }
+    else if (own) { optionsFor = null; if (selectedThread && thread) renderThread(); else renderBotHome(); }
+  };
+  cardTab = tab;
+
+  // Header: avatar, name, where it runs; 编辑 jumps to the settings page.
+  const online = bot.runtime === 'direct' || bot.device_id === 'server' || bot.machine?.online !== false;
+  const head = h('div', 'bt-c-head', avatar(bot, 52),
+    h('div', 'bt-c-name', h('strong', null, bot.name), h('span', null, h('i', 'bt-c-dot' + (online ? ' on' : '')), botBrief(bot) || '直接调用 API')),
+    button('编辑', 'bt-c-edit', () => show('settings')));
+  const alert = bot.available === false ? h('div', 'bt-c-alert', bot.unavailable_reason || '暂时用不了')
+    : bot.machine && bot.machine.online === false ? h('div', 'bt-c-alert', '机器离线，连上后才能对话') : null;
+
+  const tabs = h('div', 'bt-c-tabs');
+  const page = h('div', 'bt-c-page');
+  const counts = {threads: bot.thread_count ?? null, memory: null};
+  let paintStats = () => {};
+  const TABS = [['about', '资料'], ['threads', '对话'], ['memory', '记忆'], ['settings', '设置']];
+  const drawTabs = () => tabs.replaceChildren(...TABS.map(([key, label]) => {
+    const count = counts[key];
+    const b = button(count ? `${label} ${count}` : label, key === cardTab ? 'on' : '', () => show(key), {'aria-pressed': String(key === cardTab)});
+    return b;
+  }));
+
+  // 资料: a few numbers, then what it is and where it works (the folder changes right here).
+  const aboutPage = () => {
+    const stats = h('div', 'bt-c-stats');
+    paintStats = () => {
+      const last = bot.last_thread?.updated_at;
+      const cellBtn = (value, label, key) => { const b = button(null, null, () => show(key)); b.append(h('b', null, value), h('small', null, label)); return b; };
+      stats.replaceChildren(cellBtn(String(counts.threads ?? '—'), '对话', 'threads'), cellBtn(String(counts.memory ?? '—'), '记忆', 'memory'),
+        h('div', null, h('b', null, last ? when(last) : '—'), h('small', null, last ? '上次聊天' : '还没聊过')));
+    };
+    paintStats();
+    const rows = h('div', 'bt-card-rows');
+    if (bot.runtime === 'direct') {
+      rows.append(...[cardRow('运行方式', '直接调用 API'), cardRow('API', botAccount(bot)), cardRow('模型', bot.model)].filter(Boolean));
+    } else {
+      if (editable) {
+        const edit = h('div', 'bt-folder-edit'); edit.hidden = true;
+        // The same folder chooser as in the wizard; the Bot keeps the name of its own folder if it has one.
+        const keep = bot.workspace?.kind === 'fanxin' && bot.workspace.subdir && !bot.workspace.subdir.includes('/') ? bot.workspace.subdir : null;
+        const close = () => { edit.hidden = true; edit.replaceChildren(); toggle.textContent = '更换'; };
+        const toggle = button('更换', 'bt-link', () => {
+          if (!edit.hidden) { close(); return; }
+          edit.hidden = false; toggle.textContent = '收起';
+          folderPicker(edit, {machine, botName: bot.name, keep, current: botFolderPick(bot, machine), onBack: close,
+            onDone: pick => run(async () => {
+              await api(`/api/bots/${encodeURIComponent(bot.id)}`, {method: 'PATCH', body: await folderFields(machine, pick, bot.name, keep)});
+              options = await api('/api/bots/options').catch(() => options);
+              UI.toast('已更换，从下一个对话开始用', {tone: 'good'});
+              await refresh();
+              const fresh = bots.find(b => b.id === bot.id);
+              if (fresh) openSettings(fresh, 'about');
+            })});
+        });
+        rows.append(h('div', 'bt-card-folder', h('div', 'bt-card-row', h('span', null, '工作目录'),
+          h('span', 'bt-folder-val', h('span', null, bot.workspace?.path || '还没有选择'), machine ? toggle : null)), edit));
+      }
+      const server = bot.device_id === 'server';
+      const can = server && !bot.tool_switch ? '只聊天' : !bot.tools ? '只聊天，不用工具'
+        : [bot.capabilities?.git_changes || !server ? '读写文件、运行命令' : '在它自己的文件夹里用工具', bot.capabilities?.approvals ? '改动前会问你' : null].filter(Boolean).join('，');
+      rows.append(...[cardRow('智能体', harnessName(bot.harness)),
+        cardRow('运行在', (bot.machine?.name || '机器已移除') + (bot.machine?.online === false ? '（离线）' : '')),
+        bot.auth_type === 'api' ? cardRow('用的 API', botAccount(bot)) : null,
+        cardRow('能做的事', can)].filter(Boolean));
+    }
+    return [stats, rows];
+  };
+
+  // 对话: this Bot's conversations, newest first; opening one closes the card.
+  const threadsPage = () => {
+    const list = h('div', 'bt-c-threads', h('div', 'bt-empty', '正在读取…'));
+    const start = button(null, 'bt-c-new', () => { $('settings').close(); openBot(bot.id); });
+    start.append(UI.icon('plus'), h('span', null, '新对话'));
+    fillThreads(list, bot, {current: selectedThread, onOpen: () => $('settings').close(), still: () => cardTab === 'threads' && $('settings').open,
+                            empty: '还没有对话。点“新对话”开始。'});
+    return [start, list];
+  };
+
+  // 记忆: a few of what it remembers, and the way to all of them.
+  const memoryPage = () => {
+    const list = h('div', 'bt-c-memory', h('div', 'bt-empty', '正在读取…'));
+    run(async () => {
+      const data = await api(`/api/memory?${new URLSearchParams({bot_id: bot.id, limit: '200'})}`);
+      counts.memory = data.items.length; drawTabs();
+      if (cardTab !== 'memory') return;
+      const label = {user: '关于你', bot: '它自己', workspace: '这个目录'};
+      list.replaceChildren(...data.items.slice(0, 6).map(item => h('div', 'bt-c-mem', h('b', null, label[item.scope] || item.scope),
+        h('p', null, item.title ? `${item.title}：${item.content}` : item.content),
+        h('div', 'bt-c-mem-meta', h('span', null, item.author.type === 'bot' ? `${item.author.name || 'Bot'} 记下的` : '你记下的'), h('span', null, when(item.updated_at))))));
+      if (!data.items.length) list.append(h('p', 'bt-hint', '还没有记忆。点下面的“查看和管理全部记忆”可以添加。'));
+    });
+    return [list, button('查看和管理全部记忆', 'fx-btn fx-btn-ghost', () => { $('settings').close(); run(() => openMemory(bot)); })];
+  };
+
+  // 设置: name and color, pin, tools; delete at the bottom.
+  const settingsPage = () => {
+    const name = h('input', 'fx-input'); name.value = bot.name; name.maxLength = 40;
+    let color = bot.avatar_color;
+    const colors = h('div', 'bt-colors');
+    const paint = () => colors.replaceChildren(...Object.keys(UI.avatarColors || {}).map(c =>
+      button(UI.avatar({color: c, size: 28, mood: 'idle'}), 'bt-color', () => { color = c; paint(); }, {'aria-pressed': String(c === color), 'aria-label': c})));
+    paint();
+    const pin = h('input', 'fx-switch'); pin.type = 'checkbox'; pin.checked = bot.pinned;
+    const canTools = (editable && !!harness?.no_tools) || !!bot.tool_switch;
+    const tools = h('input', 'fx-switch'); tools.type = 'checkbox'; tools.checked = !!bot.tools;
+    const save = button('保存', 'fx-btn fx-btn-primary', event => run(async () => {
+      const body = {name: name.value.trim() || bot.name, avatar_color: color, pinned: pin.checked};
+      if (canTools && tools.checked !== !!bot.tools) body.tools = tools.checked;
+      await api(`/api/bots/${encodeURIComponent(bot.id)}`, {method: 'PATCH', body});
+      $('settings').close(); await refresh();
+    }, event.currentTarget));
+    const remove = button('删除 Bot', 'fx-btn fx-btn-danger', event => run(async () => {
+      if (!confirm(`删除「${bot.name}」？有对话的 Bot 会改为归档，对话不会丢失。`)) return;
+      const result = await api(`/api/bots/${encodeURIComponent(bot.id)}`, {method: 'DELETE'});
+      UI.toast(result.archived ? '已归档，对话仍保留' : '已删除');
+      $('settings').close(); selectedBot = null; await loadBots(); botsChanged();
+      if (bots.length) openBot(bots[0].id); else { route(); renderNothing(); }
+    }, event.currentTarget));
+    return [field('名称', name), h('div', null, h('span', 'bt-hint', '头像颜色'), colors),
+      h('div', 'bt-card-rows',
+        h('div', 'bt-card-row', h('span', null, '置顶'), pin),
+        canTools ? h('div', 'bt-card-row', h('span', null, '使用工具（读写文件、运行命令）'), tools) : null),
+      editable ? h('p', 'bt-hint', '技能、MCP、Hooks 现在跟着机器上 Claude Code、Codex 自己的配置走，还不能在这里按 Bot 单独开关。') : null,
+      h('div', 'bt-dialog-actions', remove, save)].filter(Boolean);
+  };
+
+  const PAGES = {about: aboutPage, threads: threadsPage, memory: memoryPage, settings: settingsPage};
+  function show(key) {
+    cardTab = key;
+    drawTabs();
+    page.replaceChildren(...PAGES[key]());
+  }
+  form.replaceChildren(...[head, alert, tabs, page].filter(Boolean));
+  show(tab);
+  if (!$('settings').open) $('settings').showModal();
+  // The counts on the tabs fill in quietly.
+  if (counts.threads === null) api(`/api/bots/${encodeURIComponent(bot.id)}`).then(full => { counts.threads = full.thread_count ?? null; drawTabs(); paintStats(); }).catch(() => {});
+  if (tab !== 'memory') api(`/api/memory?${new URLSearchParams({bot_id: bot.id, limit: '200'})}`).then(data => { counts.memory = data.items.length; drawTabs(); paintStats(); }).catch(() => {});
+}
+
+/* ------------------------------------------------------------ handoffs between Bots */
+async function loadHandoffs(tid) {
+  try {
+    const data = await api(`/api/threads/${encodeURIComponent(tid)}/handoffs`);
+    if (selectedThread !== tid || !thread) return;
+    handoffs = data;
+    renderThread();
+  } catch { /* the conversation still works without them */ }
+}
+function linkLine(text, action, tid) {
+  return h('div', 'bt-link-line', UI.icon('handoff'), h('span', null, text), button(action, null, () => openThread(tid)));
+}
+function proposalCard(item) {
+  const target = item.to_bot?.name || item.target_name || '另一个 Bot';
+  const card = h('section', 'bt-handoff', h('strong', null, `${item.from_bot?.name || selectedBot.name} 想把工作交给 ${target}`),
+    h('p', null, item.note || ''));
+  if (item.error) card.append(h('p', 'bt-hint', `上次转交失败：${item.error}`));
+  const accept = button(item.to_bot ? '转交' : '选择 Bot 转交', 'fx-btn fx-btn-primary fx-btn-sm', event => {
+    if (!item.to_bot) { openHandoff(item); return; }
+    run(async () => {
+      const result = await api(`/api/handoffs/${encodeURIComponent(item.id)}/accept`, {method: 'POST', body: {}});
+      UI.toast(`已转交给 ${target}`, {tone: 'good'});
+      await loadBots(); openThread(result.thread_id);
+    }, event.currentTarget);
+  });
+  const edit = item.to_bot ? button('改一下再转', 'fx-btn fx-btn-sm', () => openHandoff(item)) : null;
+  const dismiss = button('忽略', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(async () => {
+    await api(`/api/handoffs/${encodeURIComponent(item.id)}/dismiss`, {method: 'POST'});
+    loadHandoffs(selectedThread);
+  }, event.currentTarget));
+  card.append(h('div', 'bt-approval-actions', accept, edit, dismiss));
+  return card;
+}
+// proposal: a handoff an agent proposed, accepted here with the user's choice of Bot and wording.
+function openHandoff(proposal, from) {
+  const form = $('handoffForm'), source = from || selectedThread;
+  const caps = from && from !== selectedThread ? selectedBot?.capabilities || {} : threadCaps();
+  const candidates = bots.filter(b => !b.archived && b.migration_key !== 'unsorted');
+  const target = h('select', 'fx-input');
+  for (const b of candidates) {
+    const o = h('option', null, b.id === selectedBot?.id ? `${b.name}（开一个新对话）` : b.name);
+    o.value = b.id; target.append(o);
+  }
+  target.value = proposal?.to_bot?.id || candidates.find(b => b.id !== selectedBot?.id)?.id || '';
+  const note = h('textarea', 'fx-input'); note.rows = 3; note.maxLength = 4000;
+  note.placeholder = '要它做什么（可以不填，默认接着处理）'; note.value = proposal?.note || '';
+  const memory = h('input', 'fx-switch'); memory.type = 'checkbox'; memory.checked = true;
+  const changes = h('input', 'fx-switch'); changes.type = 'checkbox'; changes.checked = true;
+  const preview = h('pre', 'bt-preview'); preview.hidden = true;
+  const query = () => new URLSearchParams({bot_id: target.value, note: note.value, include_memory: memory.checked, include_changes: changes.checked});
+  const show = button('预览要发送的内容', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(async () => {
+    const data = await api(`/api/threads/${encodeURIComponent(source)}/context?${query()}`);
+    preview.textContent = data.text; preview.hidden = false;
+  }, event.currentTarget));
+  const send = button('转交', 'fx-btn fx-btn-primary', event => run(async () => {
+    if (!target.value) throw Error('请选择 Bot');
+    const body = {bot_id: target.value, note: note.value, include_memory: memory.checked, include_changes: changes.checked};
+    const result = proposal
+      ? await api(`/api/handoffs/${encodeURIComponent(proposal.id)}/accept`, {method: 'POST', body})
+      : await api(`/api/threads/${encodeURIComponent(source)}/handoff`, {method: 'POST', body});
+    $('handoffDialog').close();
+    UI.toast(`已转交给 ${bots.find(b => b.id === target.value)?.name || 'Bot'}`, {tone: 'good'});
+    await loadBots(); openThread(result.thread_id);
+  }, event.currentTarget));
+  form.replaceChildren(...[field('交给', target), field('留言', note, '对方会收到最近的对话、工作目录和共享记忆，从这里接着做。'),
+    h('div', 'bt-row', h('span', null, '带上共享记忆'), memory),
+    source && caps.git_changes ? h('div', 'bt-row', h('span', null, '带上未提交的文件改动清单'), changes) : null,
+    show, preview, h('div', 'bt-dialog-actions', send)].filter(Boolean));
+  $('handoffDialog').showModal();
+}
+
+/* ------------------------------------------------------------ shared memory */
+const MEMORY_KIND = {note: '笔记', fact: '事实', preference: '偏好', decision: '决定', handoff: '转交'};
+async function openMemory(bot) {
+  const body = $('memoryBody');
+  const search = h('input', 'fx-input'); search.type = 'search'; search.placeholder = '搜索记忆';
+  const list = h('div', 'bt-memory-list');
+  const content = h('textarea', 'fx-input'); content.rows = 3; content.maxLength = 8000;
+  content.placeholder = '比如你的偏好、习惯、背景，或做过的决定';
+  const scope = h('select', 'fx-input');
+  const scopes = [['user', '关于我（所有 Bot 共享）'], ['bot', `${bot.name} 自己的记忆`]];
+  if (bot.runtime === 'harness' && bot.workspace_id) scopes.push(['workspace', '这个目录的记忆']);
+  for (const [value, label] of scopes) { const o = h('option', null, label); o.value = value; scope.append(o); }
+  const load = async () => {
+    const data = await api(`/api/memory?${new URLSearchParams({bot_id: bot.id, q: search.value.trim(), limit: '200'})}`);
+    list.replaceChildren();
+    for (const [value, label] of scopes) {
+      const items = data.items.filter(item => item.scope === value);
+      if (items.length) list.append(h('div', 'bt-section-title', h('span', null, label)), ...items.map(item => memoryRow(item, load)));
+    }
+    if (!data.items.length) list.append(h('p', 'bt-hint', search.value.trim() ? '没有找到。' : '还没有记忆。可以在这里添加。'));
+  };
+  let timer = 0;
+  search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => run(load), 250); });
+  const add = button('添加', 'fx-btn fx-btn-primary', event => run(async () => {
+    if (!content.value.trim()) throw Error('请先写下要记住的内容');
+    await api('/api/memory', {method: 'POST', body: {content: content.value, scope: scope.value, bot_id: bot.id}});
+    content.value = ''; await load();
+  }, event.currentTarget));
+  body.replaceChildren(h('p', 'bt-hint', `关于你的记忆所有 Bot 共用一份；${bot.name} 自己的记忆只有它能看到。转交和群聊时会带上。`), search, list,
+    field('新记忆', content), field('记到', scope), h('div', 'bt-dialog-actions', add));
+  if (!$('memoryDialog').open) $('memoryDialog').showModal();
+  await run(load);
+}
+function memoryRow(item, reload) {
+  const who = item.author.type === 'bot' ? (item.author.name || 'Bot') : '你';
+  const copy = h('div', 'bt-memory-copy', item.title ? h('b', null, item.title + '\n') : null, item.content,
+    h('div', 'bt-memory-meta', `${MEMORY_KIND[item.kind] || item.kind} · ${who}记录 · ${when(item.updated_at)}${item.pinned ? ' · 置顶' : ''}`));
+  const pin = button(item.pinned ? '取消置顶' : '置顶', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(async () => {
+    await api(`/api/memory/${encodeURIComponent(item.id)}`, {method: 'PATCH', body: {pinned: !item.pinned}}); await reload();
+  }, event.currentTarget));
+  const remove = iconButton('trash', '删除', event => run(async () => {
+    if (!confirm('删除这条记忆？')) return;
+    await api(`/api/memory/${encodeURIComponent(item.id)}`, {method: 'DELETE'}); await reload();
+  }, event.currentTarget));
+  return h('div', 'bt-memory', copy, pin, remove);
+}
+
+/* ------------------------------------------------------------ history import */
+async function openHistory(bot, harness) {
+  const body = $('historyBody');
+  body.replaceChildren(h('p', 'bt-hint', '正在读取这台机器上的历史会话…'));
+  if (!$('history').open) $('history').showModal();
+  await run(async () => {
+    const base = `/api/bots/${encodeURIComponent(bot.id)}/history`;
+    let data = await api(base + '/scan', {method: 'POST', body: harness ? {harness} : {}});
+    const picked = data.harness || harness || bot.harness, choices = data.harnesses || [];
+    // Codex: the Hub's list shows at once; older and compressed sessions from the host join it.
+    const first = data.sessions || [];
+    if (first.length && data.action_id) renderHistory(bot, picked, choices, first, true);
+    while (data.action_id && (data.state === 'pending' || data.state === 'running')) {
+      await new Promise(r => setTimeout(r, 1500));
+      if (!$('history').open) return;
+      data = {...await api(`${base}/${encodeURIComponent(data.action_id)}`), action_id: data.action_id};
+    }
+    if (data.state === 'failed' && !first.length) throw Error(data.error || '读取历史失败');
+    const more = data.state === 'failed' || data.sessions === first ? [] : (data.sessions || []);
+    renderHistory(bot, picked, choices, [...first, ...more.filter(s => !first.some(f => f.id === s.id))], false);
+  });
+}
+function renderHistory(bot, harness, choices, sessions, loading) {
+  const body = $('historyBody');
+  const parts = [];
+  if (choices.length > 1) {
+    const select = h('select', 'fx-input');
+    for (const c of choices) select.append(new Option(c.name, c.id));
+    select.value = harness;
+    select.addEventListener('change', () => openHistory(bot, select.value));
+    const label = h('label', 'bt-history-pick', '读取哪个 Harness 的历史', select);
+    parts.push(label);
+    if (harness !== bot.harness) parts.push(h('p', 'bt-hint', '导入后作为只读历史放在这个 Bot 下，不能继续对话。'));
+  }
+  if (!sessions.length) {
+    body.replaceChildren(...parts, h('p', 'bt-hint', loading ? '正在读取…' : '这个目录里没有找到可以导入的历史会话。'));
+    return;
+  }
+  const multi = harness === 'codex';
+  const chosen = new Set();
+  const list = h('div', 'bt-history-list');
+  for (const s of sessions) {
+    const box = h('input'); box.type = multi ? 'checkbox' : 'radio'; box.name = 'history';
+    box.disabled = !!s.imported_thread;
+    box.addEventListener('change', () => { if (!multi) chosen.clear(); box.checked ? chosen.add(s.id) : chosen.delete(s.id); go.disabled = !chosen.size; });
+    const note = s.imported_thread ? '已导入' : (s.id.startsWith('file:') ? '较早 · ' : '') + when(s.updated_at);
+    const row = h('label', 'bt-history-item', box, h('span', null, s.title || s.id), h('time', 'bt-hint', note));
+    list.append(row);
+  }
+  const go = button('导入', 'fx-btn fx-btn-primary', event => run(async () => {
+    let result = await api(`/api/bots/${encodeURIComponent(bot.id)}/history/import`, {method: 'POST', body: {session_ids: [...chosen], harness}});
+    while (result.action_id && (result.state === 'pending' || result.state === 'running')) {
+      await new Promise(r => setTimeout(r, 1500));
+      result = {...await api(`/api/bots/${encodeURIComponent(bot.id)}/history/${encodeURIComponent(result.action_id)}`), action_id: result.action_id};
+    }
+    if (result.state === 'failed') throw Error(result.error || '导入失败');
+    UI.toast('已导入，导入的会话是只读的历史记录', {tone: 'good'});
+    $('history').close(); renderBotHome();
+  }, event.currentTarget));
+  go.disabled = true;
+  const hint = multi ? '勾选要导入的会话。较早的会话一次导入一个。' : '选择一个要导入的会话。';
+  body.replaceChildren(...parts, h('p', 'bt-hint', hint + (loading ? ' 还在读取较早的会话…' : '')), list, h('div', 'bt-dialog-actions', go));
+}
+
+/* ------------------------------------------------------------ sending while a reply is running
+ * Bot conversations: the server queues (the Hub for Harness Bots, the Gateway for the others, see thread_queue.py).
+ * "排队" sends now and the message runs when this turn ends; "插队" puts it into the running turn (native steer)
+ * or stops the turn first. Groups still queue here in the page and send as soon as the round finishes. */
+const localQueue = {};   // conversation key -> [{id, text}]
+function queueKey() { return selectedGroup ? 'g_' + selectedGroup : selectedThread; }
+function isBusy() {
+  if (selectedGroup) return !!group && group.state !== 'idle';
+  return !!(selectedThread && thread && (thread.state === 'running' || thread.state === 'waiting'));
+}
+function enqueue(text, mode) {
+  const key = queueKey();
+  const list = localQueue[key] || (localQueue[key] = []);
+  const item = {id: 'q-' + Date.now() + Math.random().toString(16).slice(2, 6), text};
+  if (mode === 'steer') { list.unshift(item); stopCurrent(); } else list.push(item);
+  $('text').value = ''; grow();
+  redrawCurrent(true);
+}
+function stopCurrent() {
+  if (selectedGroup) run(() => api(`/api/groups/${encodeURIComponent(selectedGroup)}/stop`, {method: 'POST'}));
+  else stop();
+}
+function redrawCurrent(end) { if (selectedGroup) renderGroup(end); else if (thread) renderThread(end); }
+// Sends the next locally queued message once the conversation is idle.
+async function flushQueue() {
+  const key = queueKey();
+  const list = localQueue[key];
+  if (!list?.length || isBusy() || sending) return;
+  const item = list.shift();
+  if (selectedGroup) await postGroup(item.text);
+  else {
+    messages.push({id: 'local-' + Date.now(), role: 'user', created_at: Date.now(), parts: [{type: 'text', text: item.text}]});
+    thread.state = 'running'; renderThread(true);
+    try { await api(`/api/threads/${encodeURIComponent(selectedThread)}/messages`, {method: 'POST', body: {text: item.text}}); }
+    catch (error) { UI.toast(error.message, {tone: 'danger'}); openThread(selectedThread, false); }
+  }
+}
+function queuedRow(item) {
+  const cancel = button('取消', 'bt-queued-btn', () => { localQueue[queueKey()] = (localQueue[queueKey()] || []).filter(x => x !== item); redrawCurrent(); });
+  const steer = button('插队', 'bt-queued-btn', () => { const list = localQueue[queueKey()]; list.splice(list.indexOf(item), 1); list.unshift(item); stopCurrent(); redrawCurrent(); });
+  return h('div', 'bt-msg user queued', h('div', 'bt-col', h('div', 'bt-body', renderPart({type: 'text', text: item.text}, 'user')),
+    h('div', 'bt-queued', h('span', null, '排队中'), steer, cancel)));
+}
+// A message still waiting in the thread's queue (the Hub's, or the Gateway's for other Bots).
+function queuedControls(message) {
+  const tid = selectedThread;
+  const cancel = button('取消', 'bt-queued-btn', event => run(async () => {
+    if (message.local_id) await api(`/api/threads/${encodeURIComponent(tid)}/queued/${encodeURIComponent(message.local_id)}`, {method: 'DELETE'});
+    messages = messages.filter(m => m !== message); renderThread();
+  }, event.currentTarget));
+  const steer = button('插队', 'bt-queued-btn', event => run(async () => {
+    const result = await api(`/api/threads/${encodeURIComponent(tid)}/queued/${encodeURIComponent(message.local_id)}/steer`, {method: 'POST'});
+    message.queued = false; renderThread();
+    UI.toast(result.status === 'interrupted' ? '已停止当前回复，接着处理这条' : '已插入当前回复');
+  }, event.currentTarget));
+  return h('div', 'bt-queued', h('span', null, '排队中'), message.local_id ? steer : null, message.local_id ? cancel : null);
+}
+
+/* ------------------------------------------------------------ group chat */
+let selectedGroup = null, group = null, gMessages = [], gCursor = null, gVersion = 0;
+const groupBots = () => bots.filter(b => !b.archived && b.migration_key !== 'unsorted');
+function groupFace(g, size = 32) {
+  const members = (g?.members || []).slice(0, 4);
+  const face = h('span', 'bt-group-face');
+  face.style.setProperty('--size', size + 'px');
+  if (members.length > 1) face.classList.add('grid');
+  for (const m of members.length ? members : [{avatar_color: 'snow'}])
+    face.append(UI.avatar({color: m.avatar_color || 'snow', seed: m.bot_id, size: members.length > 1 ? Math.round(size * .46) : size, mood: 'idle'}));
+  return face;
+}
+function memberAvatar(speaker, state, size = 28) {
+  return UI.avatar({color: speaker?.avatar_color || 'snow', seed: speaker?.bot_id, size, label: speaker?.name,
+                    mood: state === 'running' ? 'working' : state === 'waiting' ? 'waiting' : 'idle'});
+}
+async function openGroup(id, push = true) {
+  closeStream();
+  const mine = ++gVersion;
+  selectedGroup = id; selectedBot = null; selectedThread = null; thread = null;
+  route(push);
+  $('content').replaceChildren(h('div', 'bt-empty', '正在读取群聊…'));
+  try {
+    const data = await api(`/api/groups/${encodeURIComponent(id)}`);
+    if (mine !== gVersion || selectedGroup !== id) return;
+    group = data.group; gMessages = data.messages; gCursor = data.next_cursor;
+    renderGroup(true);
+    subscribeGroup(id);
+    if (group.unread) api(`/api/groups/${encodeURIComponent(id)}`, {method: 'PATCH', body: {read: true}}).then(botsChanged).catch(() => {});
+  } catch (error) {
+    if (mine !== gVersion) return;
+    $('content').replaceChildren(UI.alertBanner({title: '读取群聊失败', text: error.message, actionLabel: '重试', onAction: () => openGroup(id, false)}));
+  }
+}
+function subscribeGroup(id) {
+  closeStream();
+  const source = new EventSource(`/api/groups/${encodeURIComponent(id)}/events`);
+  stream = source;
+  let frame = 0;
+  const redraw = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (stream === source) renderGroup(); }); };
+  source.onmessage = event => {
+    if (stream !== source || selectedGroup !== id) return;
+    let e; try { e = JSON.parse(event.data); } catch { return; }
+    if (e.type === 'message.upsert') {
+      const index = gMessages.findIndex(m => m.id === e.message.id);
+      if (index >= 0) gMessages[index] = e.message; else {
+        // Our own optimistic message is replaced by the stored one.
+        if (e.message.role === 'user') { const local = gMessages.findIndex(m => String(m.id).startsWith('local-')); if (local >= 0) gMessages.splice(local, 1); }
+        gMessages.push(e.message);
+      }
+    }
+    if (e.type === 'group.state') {
+      const was = group.state;
+      group.state = e.state; group.round = e.round;
+      if (was !== 'idle' && e.state === 'idle') setTimeout(flushQueue, 300);
+    }
+    redraw();
+  };
+}
+const GROUP_STATE = {idle: '', running: '成员在回复…', waiting: '有成员等你确认'};
+function renderGroup(scrollToEnd) {
+  renderLive();
+  if (!group) return;
+  const scroll = $('scroll'), atEnd = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 80;
+  $('headAvatar').replaceChildren(clickable(groupFace(group, 32), '群设置', () => openGroupSettings()));
+  $('headTitle').textContent = group.name;
+  $('headSub').textContent = [`${group.members.length} 位成员`, GROUP_STATE[group.state]].filter(Boolean).join(' · ');
+  // Stopping is the input box's job (its send button turns into ■ while a reply runs).
+  const actions = [iconButton('settings', '群设置', () => openGroupSettings())];
+  $('headActions').replaceChildren(...actions);
+  const list = h('div', 'bt-messages');
+  if (gCursor) list.append(button('读取更早的消息', 'fx-btn fx-btn-ghost fx-btn-sm bt-more', loadOlderGroup));
+  if (!gMessages.length) {
+    // Who answers an un-addressed message: the coordinator, else the default Bot, else the first member (groups.py first_speakers).
+    const nameOf = id => group.members.find(m => m.bot_id === id)?.display_name;
+    const first = nameOf(group.coordinator_bot) || nameOf(group.default_bot) || group.members[0]?.display_name;
+    list.append(h('div', 'bt-empty', `群里有 ${group.members.map(m => m.display_name).join('、')}。用 @名字 点名让谁回答，可以同时点几个；不点名时由 ${first} 回答。成员回复里 @ 别人就会接力。`));
+  }
+  // Members started together (same wave: replies created within a few seconds, different speakers) share a board.
+  for (let i = 0; i < gMessages.length;) {
+    const m = gMessages[i];
+    let j = i + 1;
+    if (m.role === 'assistant') {
+      const speakers = new Set([m.speaker?.bot_id]);
+      while (j < gMessages.length && gMessages[j].role === 'assistant' && Math.abs(gMessages[j].created_at - m.created_at) < 4000
+             && !speakers.has(gMessages[j].speaker?.bot_id)) { speakers.add(gMessages[j].speaker?.bot_id); j++; }
+    }
+    if (j - i >= 2) list.append(groupBoard(gMessages.slice(i, j))); else list.append(renderGroupMessage(m));
+    i = j - i >= 2 ? j : i + 1;
+  }
+  for (const item of localQueue['g_' + group.id] || []) list.append(queuedRow(item));
+  if (group.round?.state === 'paused') {
+    const banner = h('section', 'bt-handoff', h('strong', null, `接力暂停（已接力 ${group.round.relays} 次，上限 ${group.round.relay_limit}）`),
+      h('p', null, group.round.pending?.length ? `还有 ${group.round.pending.length} 位成员等着发言。` : '成员之间的接力到了上限。'),
+      h('div', 'bt-approval-actions',
+        button('继续', 'fx-btn fx-btn-primary fx-btn-sm', event => run(async () => { await api(`/api/groups/${encodeURIComponent(group.id)}/continue`, {method: 'POST'}); }, event.currentTarget)),
+        button('结束', 'fx-btn fx-btn-sm', event => run(async () => { await api(`/api/groups/${encodeURIComponent(group.id)}/stop`, {method: 'POST'}); }, event.currentTarget))));
+    list.append(banner);
+  }
+  $('content').replaceChildren(list);
+  showComposer(group.archived ? '群已归档' : '发消息，@名字 点名', !group.archived);
+  $('attach').hidden = true;
+  if (scrollToEnd || atEnd) scroll.scrollTop = scroll.scrollHeight;
+}
+const MEMBER_STATE = {running: ['执行中', ''], waiting: ['等你确认', 'warn'], error: ['出错', 'error'], done: ['完成', '']};
+function groupBoard(items) {
+  const board = h('div', 'bt-board');
+  for (const m of items) {
+    const [label, tone] = MEMBER_STATE[m.state] || MEMBER_STATE.done;
+    const head = h('div', 'bt-mini-head', cardFace(memberAvatar(m.speaker, m.state, 22), botById(m.speaker?.bot_id)), h('span', 'bt-mini-name', m.speaker?.name || '成员'),
+      h('span', 'bt-mini-badge' + (tone ? ' ' + tone : ''), label));
+    const card = h('div', 'bt-mini', head);
+    if (m.state === 'running') card.append(h('div', 'bt-turn-bar', h('i')));
+    const text = m.parts.filter(p => p.type === 'text').map(p => p.text).join('\n\n').trim();
+    const files = memberFiles(m);
+    if (files.length) card.dataset.fileThread = m.member_thread;
+    if (text) {
+      const answer = renderPart({type: 'text', text}, 'assistant', {files: files.length > 0 || memberCanRead(m)});
+      answer.classList.add('bt-mini-text');
+      answer.addEventListener('click', () => answer.classList.toggle('full'));
+      card.append(answer);
+    } else card.append(h('div', 'bt-mini-text plain', m.state === 'waiting' ? '有操作等你确认' : m.state === 'running' ? '正在处理…' : ''));
+    if (m.member_thread) card.append(button(m.state === 'waiting' ? '去确认' : '查看过程', 'bt-speaker-link', () => openThread(m.member_thread)));
+    if (files.length) card.append(fileList(files, m.member_thread));
+    board.append(card);
+  }
+  return board;
+}
+// A group member's reply can open files when its own conversation is on a machine whose folder fanxin may read.
+function memberCanRead(m) { return !!m.member_thread && !!botById(m.speaker?.bot_id)?.capabilities?.files; }
+function memberFiles(m) { return memberCanRead(m) && m.state !== 'running' ? turnFiles(m) : []; }
+function renderGroupMessage(m) {
+  if (m.role === 'system') return h('div', 'bt-group-notice', (m.parts[0]?.text) || '');
+  const body = h('div', 'bt-body');
+  const readable = m.role === 'assistant' && memberCanRead(m);
+  if (readable) body.dataset.fileThread = m.member_thread;
+  for (const part of m.parts) body.append(renderPart(part, m.role, {files: readable}));
+  const files = readable ? memberFiles(m) : [];
+  if (files.length) body.append(filesCard(files, m.member_thread));
+  if (m.role === 'user') {
+    const row = h('div', 'bt-msg user', h('div', 'bt-col', body));
+    if (String(m.id).startsWith('local-')) row.classList.add('sending');
+    return row;
+  }
+  const name = h('div', 'bt-speaker', h('span', null, m.speaker?.name || '成员'));
+  if (m.speaker?.bot_id && m.speaker.bot_id === group?.coordinator_bot) name.append(h('span', 'bt-tag', '协调者'));
+  if (m.state === 'running') name.append(h('span', 'bt-state running', '回复中'));
+  if (m.state === 'waiting') name.append(h('span', 'bt-state waiting', '等你确认'));
+  if (m.state === 'error') name.append(h('span', 'bt-state error', '出错'));
+  if (m.member_thread) name.append(button(m.state === 'waiting' ? '去确认' : '查看 TA 的对话', 'bt-speaker-link', () => openThread(m.member_thread)));
+  if (m.state === 'running' && !m.parts.length) body.append(h('div', 'bt-typing', h('i'), h('i'), h('i')));
+  return h('div', 'bt-msg assistant', cardFace(memberAvatar(m.speaker, m.state), botById(m.speaker?.bot_id)), h('div', 'bt-col', name, body));
+}
+async function loadOlderGroup(event) {
+  await run(async () => {
+    const data = await api(`/api/groups/${encodeURIComponent(group.id)}/messages?before=${encodeURIComponent(gCursor)}`);
+    const scroll = $('scroll'), before = scroll.scrollHeight;
+    gMessages = [...data.items, ...gMessages]; gCursor = data.next_cursor;
+    renderGroup(); scroll.scrollTop = scroll.scrollHeight - before;
+  }, event.currentTarget);
+}
+async function postGroup(text) {
+  gMessages.push({id: 'local-' + Date.now(), role: 'user', created_at: Date.now(), parts: [{type: 'text', text}]});
+  group.state = 'running'; renderGroup(true);
+  try { await api(`/api/groups/${encodeURIComponent(group.id)}/messages`, {method: 'POST', body: {text}}); }
+  catch (error) { UI.toast(error.message, {tone: 'danger'}); openGroup(group.id, false); }
+}
+async function submitGroup(mode) {
+  const text = $('text').value.trim();
+  if (!text || sending || !group) return;
+  if (isBusy()) { enqueue(text, mode); return; }
+  sending = true; updateSend();
+  $('text').value = ''; grow();
+  try { await postGroup(text); } finally { sending = false; updateSend(); }
+}
+
+/* @ completion: typing "@" offers the group's members; Tab/Enter or a tap inserts "@名字 ". */
+function mentionMatch() {
+  if (!selectedGroup || !group) return null;
+  const t = $('text'), before = t.value.slice(0, t.selectionStart);
+  const m = before.match(/[@＠]([^\s@＠]{0,20})$/);
+  if (!m) return null;
+  const query = m[1].toLowerCase();
+  const names = group.members.map(x => x.display_name).filter(n => n.toLowerCase().includes(query));
+  return names.length ? {start: before.length - m[0].length, end: before.length, names} : null;
+}
+function renderMentions() {
+  document.querySelector('.bt-mentions')?.remove();
+  const match = mentionMatch();
+  if (!match) return;
+  const box = h('div', 'bt-mentions');
+  box.setAttribute('role', 'listbox');
+  for (const name of match.names.slice(0, 8)) {
+    const member = group.members.find(m => m.display_name === name);
+    box.append(button(null, 'bt-mention', () => insertMention(name), {role: 'option'}));
+    box.lastChild.append(...[memberAvatar({avatar_color: member?.avatar_color, bot_id: member?.bot_id}, 'idle', 22), h('span', null, name),
+      member?.role ? h('small', null, member.role) : null].filter(Boolean));
+  }
+  $('composer').append(box);
+}
+function insertMention(name) {
+  const match = mentionMatch(); if (!match) return;
+  const t = $('text');
+  t.value = t.value.slice(0, match.start) + '@' + name + ' ' + t.value.slice(match.end);
+  const caret = match.start + name.length + 2;
+  t.setSelectionRange(caret, caret); t.focus();
+  document.querySelector('.bt-mentions')?.remove(); grow();
+}
+
+/* ------------------------------------------------------------ create a group / group settings */
+function memberPicker(chosen, onChange) {
+  const box = h('div', 'bt-member-pick');
+  for (const b of groupBots()) {
+    const on = chosen.has(b.id);
+    box.append(button(null, 'bt-member-chip', () => { on ? chosen.delete(b.id) : chosen.add(b.id); onChange(); },
+      {'aria-pressed': String(on)}));
+    box.lastChild.append(avatar(b, 24), h('span', null, b.name));
+  }
+  if (!box.children.length) box.append(h('p', 'bt-hint', '还没有 Bot，先新建几个再来建群。'));
+  return box;
+}
+async function openGroupWizard() {
+  if (!bots.length) await loadBots();
+  const form = $('groupForm');
+  $('groupTitle').textContent = '新建群聊';
+  const chosen = new Set();
+  const roles = {};
+  let coordinator = '', fallback = '';
+  const name = h('input', 'fx-input'); name.maxLength = 60; name.placeholder = '例如：项目小组';
+  const limit = h('input', 'fx-input'); limit.type = 'number'; limit.min = '1'; limit.max = '50'; limit.value = '10';
+  const error = h('p', 'rs-error bt-error');
+  const draw = () => {
+    const members = groupBots().filter(b => chosen.has(b.id));
+    const roleFields = members.map(b => {
+      const input = h('input', 'fx-input'); input.maxLength = 500; input.placeholder = '负责什么（可以不填）'; input.value = roles[b.id] || '';
+      input.addEventListener('input', () => { roles[b.id] = input.value; });
+      return h('label', 'bt-role-field', h('span', null, b.name), input);
+    });
+    if (coordinator && !chosen.has(coordinator)) coordinator = '';
+    if (fallback && !chosen.has(fallback)) fallback = '';
+    const pick = [['', '不设'], ...members.map(b => [b.id, b.name])];
+    form.replaceChildren(field('群名称', name),
+      h('div', null, h('span', 'bt-hint', '成员（点选，最多 12 个）'), memberPicker(chosen, draw)),
+      ...(roleFields.length ? [h('div', 'bt-role-list', ...roleFields)] : []),
+      field('协调者', select(pick, coordinator, v => { coordinator = v || ''; }), '不点名时由它安排谁来做，它可以 @ 其他成员接力。'),
+      field('默认回答的 Bot', select(pick, fallback, v => { fallback = v || ''; }), '不点名、也没有协调者时由它回答。'),
+      field('接力上限', limit, '成员之间互相 @ 接力到这个次数就暂停，等你决定。'),
+      error,
+      h('div', 'bt-dialog-actions', button('取消', 'fx-btn fx-btn-ghost', () => $('groupDialog').close()),
+        button('建群', 'fx-btn fx-btn-primary', event => run(async () => {
+          error.textContent = '';
+          if (!name.value.trim()) { error.textContent = '请给群起个名字'; return; }
+          if (!chosen.size) { error.textContent = '至少选一个成员'; return; }
+          try {
+            const created = await api('/api/groups', {method: 'POST', body: {name: name.value.trim(),
+              members: [...chosen].map(id => ({bot_id: id, role: (roles[id] || '').trim() || null})),
+              coordinator_bot: coordinator || null, default_bot: fallback || null, relay_limit: Number(limit.value) || 10}});
+            $('groupDialog').close(); botsChanged(); openGroup(created.id);
+          } catch (e) { error.textContent = e.message; }
+        }, event.currentTarget))));
+  };
+  draw();
+  $('groupDialog').showModal();
+  name.focus();
+}
+async function openGroupSettings() {
+  if (!group) return;
+  const g = group, form = $('groupForm');
+  $('groupTitle').textContent = '群设置';
+  const name = h('input', 'fx-input'); name.maxLength = 60; name.value = g.name;
+  const limit = h('input', 'fx-input'); limit.type = 'number'; limit.min = '1'; limit.max = '50'; limit.value = String(g.relay_limit);
+  const pin = h('input', 'fx-switch'); pin.type = 'checkbox'; pin.checked = g.pinned;
+  let coordinator = g.coordinator_bot || '', fallback = g.default_bot || '';
+  const edits = {};
+  const error = h('p', 'rs-error bt-error');
+  const reload = async () => { const data = await api(`/api/groups/${encodeURIComponent(g.id)}`); group = data.group; botsChanged(); renderGroup(); openGroupSettings(); };
+  const rows = g.members.map(m => {
+    const display = h('input', 'fx-input'); display.maxLength = 40; display.value = m.display_name;
+    const role = h('input', 'fx-input'); role.maxLength = 500; role.value = m.role || ''; role.placeholder = '负责什么';
+    const mark = () => { edits[m.bot_id] = {display_name: display.value.trim(), role: role.value.trim()}; };
+    display.addEventListener('input', mark); role.addEventListener('input', mark);
+    const remove = button(UI.icon('close'), 'fx-icon-btn', event => run(async () => {
+      if (!confirm(`把「${m.display_name}」移出群？它的专属对话会保留。`)) return;
+      await api(`/api/groups/${encodeURIComponent(g.id)}/members/${encodeURIComponent(m.bot_id)}`, {method: 'DELETE'});
+      await reload();
+    }, event.currentTarget), {'aria-label': '移出 ' + m.display_name});
+    return h('div', 'bt-member-row', cardFace(memberAvatar({avatar_color: m.avatar_color, bot_id: m.bot_id}, 'idle', 32), botById(m.bot_id)),
+      h('div', 'bt-member-fields', display, role), remove);
+  });
+  const outside = groupBots().filter(b => !g.members.some(m => m.bot_id === b.id));
+  const addSelect = select(outside.map(b => [b.id, b.name]), '', () => {}, outside.length ? '选择要加入的 Bot' : '没有可以加入的 Bot');
+  const add = button('加入', 'fx-btn fx-btn-sm', event => run(async () => {
+    if (!addSelect.value) return;
+    await api(`/api/groups/${encodeURIComponent(g.id)}/members`, {method: 'POST', body: {bot_id: addSelect.value}});
+    await reload();
+  }, event.currentTarget));
+  const pick = [['', '不设'], ...g.members.map(m => [m.bot_id, m.display_name])];
+  const save = button('保存', 'fx-btn fx-btn-primary', event => run(async () => {
+    error.textContent = '';
+    try {
+      for (const [botId, change] of Object.entries(edits))
+        await api(`/api/groups/${encodeURIComponent(g.id)}/members/${encodeURIComponent(botId)}`, {method: 'PATCH', body: change});
+      await api(`/api/groups/${encodeURIComponent(g.id)}`, {method: 'PATCH', body: {name: name.value.trim() || g.name, coordinator_bot: coordinator || null,
+        default_bot: fallback || null, relay_limit: Number(limit.value) || g.relay_limit, pinned: pin.checked}});
+    } catch (e) { error.textContent = e.message; return; }
+    $('groupDialog').close();
+    const data = await api(`/api/groups/${encodeURIComponent(g.id)}`); group = data.group; botsChanged(); renderGroup();
+  }, event.currentTarget));
+  const archive = button(g.archived ? '取消归档' : '归档', 'fx-btn fx-btn-ghost', event => run(async () => {
+    await api(`/api/groups/${encodeURIComponent(g.id)}`, {method: 'PATCH', body: {archived: !g.archived}});
+    $('groupDialog').close(); botsChanged(); openGroup(g.id, false);
+  }, event.currentTarget));
+  const remove = button('删除群', 'fx-btn fx-btn-danger', event => run(async () => {
+    if (!confirm(`删除群「${g.name}」？群里的消息会删除，成员各自的对话保留。`)) return;
+    await api(`/api/groups/${encodeURIComponent(g.id)}`, {method: 'DELETE'});
+    $('groupDialog').close(); selectedGroup = null; group = null; botsChanged(); followAddressHome();
+  }, event.currentTarget));
+  form.replaceChildren(
+    h('div', 'bt-card-top', groupFace(g, 64), h('div', 'bt-card-name', h('strong', null, g.name), h('span', 'bt-hint', `${g.members.length} 位成员`))),
+    h('div', 'bt-card-section', h('h3', null, '成员'), ...rows, outside.length ? h('div', 'bt-inline', addSelect, add) : null),
+    h('div', 'bt-card-section', h('h3', null, '设置'), field('群名称', name),
+      field('协调者', select(pick, coordinator, v => { coordinator = v || ''; }), '不点名时由它安排谁来做。'),
+      field('默认回答的 Bot', select(pick, fallback, v => { fallback = v || ''; }), '不点名、也没有协调者时由它回答。'),
+      field('接力上限', limit, '成员互相 @ 接力到这个次数就暂停。'),
+      h('div', 'bt-row', h('span', null, '置顶'), pin)),
+    error,
+    h('div', 'bt-dialog-actions', remove, archive, save));
+  if (!$('groupDialog').open) $('groupDialog').showModal();
+}
+function followAddressHome() {
+  route(false);
+  if (bots.length) openBot(bots[0].id, false); else renderNothing();
+}
+
+/* ------------------------------------------------------------ start */
+$('quotaToggle').append(UI.icon('monitor'));
+$('attach').append(UI.icon('plus'));
+$('attach').addEventListener('click', event => {
+  event.stopPropagation();
+  const opts = composerOptions;
+  if (opts && !(opts.models?.length || opts.permissions?.length) && selectedBot?.capabilities?.attachments !== false) { $('fileInput').click(); return; }
+  if ($('plusMenu').hidden) openPlus(); else closePlus();
+});
+// A click inside the menu redraws it (the clicked row is replaced), so ask where the click started, not where its
+// target is now: a replaced row no longer sits inside the menu.
+document.addEventListener('click', event => { if (!$('plusMenu').hidden && !event.composedPath().includes($('plusMenu'))) closePlus(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('plusMenu').hidden) closePlus(); });
+$('fileInput').addEventListener('change', () => { addFiles([...$('fileInput').files]); $('fileInput').value = ''; });
+$('text').addEventListener('paste', event => { const files = [...(event.clipboardData?.files || [])]; if (files.length) { event.preventDefault(); addFiles(files); } });
+$('composer').addEventListener('dragover', event => { if (event.dataTransfer?.types?.includes('Files')) event.preventDefault(); });
+$('composer').addEventListener('drop', event => { if (event.dataTransfer?.files?.length) { event.preventDefault(); addFiles([...event.dataTransfer.files]); } });
+const openHeadCard = () => {
+  if (selectedGroup) openGroupSettings();
+  else if (selectedThread && thread) renameThread();
+  else if (selectedBot) run(() => openSettings(selectedBot));
+};
+$('threadsNew').append(UI.icon('plus'));
+$('threadsNew').addEventListener('click', () => { $('threadsDialog').close(); if (selectedBot) openBot(selectedBot.id); });
+$('headCopy').addEventListener('click', openHeadCard);
+$('steer').addEventListener('click', event => submit(event, 'steer'));
+$('send').append(UI.icon('send'));
+document.querySelectorAll('[data-close]').forEach(b => { b.append(UI.icon('close')); b.addEventListener('click', () => b.closest('dialog').close()); });
+$('fileDownload').append(UI.icon('download'));
+// A reply's link to a local file, or a path written as code, opens the file instead of navigating.
+// In a group, the member's own conversation (data-file-thread) is whose folder a path belongs to.
+for (const area of [$('content'), $('fileBody')]) area.addEventListener('click', event => {
+  const owner = event.target.closest('[data-file-thread]');
+  const tid = owner ? owner.dataset.fileThread : selectedThread;
+  if (!tid || !(owner || threadCaps().files)) return;
+  const code = event.target.closest('.bt-text code.bt-path');
+  const link = event.target.closest('.bt-text a[href]');
+  const path = code ? code.dataset.path : link && isLocalHref(link.getAttribute('href')) ? link.getAttribute('href') : null;
+  if (!path) return;
+  event.preventDefault();
+  let decoded = path; try { decoded = decodeURI(path); } catch {}
+  openFile(decoded, tid);
+});
+$('quotaToggle').addEventListener('click', () => UI.toggleQuota());
+$('composer').addEventListener('submit', submit);
+$('text').addEventListener('input', () => { grow(); renderMentions(); });
+$('text').addEventListener('keydown', event => {
+  const box = document.querySelector('.bt-mentions');
+  if (box && (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey))) { event.preventDefault(); box.querySelector('button')?.click(); return; }
+  if (box && event.key === 'Escape') { box.remove(); return; }
+  if (UI.shouldSubmit(event)) submit(event);
+});
+$('text').addEventListener('blur', () => setTimeout(() => document.querySelector('.bt-mentions')?.remove(), 150));
+async function followAddress() {
+  // The host sidebar navigates here: ?bot=<id> opens a Bot, ?thread=<id> a conversation, ?new=1 the wizard.
+  const params = new URLSearchParams(location.search);
+  const bot = params.get('bot'), tid = params.get('thread'), create = params.get('new') === '1';
+  const groupId = params.get('group'), newGroup = params.get('newgroup') === '1';
+  if (groupId) { if (groupId !== selectedGroup || !group) openGroup(groupId, false); return; }
+  if (newGroup) {
+    if (!selectedBot && !selectedGroup && bots.length) openBot(bots[0].id, false); else route(false);
+    run(openGroupWizard); return;
+  }
+  if (bot && !bots.some(b => b.id === bot)) await run(loadBots);
+  if (tid) openThread(tid, false);
+  else if (bot && bots.some(b => b.id === bot)) openBot(bot, false);
+  else if (!create || !selectedBot) {
+    if (bots.length) openBot(bots[0].id, false); else { selectedBot = null; selectedThread = null; closeStream(); route(false); renderNothing(); }
+  }
+  if (create) { route(false); run(openWizard); }
+  // The sidebar's avatar: open that Bot with its card on top.
+  if (params.get('card') === '1') { route(false); const b = botById(bot); if (b) run(() => openSettings(b)); }
+}
+window.addEventListener('popstate', followAddress);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) closeStream();
+  else { run(loadBots); if (selectedGroup) openGroup(selectedGroup, false); else if (selectedThread) openThread(selectedThread, false); }
+});
+
+(async () => {
+  try { me = await api('/api/me'); UI.setAccount(me); } catch {}
+  // Until the list is in, the page says it is loading; a failed read says so instead of "先建一个 Bot".
+  try { await loadBots(); }
+  catch (error) {
+    $('content').replaceChildren(UI.alertBanner({title: '读取 Bot 失败', text: error.message, actionLabel: '重试', onAction: () => location.reload()}));
+    return;
+  }
+  followAddress();
+})();
+</script>
+</template>
+</template>
+<script src="/ui/host.js?v=820293901c2e" data-fx-host></script>
+</body></html>

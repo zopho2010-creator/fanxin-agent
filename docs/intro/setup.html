@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>繁星 · 部署指南</title>
+<meta name="description" content="把繁星装在哪、怎么让你的电脑和手机访问它：只在本机、Tailscale、VPS 加域名，任选一种。">
+<style>
+:root{--bg:#f7f7f5;--surface:#fff;--raised:#f0efeb;--text:#1c1c1a;--muted:#5f5f59;--line:#e2e1db;--accent:#3b5bdb;--accent-soft:#e8edff;--accent-text:#fff;--warn:#b26a00;--radius:14px;--shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.05);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141416;--surface:#1c1c20;--raised:#25252a;--text:#ececea;--muted:#a0a09a;--line:#2e2e34;--accent:#8ea2ff;--accent-soft:#232a4a;--accent-text:#10131f;--warn:#e0a84a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+:root[data-theme=dark]{--bg:#141416;--surface:#1c1c20;--raised:#25252a;--text:#ececea;--muted:#a0a09a;--line:#2e2e34;--accent:#8ea2ff;--accent-soft:#232a4a;--accent-text:#10131f;--warn:#e0a84a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{padding:40px 0 8px}
+header .back{font-size:14px;color:var(--muted)}
+h1{font-size:clamp(26px,4.4vw,38px);line-height:1.25;margin:10px 0 12px;letter-spacing:-.01em}
+.lead{color:var(--muted);font-size:17px;margin:0 0 8px}
+h2.t{font-size:22px;margin:44px 0 6px}
+p.sub{color:var(--muted);margin:0 0 14px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:16px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card p{margin:4px 0;color:var(--muted);font-size:14.5px}
+.card ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 8px;background:var(--accent-soft);color:var(--accent);margin-bottom:6px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);margin-top:14px}
+.panel h3{margin:0 0 6px;font-size:18px}
+.panel p{margin:6px 0;color:var(--muted);font-size:15px}
+.panel ul,.panel ol{margin:6px 0;padding-left:22px;color:var(--muted);font-size:15px}
+code.i{font-family:var(--mono);font-size:.9em;background:var(--raised);padding:1px 6px;border-radius:5px}
+pre{margin:10px 0 0;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font:13px/1.65 var(--mono);color:var(--text);white-space:pre}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button,.btn{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;display:inline-flex;align-items:center}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:12px}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+input[type=text],input[type=number]{font:inherit;font-size:15px;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.modes{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.modes label{display:flex;flex-direction:row;gap:6px;align-items:center;color:var(--text);font-size:14.5px}
+.note{border-left:3px solid var(--warn);background:var(--surface);padding:12px 16px;border-radius:0 12px 12px 0;color:var(--muted);font-size:14.5px;margin:12px 0 0}
+details.fold{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+details.fold summary{cursor:pointer;font-weight:600;font-size:15px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--raised);font-weight:600}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+footer{padding:32px 0 56px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="index.html">← 返回介绍页</a>
+  <h1>部署指南：把繁星装在哪，怎么访问</h1>
+  <p class="lead">繁星是一个网页服务。你需要决定两件事：<b>服务装在哪台机器上</b>，以及<b>你的电脑和手机怎样通过 HTTPS 访问它</b>。下面有四种常见方案，选一个就行，不一定要用某个特定的工具。</p>
+</header>
+
+<h2 class="t">先选方案</h2>
+<p class="sub">登录用的 cookie 要求 HTTPS（只有 localhost 例外），所以“别的设备能用”的关键就是给服务一个 HTTPS 地址。</p>
+<div class="cards">
+  <div class="card"><span class="tag">最简单</span><h3>A. 只在这台电脑用</h3>
+    <p>服务和浏览器都在同一台电脑，用 <code class="i">http://localhost:8000</code> 访问。</p>
+    <ul><li>适合先试用、一个人在一台电脑上用</li><li>手机和其他电脑访问不到，没法添加其他电脑</li></ul></div>
+  <div class="card"><span class="tag">私有，免费</span><h3>B. 自己的电脑 + Tailscale</h3>
+    <p>电脑常开，所有设备装 Tailscale 登录同一个账号，用 Tailscale 给的 HTTPS 地址访问。</p>
+    <ul><li>不需要公网 IP、域名、端口转发</li><li>每台要访问的设备都要装 Tailscale</li></ul></div>
+  <div class="card"><span class="tag">任何网络都能连</span><h3>C. VPS + 域名 + 反向代理</h3>
+    <p>租一台云服务器，域名指向它，用 Caddy 之类自动签 HTTPS 证书。</p>
+    <ul><li>手机和电脑不用装别的软件</li><li>服务暴露在公网，要设强密码</li><li>要付服务器和域名的钱</li></ul></div>
+  <div class="card"><span class="tag">有域名，没公网 IP</span><h3>D. 自己的电脑 + 隧道</h3>
+    <p>用 Cloudflare Tunnel 之类的隧道把电脑上的端口发布到你的域名下，不用开路由器端口。</p>
+    <ul><li>也是公网可访问，要设强密码</li><li>需要一个托管在该隧道服务上的域名</li></ul></div>
+</div>
+<div class="note">有一个限制和方案无关：目前 <b>运行 Agent 的客户端只有 Windows 版</b>。服务器可以是 Windows 或 Linux（Linux 服务器上可以用“直接调用 API”的 Bot，也可以让 Windows 电脑加入来运行 Claude Code、Codex 等）。</div>
+
+<h2 class="t">第一步：安装服务器</h2>
+<p class="sub">Windows 电脑（方案 A、B、D，或装在 Windows 上的 C）用安装脚本；Linux VPS 看下面的手动步骤。</p>
+
+<div class="panel">
+  <h3>Windows：一条命令</h3>
+  <p>先装好 <b>Git</b> 和 <b>Python 3.11+</b>（脚本会检查，并告诉你怎么装）。选你的方案，命令会随之更新。</p>
+  <div class="modes" role="radiogroup" aria-label="访问方案">
+    <label><input type="radio" name="mode" value="local" checked> A. 只在本机</label>
+    <label><input type="radio" name="mode" value="tailscale"> B. Tailscale</label>
+    <label><input type="radio" name="mode" value="domain"> C / D. 自己的 HTTPS 地址</label>
+  </div>
+  <div class="opts">
+    <label>仓库地址（把 <code class="i">&lt;仓库地址&gt;</code> 换成你的）<input type="text" id="repo" value="&lt;仓库地址&gt;" autocomplete="off" spellcheck="false"></label>
+    <label>网页端口<input type="number" id="port" value="8000" min="1" max="65535"></label>
+    <label id="urlField" hidden>你的 HTTPS 地址（例如 https://fanxin.example.com）<input type="text" id="url" autocomplete="off" spellcheck="false"></label>
+    <label>安装位置（留空用默认值）<input type="text" id="root" placeholder="默认 %LOCALAPPDATA%\Fanxin\server" autocomplete="off" spellcheck="false"></label>
+    <label>客户端安装包（文件或 https 地址，可留空）<input type="text" id="pkg" autocomplete="off" spellcheck="false"></label>
+    <label>安装包 SHA-256（用自己打的包时必填）<input type="text" id="sha" autocomplete="off" spellcheck="false"></label>
+  </div>
+  <pre id="cmd" aria-live="polite"></pre>
+  <div class="row"><button class="primary" id="copy" type="button">复制命令</button><span id="copied" role="status" style="color:var(--muted);font-size:14px"></span></div>
+  <p id="modeHelp"></p>
+  <p>脚本做的事：检查环境 → 建 Python 环境 → 下载并按固定哈希校验 HAPI → 打补丁、装依赖 → 登记一个登录时自动启动的任务 → 打印地址和随机生成的登录密码。全程不需要管理员权限，服务只监听 <code class="i">127.0.0.1</code>。命令后面加 <code class="i">-Plan</code> 可以先看计划，不改任何东西。</p>
+</div>
+
+<div class="panel" id="modeDetails">
+  <h3>各方案还要做什么</h3>
+  <details class="fold" open>
+    <summary>B. Tailscale</summary>
+    <ol>
+      <li>所有设备（服务器电脑、其他电脑、手机）装 <a href="https://tailscale.com/download">Tailscale</a>，登录同一个账号。</li>
+      <li>在 Tailscale 管理页的 <a href="https://login.tailscale.com/admin/dns">DNS</a> 里打开 <b>MagicDNS</b> 和 <b>HTTPS Certificates</b>（只需一次）。</li>
+      <li>在服务器电脑上用“Tailscale”方案的命令安装。脚本会检查这两项，最后运行 <code class="i">tailscale serve --bg &lt;端口&gt;</code>，得到形如 <code class="i">https://电脑名.tailnet.ts.net</code> 的地址，只有你的 tailnet 能访问。</li>
+      <li>以后其他设备要先连上 Tailscale 才能打开这个地址。撤销发布：<code class="i">tailscale serve reset</code>。</li>
+    </ol>
+  </details>
+  <details class="fold">
+    <summary>C. VPS + 域名 + 反向代理（Windows 服务器用脚本，Linux 见下一节）</summary>
+    <ol>
+      <li>买一台云服务器，域名的 A/AAAA 记录指向它的 IP。</li>
+      <li>安装一个能自动签证书的反向代理，例如 Caddy，把域名转发到 <code class="i">127.0.0.1:8000</code>（配置见下一节）。</li>
+      <li>防火墙只开放 80 和 443。<b>不要</b>开放 8000 和 Hub 的端口。</li>
+      <li>公网部署请使用强密码，并定期更换。</li>
+    </ol>
+  </details>
+  <details class="fold">
+    <summary>D. 隧道（以 Cloudflare Tunnel 为例）</summary>
+    <ol>
+      <li>在服务器电脑上装隧道客户端，按服务商的指引把 <code class="i">https://fanxin.example.com</code> 转发到 <code class="i">http://127.0.0.1:8000</code>。</li>
+      <li>用“自己的 HTTPS 地址”方案的命令安装，地址填你发布出来的地址。</li>
+      <li>隧道服务通常也能加一层访问控制（例如只允许你的邮箱登录），建议打开。</li>
+    </ol>
+  </details>
+</div>
+
+<div class="panel">
+  <h3>Linux VPS：手动安装（Ubuntu / Debian 为例）</h3>
+  <div class="note" style="margin-top:6px">这一节的步骤是按项目里的服务文件和固定版本信息整理的，<b>还没有在全新的 Linux 服务器上完整跑通过</b>。遇到问题请以 <code class="i">deploy/hapi/README.md</code> 为准，并欢迎反馈。</div>
+  <details class="fold" open>
+    <summary>1. 代码和 Python 环境</summary>
+<pre>sudo apt install -y git python3-venv python3-pip curl
+sudo git clone &lt;仓库地址&gt; /opt/fanxin
+cd /opt/fanxin
+sudo python3 -m venv venv
+sudo venv/bin/pip install -r gateway/requirements.txt</pre>
+  </details>
+  <details class="fold">
+    <summary>2. HAPI Hub（固定版本 0.35.0 加繁星补丁）</summary>
+<pre>sudo mkdir -p /opt/fanxin-hapi/0.35.0 &amp;&amp; cd /opt/fanxin-hapi/0.35.0
+sudo curl -LO https://github.com/tiann/hapi/releases/download/v0.35.0/hapi-linux-x64-baseline.tar.gz
+echo "60db88b70fcaf4b13ef01a85f1ddb38f8bfd99664c3cc0976a89b010367dd9be  hapi-linux-x64-baseline.tar.gz" | sha256sum -c -
+sudo tar xzf hapi-linux-x64-baseline.tar.gz          # 得到可执行文件 hapi
+sudo mkdir source
+curl -L https://github.com/tiann/hapi/archive/06d9e51f5c6a3812ddf84bfdb4782596b392fbf1.tar.gz \
+  | sudo tar xz -C source --strip-components 1
+cd source &amp;&amp; sudo git apply /opt/fanxin/deploy/hapi/upstream.patch
+sudo env BUN_BE_BUN=1 ../hapi install --frozen-lockfile --filter hapi-hub --filter @hapi/protocol
+sudo cp /opt/fanxin/deploy/hapi/redact.cjs /opt/fanxin-hapi/0.35.0/</pre>
+    <p>校验那一行必须输出 <code class="i">OK</code>，否则停下来，不要继续。</p>
+  </details>
+  <details class="fold">
+    <summary>3. 用户、密钥和配置文件</summary>
+<pre>sudo useradd --system --home /var/lib/fanxin-hapi --create-home fanxinhapi
+sudo useradd --system --home /var/lib/fanxin --create-home fanxin
+sudo mkdir -p /etc/fanxin-hapi /etc/fanxin /var/lib/fanxin/clients
+sudo ln -sfn /opt/fanxin/pwa /var/lib/fanxin/pwa     # 网关从“数据根目录/pwa”读页面
+TOKEN=$(head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=')
+
+sudo tee /etc/fanxin-hapi/hub.env &gt;/dev/null &lt;&lt;EOF
+CLI_API_TOKEN=$TOKEN
+HAPI_HOME=/var/lib/fanxin-hapi
+HAPI_LISTEN_HOST=127.0.0.1
+HAPI_LISTEN_PORT=3006
+HAPI_ANDROID_PUSH=off
+HAPI_IOS_PUSH=off
+TELEGRAM_NOTIFICATION=false
+EOF
+
+sudo tee /etc/fanxin/gateway.env &gt;/dev/null &lt;&lt;EOF
+FANXIN_BASE=/var/lib/fanxin
+FANXIN_HAPI_URL=http://127.0.0.1:3006
+FANXIN_HAPI_TOKEN=$TOKEN
+FANXIN_HAPI_CLIENT_DIRECTORY=/var/lib/fanxin/clients
+FANXIN_PUBLIC_URL=https://fanxin.example.com
+EOF
+sudo chmod 600 /etc/fanxin-hapi/hub.env /etc/fanxin/gateway.env
+sudo chown -R fanxin /var/lib/fanxin</pre>
+    <p>把 <code class="i">fanxin.example.com</code> 换成你的域名。没设 <code class="i">FANXIN_ADMIN_PASSWORD</code> 时，第一次启动会生成随机密码，写在 <code class="i">/var/lib/fanxin/data/admin-password.txt</code>。</p>
+  </details>
+  <details class="fold">
+    <summary>4. 两个 systemd 服务</summary>
+<pre>sudo cp /opt/fanxin/deploy/hapi/fanxin-hapi.service /etc/systemd/system/
+
+sudo tee /etc/systemd/system/fanxin-gateway.service &gt;/dev/null &lt;&lt;'EOF'
+[Unit]
+Description=Fanxin Gateway
+After=network.target fanxin-hapi.service
+
+[Service]
+User=fanxin
+WorkingDirectory=/opt/fanxin/gateway
+EnvironmentFile=/etc/fanxin/gateway.env
+ExecStart=/opt/fanxin/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips 127.0.0.1 --timeout-keep-alive 130
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now fanxin-hapi fanxin-gateway
+sudo journalctl -u fanxin-gateway -n 20 --no-pager</pre>
+  </details>
+  <details class="fold">
+    <summary>5. Caddy：自动 HTTPS</summary>
+<pre>sudo apt install -y caddy
+sudo tee /etc/caddy/Caddyfile &gt;/dev/null &lt;&lt;'EOF'
+fanxin.example.com {
+    reverse_proxy 127.0.0.1:8000 {
+        flush_interval -1
+    }
+}
+EOF
+sudo systemctl reload caddy
+sudo ufw allow 80,443/tcp    # 如果你用 ufw；8000 和 3006 不要开放</pre>
+    <p><code class="i">flush_interval -1</code> 让回复能一个字一个字地流出来。用 nginx 的话，对应关掉 <code class="i">proxy_buffering</code>。</p>
+  </details>
+  <details class="fold">
+    <summary>6. 放客户端安装包（要添加其他电脑时才需要）</summary>
+    <p>把 Windows 客户端安装包放到 <code class="i">/var/lib/fanxin/clients/</code>。官方发布的包是项目 Releases 页里的 <code class="i">Fanxin-HAPI-Windows-0.35.0-fanxin1-open1.zip</code>，按固定名称和哈希校验，直接放进去就行；自己打的包要在同一目录加一个 <code class="i">client.json</code>：</p>
+<pre>{"filename": "我的包.zip", "bytes": 184407376, "sha256": "…64 位十六进制…", "version": "1.0"}</pre>
+  </details>
+</div>
+
+<h2 class="t">第二步：登录</h2>
+<div class="panel">
+  <p>在浏览器打开服务器地址（方案 A 是 <code class="i">http://localhost:8000</code>），输入密码。Windows 脚本结束时会打印随机密码；Linux 看 <code class="i">data/admin-password.txt</code>。登录后先在账户菜单里改密码，再删掉这个文件。忘记密码时，带着新的 <code class="i">FANXIN_ADMIN_PASSWORD</code> 重启服务，会覆盖旧密码。</p>
+</div>
+
+<h2 class="t">第三步：添加其他电脑</h2>
+<div class="panel">
+  <ol>
+    <li>在<b>要接入的电脑</b>的浏览器里，用服务器的 HTTPS 地址打开繁星并登录。方案 B 要先在这台电脑上连上 Tailscale。</li>
+    <li>进入 <b>管理 → 机器 → 添加机器</b>，复制显示的 PowerShell 命令。命令里的地址就是你当前用来打开页面的地址，所以别用 localhost。</li>
+    <li>在这台电脑的 PowerShell 里运行，终端会显示配对码。</li>
+    <li>回到页面核对配对码，两边一致再点<b>批准接入</b>；不一致就停下，不要批准。</li>
+  </ol>
+  <div class="note">加入其他电脑需要服务器上有客户端安装包：官方安装包请从<a href="https://github.com/zopho2010-creator/fanxin-agent/releases">项目发布页</a>下载（<code class="i">Fanxin-HAPI-Windows-0.35.0-fanxin1-open1.zip</code>，SHA-256 <code class="i">66850c21c42617afc05a6faea94109d3abb9adc00082b0a697cc8335004100e4</code>），Windows 脚本用 <code class="i">-ClientPackage</code> 和 <code class="i">-ClientPackageSha256</code> 传入，Linux 按上面第 6 步放好。没有安装包时，服务器和“直接调用 API”的 Bot 照常可用。</div>
+</div>
+
+<h2 class="t">第四步：手机</h2>
+<div class="panel"><p>用手机浏览器打开同一个 HTTPS 地址，选“添加到主屏幕”。方案 B 需要手机上的 Tailscale 保持连接；方案 C、D 不需要。</p></div>
+
+<h2 class="t">出了问题</h2>
+<div class="scroll">
+<table>
+  <tr><th>现象</th><th>怎么办</th></tr>
+  <tr><td>网页能打开，登录后马上掉线</td><td>你是用 http 或 IP 地址打开的。登录 cookie 需要 HTTPS，请换成 HTTPS 地址（localhost 除外）。</td></tr>
+  <tr><td>添加机器时命令里是 localhost</td><td>你在服务器本机用 localhost 打开了页面。换成 HTTPS 地址再复制命令。</td></tr>
+  <tr><td>Tailscale 脚本提示没连接或没开 HTTPS 证书</td><td>打开 Tailscale 登录连接；在 Tailscale 管理页 DNS 里打开 HTTPS Certificates，再重新运行脚本，已装好的部分会跳过。</td></tr>
+  <tr><td>配置了域名，页面打不开</td><td>检查域名解析、防火墙是否放行 80/443，反向代理是否转发到 <code class="i">127.0.0.1:8000</code>，以及 <code class="i">FANXIN_PUBLIC_URL</code> 是否是你实际使用的 https 地址。</td></tr>
+  <tr><td>回复不是流式的，要等很久才一次性出来</td><td>反向代理在缓冲响应。Caddy 加 <code class="i">flush_interval -1</code>，nginx 关 <code class="i">proxy_buffering</code>。</td></tr>
+  <tr><td>另一台电脑打不开服务器地址</td><td>方案 B：它没装或没连接 Tailscale，或登录了别的账号。其他方案：检查它的网络能否访问你的域名。</td></tr>
+  <tr><td>停掉或卸载（Windows）</td><td><code class="i">Stop-ScheduledTask FanxinServer</code> 停止；<code class="i">Unregister-ScheduledTask FanxinServer</code> 取消自启，再删掉安装位置。</td></tr>
+  <tr><td>看日志</td><td>Windows：安装位置下的 <code class="i">logs</code> 文件夹。Linux：<code class="i">journalctl -u fanxin-gateway</code>、<code class="i">journalctl -u fanxin-hapi</code>。</td></tr>
+</table>
+</div>
+
+<footer>流程说明见 <a href="https://github.com/zopho2010-creator/fanxin-agent/blob/main/docs/onboarding.md">onboarding.md</a> · <a href="index.html">功能介绍</a> · <a href="https://github.com/zopho2010-creator/fanxin-agent">GitHub</a></footer>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function q(v){return '"'+String(v).replace(/"/g,'`"')+'"'}
+  function mode(){var r=document.querySelector('input[name=mode]:checked');return r?r.value:'local'}
+  var help={
+    local:'只能在这台电脑上用 http://localhost:端口 打开，手机和其他电脑访问不到。以后想开放，重新运行并换一种方案即可。',
+    tailscale:'要求 Tailscale 已连接，并已在管理页打开 HTTPS Certificates。脚本最后会运行 tailscale serve 发布地址。',
+    domain:'脚本不会改你的网络。请先把反向代理或隧道配置好，把你的 HTTPS 地址转发到 http://127.0.0.1:端口。'
+  };
+  function build(){
+    var repo=$('repo').value.trim()||'<仓库地址>';
+    var port=parseInt($('port').value,10);
+    var args=[];
+    if(port&&port!==8000)args.push('-Port '+port);
+    if($('root').value.trim())args.push('-Root '+q($('root').value.trim()));
+    var m=mode();
+    $('urlField').hidden=m!=='domain';
+    if(m==='tailscale')args.push('-Tailscale');
+    if(m==='domain'){args.push('-PublicUrl '+q($('url').value.trim()||'https://fanxin.example.com'))}
+    if($('pkg').value.trim())args.push('-ClientPackage '+q($('pkg').value.trim()));
+    if($('sha').value.trim())args.push('-ClientPackageSha256 '+q($('sha').value.trim()));
+    $('cmd').textContent=['git clone '+repo+' fanxin','cd fanxin','powershell -ExecutionPolicy Bypass -File deploy\\server\\Install-FanxinServer.ps1'+(args.length?' '+args.join(' '):'')].join('\n');
+    $('modeHelp').textContent=help[m];
+  }
+  ['repo','port','root','pkg','sha','url'].forEach(function(id){$(id).addEventListener('input',build)});
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'),function(r){r.addEventListener('change',build)});
+  $('copy').addEventListener('click',function(){
+    var text=$('cmd').textContent;
+    var done=function(){$('copied').textContent='已复制';setTimeout(function(){$('copied').textContent=''},2000)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){})}
+    else{var r=document.createRange();r.selectNodeContents($('cmd'));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');done()}catch(e){}}
+  });
+  build();
+})();
+</script>
+</body>
+</html>

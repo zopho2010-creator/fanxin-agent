@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#0a0a0a"><meta name="fanxin-frontend-version" content="2026.12.04.1"><title>繁星 · 管理</title><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="繁星"><link rel="icon" type="image/png" href="/icon-192.png"><link rel="stylesheet" href="/ui/system.css?v=4a1918ba8a68" data-fx-host-style><link rel="stylesheet" href="/ui/host.css?v=e9fddd953997" data-fx-host-style></head><body data-fx-page="shell">
+<template id="fx-document" data-page="resources">
+<template data-fx-head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="繁星">
+<title>繁星 · 管理</title>
+<!-- FANXIN_UI_STYLE_START -->
+<link rel="stylesheet" href="/ui/system.css?v=4a1918ba8a68" data-fanxin-ui="2026.12.04.1">
+<!-- FANXIN_UI_STYLE_END -->
+<style data-fx-page-style data-fx-hover>
+/* Admin: the two resources a Bot runs on. /apis lists the APIs, /machines the machines, their Harnesses and subscriptions. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fx-bg);color:var(--fx-text)}
+button{cursor:pointer}
+.rs-app{height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.rs-content{max-width:1120px;margin:0 auto;padding:28px 40px 48px;display:flex;flex-direction:column;gap:24px}
+.rs-content .fx-admin-head{margin-bottom:0}
+.rs-section{display:flex;flex-direction:column;gap:12px}
+.rs-section-head{display:flex;align-items:center;gap:12px;min-height:36px}
+.rs-section-head h2{margin:0;font-size:15px;font-weight:600}
+.rs-section-head .rs-hint{flex:1}
+.rs-hint{margin:0;color:var(--fx-muted);font-size:13px;line-height:1.5}
+.rs-hint a{color:var(--fx-text);text-underline-offset:3px}
+.rs-hint code{font-size:12px;padding:1px 5px;border-radius:5px;background:var(--fx-hover)}
+.rs-list{display:flex;flex-direction:column;border:1px solid var(--fx-line);border-radius:var(--fx-r-card);overflow:hidden}
+.rs-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start;padding:16px;border-top:1px solid var(--fx-line)}
+.rs-item:first-child{border-top:0}
+.rs-item-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rs-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:600}
+.rs-sub{color:var(--fx-muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.rs-facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:2px;font-size:13px;color:var(--fx-text-2)}
+.rs-facts span b{font-weight:500;color:var(--fx-muted);margin-right:6px}
+.rs-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rs-empty{padding:24px 16px;color:var(--fx-muted);font-size:13px;text-align:center}
+.rs-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--fx-faint)}
+.rs-dot.on{background:var(--fx-success,#3fb950)}
+.rs-harnesses{grid-column:1/-1;display:flex;flex-direction:column;margin-top:4px;border:1px solid var(--fx-line);border-radius:var(--fx-r-sm);overflow:hidden}
+.rs-harness{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2fr) 96px;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--fx-line);font-size:13px}
+.rs-harness:first-child{border-top:0}
+.rs-harness-name{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rs-harness-name small,.rs-harness small{color:var(--fx-muted);font-size:12px;overflow-wrap:anywhere}
+.rs-login{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rs-login-btn{align-self:flex-start}
+.rs-step{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--fx-line-card);border-radius:var(--fx-r-card);background:var(--fx-surface)}
+.rs-step b{font-weight:600}
+.rs-step p{margin:0;color:var(--fx-muted);font-size:13px}
+.rs-code{align-self:flex-start;padding:6px 14px;border-radius:var(--fx-r-sm);background:var(--fx-selected);font:600 20px/1.3 var(--fx-font-mono);letter-spacing:.08em}
+.rs-login-state{color:var(--fx-muted);font-size:13px}
+.rs-login-state.good{color:var(--fx-success-text,var(--fx-text))}
+.rs-login-state.bad{color:var(--fx-danger-text,var(--fx-text))}
+.rs-bar{height:4px;border-radius:2px;background:var(--fx-hover);overflow:hidden}
+.rs-bar i{display:block;height:100%;background:var(--fx-accent)}
+.rs-windows{display:flex;flex-direction:column;gap:4px}
+.rs-window{display:grid;grid-template-columns:88px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:12px;color:var(--fx-muted)}
+.rs-count{color:var(--fx-text-2);font-variant-numeric:tabular-nums;text-align:right}
+.rs-balance{font-variant-numeric:tabular-nums}
+.rs-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0;margin:0 -2px;-webkit-overflow-scrolling:touch}
+.rs-chips::-webkit-scrollbar{display:none}
+.rs-chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;max-width:220px;padding:0 14px;border-radius:var(--fx-r-pill);border:1px solid var(--fx-line-control);background:transparent;color:var(--fx-text-2);font:inherit;font-size:14px}
+.rs-chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-chip[aria-selected=true]{background:var(--fx-selected);border-color:var(--fx-text-2);color:var(--fx-text)}
+.rs-chip-add{border-style:dashed;color:var(--fx-muted)}
+.rs-chip-add svg{width:16px;height:16px}
+.rs-section-head .rs-info{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;min-width:0!important;min-height:0!important;flex:none;padding:0;border:0;background:transparent;color:var(--fx-faint)}
+.rs-section-head .rs-info svg{width:18px;height:18px}
+.rs-section-head .rs-info::after{content:"";position:absolute;inset:-11px}
+.rs-section-head .rs-info[aria-expanded=true]{color:var(--fx-text)}
+.rs-tip{margin-top:-4px}
+.rs-toolbar{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid var(--fx-line)}
+.rs-harnesses-flat{display:flex;flex-direction:column}
+.rs-harnesses-flat .rs-harness{padding:12px 16px}
+.rs-folders{display:flex;flex-wrap:wrap;gap:6px}
+.rs-folders .fx-pill{font-size:12px}
+dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:1px solid var(--fx-line-control);border-radius:var(--fx-r-pop);background:var(--fx-surface);color:var(--fx-text);padding:20px}
+dialog::backdrop{background:var(--fx-scrim)}
+.rs-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.rs-dialog-head h2{margin:0;font-size:17px;font-weight:600}
+.rs-form{display:flex;flex-direction:column;gap:14px}
+.rs-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--fx-text-2)}
+.rs-form select.fx-input{appearance:auto}
+.rs-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rs-models{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;padding:8px;border:1px solid var(--fx-line);border-radius:var(--fx-r-sm)}
+.rs-models label{flex-direction:row;align-items:center;gap:8px;color:var(--fx-text);font-size:13px}
+.rs-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.rs-error{color:var(--fx-danger,#f85149);font-size:13px;min-height:0}
+.rs-error:empty{display:none}
+.rs-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:18px}
+.rs-steps>li{display:flex;flex-direction:column;gap:8px}
+.rs-steps>li>b{font-size:14px;font-weight:600}
+.rs-command{margin:0;padding:10px 12px;border-radius:var(--fx-r-sm);background:var(--fx-hover);font:12px/1.5 var(--fx-mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+.rs-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rs-code{font:600 18px/1 var(--fx-mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase;width:16ch;max-width:100%;text-align:center}
+.rs-folder{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border-top:1px solid var(--fx-line);font-size:13px}
+.rs-folder:first-child{border-top:0}
+.rs-folder small{color:var(--fx-muted);font-size:12px;overflow-wrap:anywhere}
+.rs-choices{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto}
+.rs-choices label{flex-direction:row;align-items:center;gap:8px;color:var(--fx-text);overflow-wrap:anywhere}
+.rs-path-select{max-width:100%;font-size:12px}
+.rs-choice{padding:10px 12px;border:1px solid var(--fx-line);border-radius:var(--fx-r-sm);align-items:flex-start!important}
+.rs-choice input{margin-top:4px}
+.rs-subhead{margin:4px 0 0;font-size:14px;font-weight:600}
+details.rs-more summary{cursor:pointer;color:var(--fx-muted);font-size:13px}
+details.rs-more textarea{width:100%;min-height:96px;margin-top:8px;resize:vertical}
+/* Machines page (scheme C, 12-03): a strip per machine, a card per Harness, folders and access below. */
+.rs-machine{display:flex;flex-direction:column;gap:12px}
+.rs-strip{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--fx-line);border-radius:var(--fx-r-card);background:var(--fx-surface)}
+.rs-strip-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rs-strip-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:16px;font-weight:600}
+.rs-strip-main>small{color:var(--fx-muted);font-size:12px}
+.rs-strip .rs-strip-name .rs-pen{display:inline-grid;place-items:center;width:26px;height:26px;min-width:0;min-height:0;padding:0;border:0;border-radius:7px;background:transparent;color:var(--fx-muted)}
+.rs-strip .rs-strip-name .rs-pen svg{width:15px;height:15px}
+.rs-machine .rs-strip .rs-detect{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid var(--fx-line-control);border-radius:var(--fx-r-sm);background:transparent;color:var(--fx-text-2);font:inherit;font-size:13px}
+.rs-machine .rs-strip .rs-detect svg{width:16px;height:16px}
+.rs-machine .rs-strip .rs-refresh{display:inline-grid;place-items:center;width:34px;height:34px;min-width:0;min-height:0!important;padding:0;border:0;border-radius:var(--fx-r-sm);background:transparent;color:var(--fx-muted)}
+.rs-machine .rs-strip .rs-refresh svg{width:16px;height:16px}
+.rs-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.rs-tile{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--fx-line);border-radius:var(--fx-r-card);background:var(--fx-surface);min-width:0}
+.rs-tile-alert{border-color:color-mix(in srgb,var(--fx-warn,#e3b341) 45%,transparent)}
+.rs-tile-off{opacity:.6;padding:10px 14px}
+.rs-tile-head{display:flex;align-items:center;gap:10px}
+.rs-tile-name{flex:1;min-width:0;display:flex;flex-direction:column}
+.rs-tile-name b{font-weight:600}
+.rs-tile-name small,.rs-muted{color:var(--fx-muted);font-size:12px}
+.rs-tile-note{color:var(--fx-muted);font-size:12px}
+.rs-logo{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;font-weight:700;font-size:14px}
+.rs-logo-sm{width:28px;height:28px;border-radius:8px;font-size:12px}
+.rs-logo-claude{background:#3a2418;color:#e8916a}
+.rs-logo-codex{background:#1d2633;color:#9cc0ff}
+.rs-logo-agy{background:#1d2a22;color:#7fd3a0}
+.rs-logo-other{background:var(--fx-hover);color:var(--fx-text-2)}
+.rs-tile .rs-subline .rs-btn-warn{background:var(--fx-warn,#e3b341);border-color:var(--fx-warn,#e3b341);color:#1a1400;font-weight:600}
+.rs-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rs-stat{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:var(--fx-r-sm);background:var(--fx-hover)}
+.rs-stat small{color:var(--fx-muted);font-size:11px}
+.rs-stat b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.rs-stat b.hi,.rs-warn-text{color:var(--fx-warn-text,var(--fx-warn,#e3b341))}
+.rs-bar i.hi{background:var(--fx-warn,#e3b341)}
+.rs-row2{display:flex;align-items:flex-start;gap:8px;padding-top:10px;border-top:1px solid var(--fx-line)}
+.rs-row2-label{flex:none;width:36px;padding-top:5px;color:var(--fx-muted);font-size:12px}
+.rs-row2-body{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rs-row2-body>.rs-stats{flex-basis:100%}
+.rs-row2-note{flex-basis:100%;color:var(--fx-muted);font-size:12px}
+.rs-row2-note.rs-warn-text{color:var(--fx-warn-text,var(--fx-warn,#e3b341))}
+.rs-subline{flex:1;min-width:0;display:flex;align-items:center;gap:7px;min-height:30px;font-size:14px}
+.rs-dot.warn{background:var(--fx-warn,#e3b341)}
+.rs-apis{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px}
+.rs-apis>span{padding:3px 9px;border-radius:var(--fx-r-pill);background:var(--fx-hover);color:var(--fx-text-2);font-size:12px}
+.rs-apis>span.rs-apis-none{background:transparent;padding-left:0;color:var(--fx-muted);font-size:14px}
+.rs-row2 .rs-row2-body .rs-apis-edit{display:inline-flex;align-items:center;justify-content:center;min-height:30px;min-width:30px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--fx-muted)}
+.rs-apis-edit .fx-icon{width:16px;height:16px}
+.rs-bots{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px}
+.rs-bots .rs-bot{padding:3px 9px;border-radius:var(--fx-r-pill);background:var(--fx-hover);color:var(--fx-text-2);font-size:12px;text-decoration:none}
+.rs-bots .rs-bot.warn{background:color-mix(in srgb,var(--fx-warn,#e3b341) 18%,transparent);color:var(--fx-warn-text,var(--fx-warn,#e3b341))}
+@media (hover:hover){.rs-bots .rs-bot:hover{color:var(--fx-text)}}
+.rs-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--fx-muted);font-size:12px}
+.rs-cells{display:flex;flex-direction:column;border:1px solid var(--fx-line);border-radius:var(--fx-r-card);overflow:hidden;background:var(--fx-surface)}
+.rs-cells>.rs-cell,.rs-cells>.rs-pick-row{border-top:1px solid var(--fx-line)}
+.rs-cells>:first-child{border-top:0}
+.rs-cells .rs-cell{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 14px;border:0;border-radius:0;background:transparent;color:var(--fx-text);font:inherit;font-size:14px;text-align:left;text-decoration:none}
+.rs-cells>.rs-cell+.rs-cell{border-top:1px solid var(--fx-line)}
+.rs-cell-icon{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--fx-hover);color:var(--fx-text-2)}
+.rs-cell-icon svg{width:16px;height:16px}
+.rs-cell-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.rs-cell-text small{color:var(--fx-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-cell-chev{color:var(--fx-faint);display:inline-flex}
+.rs-cell-chev svg{width:14px;height:14px}
+.rs-cells .rs-cell.rs-cell-danger{color:var(--fx-danger,#f85149)}
+.rs-cell-fx .rs-cell-icon,.rs-folder-head .rs-cell-icon{color:var(--fx-accent)}
+.rs-cells .rs-cell.rs-cell-sub{padding-left:34px;min-height:46px}
+.rs-secttl{display:flex;justify-content:space-between;margin:4px 4px -4px;color:var(--fx-muted);font-size:12px}
+.rs-folder-head{display:flex;align-items:center;gap:10px}
+.rs-form .rs-folder-head .rs-back{display:grid;place-items:center;width:32px;height:32px;min-width:0;min-height:0;padding:0;border:0;background:transparent;color:var(--fx-text-2)}
+.rs-folder-head .rs-back svg{transform:rotate(180deg);width:18px;height:18px}
+.rs-form .rs-danger-btn{color:var(--fx-danger,#f85149);width:100%}
+.rs-seg{display:flex;padding:3px;border-radius:var(--fx-r-sm);background:var(--fx-hover)}
+.rs-form .rs-seg button{flex:1;min-height:34px;border:0;border-radius:calc(var(--fx-r-sm) - 2px);background:transparent;color:var(--fx-muted);font:inherit;font-size:13px}
+.rs-form .rs-seg button.on{background:var(--fx-surface);color:var(--fx-text)}
+.rs-crumb{display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.rs-form .rs-crumb button{min-height:30px;min-width:0;padding:0 8px;border:0;border-radius:7px;background:transparent;color:var(--fx-text-2);font:inherit;font-size:13px}
+.rs-form .rs-crumb button.cur{background:var(--fx-hover);color:var(--fx-text)}
+.rs-crumb-sep{color:var(--fx-faint)}
+.rs-pick{max-height:min(52dvh,420px);overflow-y:auto}
+.rs-pick.rs-loading{opacity:.55;pointer-events:none}
+.rs-form .rs-pick-row{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:50px;padding:7px 10px 7px 14px;color:var(--fx-text);font-size:14px}
+.rs-pick-row.sel{background:var(--fx-selected)}
+.rs-pick-row.off{opacity:.5}
+.rs-pick-row input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}
+.rs-check-space{width:18px;flex:none}
+.rs-clickable{cursor:pointer}
+.rs-form .rs-pick-row .rs-enter{display:grid;place-items:center;width:36px;height:36px;min-width:0;min-height:0;padding:0;border:0;background:transparent;color:var(--fx-faint)}
+.rs-enter svg{width:16px;height:16px}
+.rs-git{color:#f0883e}
+.rs-new .fx-input{flex:1;min-width:0}
+.rs-switch-row{flex-direction:row!important;align-items:center;justify-content:space-between;color:var(--fx-text)!important}
+.rs-disabled{opacity:.5}
+@media (max-width:719px){
+  .rs-tiles{grid-template-columns:1fr}
+  .rs-content{padding:calc(6px + env(safe-area-inset-top,0px)) 12px 28px;gap:12px}
+  .rs-content .fx-admin-head{gap:8px}
+  .rs-content .fx-admin-head h1{height:44px;padding-left:40px;line-height:44px}
+  .rs-section{gap:8px}
+  .rs-section-head{gap:8px}
+  .rs-item{grid-template-columns:1fr;gap:6px;padding:12px}
+  .rs-item-main{gap:4px}
+  .rs-facts{gap:2px 14px;margin-top:0}
+  .rs-actions{gap:4px}
+  .rs-harnesses{margin-top:0}
+  .rs-empty{padding:16px 12px}
+  .rs-dialog-head{margin-bottom:8px}
+  .rs-form{gap:10px}
+  .rs-steps{gap:12px}
+  .rs-actions{justify-content:flex-start}
+  .rs-harness{grid-template-columns:1fr 1fr}
+  .rs-harness .rs-login{grid-column:1/-1;order:3}
+  .rs-row{grid-template-columns:1fr}
+}
+</style>
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta name="fanxin-frontend-version" content="2026.12.04.1">
+</template>
+<template data-fx-body>
+<div class="rs-app">
+  <div class="rs-content">
+    <div id="adminHead"></div>
+    <div id="view"></div>
+  </div>
+</div>
+
+<dialog id="providerDialog" aria-labelledby="providerTitle">
+  <div class="rs-dialog-head"><h2 id="providerTitle">添加 API</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <form class="rs-form" id="providerForm" method="dialog"></form>
+</dialog>
+
+<dialog id="pairDialog" aria-labelledby="pairTitle">
+  <div class="rs-dialog-head"><h2 id="pairTitle">添加机器</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div class="rs-form" id="pairBody"></div>
+</dialog>
+
+<dialog id="localDialog" aria-labelledby="localTitle">
+  <div class="rs-dialog-head"><h2 id="localTitle">在这台服务器上运行 Agent</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div class="rs-form" id="localBody"></div>
+</dialog>
+
+<dialog id="renameDialog" aria-labelledby="renameTitle">
+  <div class="rs-dialog-head"><h2 id="renameTitle">主机名称</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <form class="rs-form" id="renameForm" method="dialog"></form>
+</dialog>
+
+<dialog id="loginDialog" aria-labelledby="loginTitle">
+  <div class="rs-dialog-head"><h2 id="loginTitle">登录</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div class="rs-form" id="loginBody"></div>
+</dialog>
+
+<dialog id="apisDialog" aria-labelledby="apisTitle">
+  <div class="rs-dialog-head"><h2 id="apisTitle">候选 API</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div class="rs-form" id="apisBody"></div>
+</dialog>
+
+<dialog id="pickerDialog" aria-labelledby="pickerTitle">
+  <div class="rs-dialog-head"><h2 id="pickerTitle">添加目录</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div class="rs-form" id="pickerBody"></div>
+</dialog>
+
+<dialog id="foldersDialog" aria-labelledby="foldersTitle">
+  <div class="rs-dialog-head"><h2 id="foldersTitle">目录</h2><button class="fx-icon-btn" type="button" data-close aria-label="关闭"></button></div>
+  <div class="rs-form" id="foldersBody"></div>
+</dialog>
+
+<!-- FANXIN_UI_SHELL_START -->
+<script src="/ui/shell.js?v=8b0753cb69e8" data-fanxin-shell></script>
+<!-- FANXIN_UI_SHELL_END -->
+<script>
+'use strict';
+const UI = window.FanxinUI;
+const $ = id => document.getElementById(id);
+const VIEW = location.pathname === '/machines' ? 'machines' : 'apis';
+const HARNESS_NAMES = {claude: 'Claude Code', codex: 'Codex', agy: 'Antigravity', dsh: 'DeepSeek Harness',
+  cursor: 'Cursor', opencode: 'OpenCode', copilot: 'GitHub Copilot', kimi: 'Kimi', grok: 'Grok Build', pi: 'Pi',
+  antigravity: 'Antigravity', chatgpt: 'ChatGPT'};
+// Harnesses whose own CLI sign-in Fanxin can run on the machine (client protocol 9).
+const REMOTE_LOGIN = {claude: 'Claude Code', codex: 'Codex', agy: 'Antigravity'};
+const BALANCE_METHODS = [
+  ['auto', '自动识别（DeepSeek、new-api / one-api、sub2api、CRS 依次尝试）'],
+  ['deepseek', 'DeepSeek 官方'],
+  ['openai-billing', 'new-api / one-api 计费接口'],
+  ['sub2api', 'sub2api'],
+  ['crs', 'Claude Relay Service（CRS）'],
+  ['custom', '自定义接口'],
+  ['none', '不查询'],
+];
+const METHOD_LABEL = {deepseek: 'DeepSeek', 'openai-billing': 'new-api / one-api', sub2api: 'sub2api', crs: 'CRS', custom: '自定义接口'};
+
+function h(tag, cls, ...children) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  for (const child of children) if (child != null && child !== false) el.append(child);
+  return el;
+}
+function button(label, cls, onClick, attrs = {}) {
+  const b = h('button', cls, label);
+  b.type = 'button';
+  for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v);
+  if (onClick) b.addEventListener('click', onClick);
+  return b;
+}
+function badge(text, tone) { return h('span', 'fx-badge' + (tone ? ' fx-badge-' + tone : ''), text); }
+function link(text, href, cls = 'fx-btn fx-btn-ghost fx-btn-sm') { const a = h('a', cls, text); a.href = href; return a; }
+function uuid() { return crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)); }
+function host(url) { try { return new URL(url).host; } catch { return url || ''; } }
+function ago(ms) {
+  if (!ms) return '';
+  const s = Math.max(0, (Date.now() - ms) / 1000);
+  if (s < 90) return '刚刚';
+  if (s < 3600) return `${Math.round(s / 60)} 分钟前`;
+  if (s < 86400) return `${Math.round(s / 3600)} 小时前`;
+  return `${Math.round(s / 86400)} 天前`;
+}
+function resetText(value) {
+  if (!value) return '';
+  const ms = value > 1e12 ? value : value * 1000;
+  const d = new Date(ms);
+  return d.toLocaleString('zh-CN', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) + ' 重置';
+}
+function usedBy(entry) {
+  if (!entry || !entry.bots) return '没有 Bot 使用';
+  return `${entry.bots} 个 Bot 使用` + (entry.users > 1 ? `（${entry.users} 位用户）` : '');
+}
+
+async function api(path, {method = 'GET', body} = {}) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (method !== 'GET') headers['X-Request-ID'] = uuid();
+  const response = await fetch(path, {method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'same-origin'});
+  if (response.status === 401) { location.href = '/login?next=' + encodeURIComponent(location.pathname); throw Error('请先登录'); }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(typeof data.detail === 'string' ? data.detail : `请求失败（${response.status}）`);
+  return data;
+}
+async function run(task, control) {
+  if (control) control.disabled = true;
+  try { return await task(); }
+  catch (error) { UI.toast(error.message || String(error), {tone: 'danger'}); }
+  finally { if (control) control.disabled = false; }
+}
+function windowsList(windows) {
+  const list = h('div', 'rs-windows');
+  for (const w of windows || []) {
+    const used = Math.max(0, Math.min(100, Number(w.used_percent) || 0));
+    const bar = h('div', 'rs-bar'); const fill = h('i'); fill.style.width = used + '%'; bar.append(fill);
+    const row = h('div', 'rs-window', h('span', null, w.label || ''), bar, h('span', 'rs-count', Math.round(used) + '%'));
+    if (w.resets_at) row.title = resetText(w.resets_at);
+    list.append(row);
+  }
+  return list;
+}
+
+let usage = {providers: {}, machines: {}};
+let devices = [], scans = {}, paths = {}, localState = null;
+// Every subscription from /api/subscriptions (one shape whatever is behind it), with the machines still being read.
+let subs = {items: [], machines: {}, loading: true, reading: {}};
+const SERVER = 'server';
+let hostSel = (() => { try { return new URLSearchParams(location.search).get('host') || sessionStorage.getItem('fx-host') || SERVER; } catch { return SERVER; } })();
+const render = () => (VIEW === 'machines' ? renderMachines() : renderProviders());
+function serverName() { return localState?.server_name || devices.find(d => d.local)?.name || '主服务器'; }
+// The machine Fanxin's backend runs on comes first; paired machines follow.
+function hostList() {
+  return [{id: SERVER, name: serverName(), online: true, device: devices.find(d => d.local) || null},
+    ...devices.filter(d => !d.local).map(d => ({id: d.id, name: d.name, online: online(d), device: d}))];
+}
+function currentHost() { const list = hostList(); return list.find(x => x.id === hostSel) || list[0]; }
+function hostChips(extra) {
+  const nav = h('div', 'rs-chips'); nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', '主机');
+  const cur = currentHost();
+  for (const item of hostList()) {
+    const chip = h('button', 'rs-chip', h('span', 'rs-dot' + (item.online ? ' on' : '')), h('span', 'rs-chip-name', item.name));
+    chip.type = 'button'; chip.setAttribute('role', 'tab'); chip.setAttribute('aria-selected', String(item.id === cur.id)); chip.title = item.name;
+    chip.addEventListener('click', () => { hostSel = item.id; try { sessionStorage.setItem('fx-host', item.id); } catch {} render(); });
+    nav.append(chip);
+  }
+  if (extra) nav.append(extra);
+  UI.scrollableTabs(nav);
+  return nav;
+}
+function sectionHead(title, text) {
+  const btn = h('button', 'rs-info'); btn.append(UI.icon('info')); btn.type = 'button'; btn.setAttribute('aria-label', title + '说明'); btn.setAttribute('aria-expanded', 'false');
+  const tip = h('p', 'rs-hint rs-tip', text); tip.hidden = true;
+  btn.addEventListener('click', () => { tip.hidden = !tip.hidden; btn.setAttribute('aria-expanded', String(!tip.hidden)); });
+  return [h('div', 'rs-section-head', h('h2', null, title), btn), tip];
+}
+function openRename(item) {
+  const form = $('renameForm');
+  const name = h('input', 'fx-input'); name.maxLength = 64; name.required = true; name.value = item.name; name.setAttribute('aria-label', '主机名称');
+  const error = h('div', 'rs-error');
+  const save = h('button', 'fx-btn fx-btn-primary', '保存'); save.type = 'submit';
+  form.replaceChildren(h('label', null, '主机名称', name), error,
+    h('div', 'rs-dialog-actions', button('取消', 'fx-btn fx-btn-ghost', () => $('renameDialog').close()), save));
+  form.onsubmit = event => {
+    event.preventDefault(); error.textContent = '';
+    run(async () => {
+      const value = name.value.trim();
+      try {
+        if (item.id === SERVER) await api('/api/admin/server-name', {method: 'PUT', body: {name: value}});
+        else await api('/api/hapi/devices/' + item.id, {method: 'PATCH', body: {name: value}});
+      } catch (e) { error.textContent = e.message; return; }
+      $('renameDialog').close();
+      UI.toast('已改名', {tone: 'good'});
+      await (VIEW === 'machines' ? loadMachines() : loadProviders());
+    }, save);
+  };
+  $('renameDialog').showModal(); name.select();
+}
+function renameButton(item) { return button('改名', 'fx-btn fx-btn-ghost fx-btn-sm', () => openRename(item)); }
+
+/* ================================================================== API page */
+let providers = [], quota = null;
+
+function balanceText(reading) {
+  if (!reading) return '正在查询…';
+  const unit = reading.currency === 'CNY' ? '¥' : reading.currency === 'USD' ? '$' : '';
+  switch (reading.status) {
+    case 'ok':
+      if (reading.unlimited) return '不限额';
+      if (reading.balance == null) return '余额未知';
+      return (reading.period ? reading.period + '剩余 ' : '余额 ') + unit + Number(reading.balance).toFixed(2) + (unit ? '' : ' ' + (reading.currency || ''));
+    case 'invalid_key': return 'Key 无效';
+    case 'off': return '不查询余额';
+    case 'error': return reading.detail || '查询失败';
+    default: return '不支持查询';
+  }
+}
+
+async function loadProviders(refresh = false) {
+  const [list, use, q] = await Promise.all([api('/api/providers'), api('/api/admin/resource-usage'), api('/api/balances' + (refresh ? '?refresh=1' : ''))]);
+  providers = list; usage = use; quota = q;
+  renderProviders();
+}
+
+function renderProviders() {
+  const view = $('view');
+  const list = h('div', 'rs-list');
+  const readings = Object.fromEntries((quota?.apis || []).map(a => [a.id, a]));
+  for (const p of providers) {
+    const id = 'custom:' + p.id;
+    const reading = p.enabled ? readings[id] : {status: 'off'};
+    const tone = reading?.status === 'ok' ? '' : reading?.status === 'invalid_key' ? 'danger' : reading?.status === 'error' ? 'warn' : '';
+    const balance = h('span', 'rs-balance', balanceText(reading));
+    if (tone) balance.style.color = `var(--fx-${tone === 'danger' ? 'danger' : 'warning'})`;
+    const main = h('div', 'rs-item-main',
+      h('div', 'rs-title', p.name, p.enabled ? null : badge('已停用'), p.has_api_key ? null : badge('没有 Key', 'warn')),
+      h('div', 'rs-sub', p.base_url),
+      h('div', 'rs-facts',
+        h('span', null, h('b', null, '额度'), balance),
+        h('span', null, h('b', null, '模型'), `${p.model_ids.length} 个`),
+        h('span', null, h('b', null, '使用'), usedBy(usage.providers[id]))));
+    const actions = h('div', 'rs-actions',
+      button('测试', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(async () => {
+        const result = await api(`/api/providers/${p.id}/test`, {method: 'POST'});
+        UI.toast(`连接正常${result.models ? `，读到 ${result.models.length ?? result.models} 个模型` : ''}`, {tone: 'good'});
+      }, event.currentTarget)),
+      button('编辑', 'fx-btn fx-btn-ghost fx-btn-sm', () => openProvider(p)),
+      button(p.enabled ? '停用' : '启用', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(async () => {
+        await api(`/api/providers/${p.id}`, {method: 'PATCH', body: {enabled: !p.enabled}});
+        await loadProviders();
+      }, event.currentTarget)),
+      button('删除', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(async () => {
+        const used = usage.providers[id]?.bots || 0;
+        if (!confirm(used ? `有 ${used} 个 Bot 正在使用「${p.name}」，删除后它们会显示为不可用。确定删除？` : `删除「${p.name}」？`)) return;
+        await api(`/api/providers/${p.id}`, {method: 'DELETE'});
+        await loadProviders();
+      }, event.currentTarget)));
+    list.append(h('div', 'rs-item', main, actions));
+  }
+  if (!providers.length) list.append(h('div', 'rs-empty', '还没有 API。添加后，Bot 可以直接调用它，电脑上的 Claude Code 和 Codex 也可以用它启动。'));
+  const add = button(UI.icon('plus'), 'fx-btn fx-btn-primary fx-btn-sm', () => openProvider(null));
+  add.append('添加 API');
+  const refresh = button('刷新余额', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(() => loadProviders(true), event.currentTarget));
+  list.prepend(h('div', 'rs-toolbar', refresh, add));
+
+  view.replaceChildren(
+    h('section', 'rs-section', ...sectionHead('繁星的 API', '所有机器共用这一套。Key 只保存在服务器上，余额由接口的余额查询读取。每台机器上的智能体能用哪些，在“机器”页设置。'), list));
+}
+
+function mainProtocol(p) {
+  const counts = {};
+  for (const m of p?.model_ids || []) { const v = p.chat_apis?.[m] || 'chat_completions'; counts[v] = (counts[v] || 0) + 1; }
+  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'chat_completions';
+}
+
+function openProvider(p) {
+  const form = $('providerForm');
+  $('providerTitle').textContent = p ? `编辑 ${p.name}` : '添加 API';
+  const field = (label, input, hint) => { const l = h('label', null, label, input); if (hint) l.append(h('span', 'rs-hint', hint)); return l; };
+  const input = (value, attrs = {}) => { const i = h('input', 'fx-input'); i.value = value || ''; for (const [k, v] of Object.entries(attrs)) i.setAttribute(k, v); return i; };
+  const name = input(p?.name, {required: '', maxlength: '100', placeholder: '例如 DeepSeek'});
+  const base = input(p?.base_url, {required: '', type: 'url', placeholder: 'https://api.example.com/v1'});
+  const claudeBase = input(p?.anthropic_base_url, {type: 'url', placeholder: '例如 https://api.deepseek.com/anthropic'});
+  const key = input('', {type: 'password', autocomplete: 'off', placeholder: p?.has_api_key ? '已保存，留空则不修改' : '仅保存在服务器'});
+  const models = input((p?.model_ids || []).join(', '), {placeholder: '模型 ID，多个用逗号分隔'});
+  const picker = h('div', 'rs-models'); picker.hidden = true;
+  const fetchModels = button('从上游获取列表', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(async () => {
+    const data = await api('/api/providers/models', {method: 'POST', body: {base_url: base.value, api_key: key.value, provider_id: p?.id || null}});
+    const chosen = new Set(models.value.split(',').map(s => s.trim()).filter(Boolean));
+    picker.replaceChildren(...data.models.map(m => {
+      const box = h('input'); box.type = 'checkbox'; box.checked = chosen.has(m.id);
+      box.addEventListener('change', () => {
+        const now = new Set(models.value.split(',').map(s => s.trim()).filter(Boolean));
+        if (box.checked) now.add(m.id); else now.delete(m.id);
+        models.value = [...now].join(', ');
+      });
+      return h('label', null, box, m.id);
+    }));
+    picker.hidden = !data.models.length;
+    if (!data.models.length) UI.toast('上游没有返回模型');
+  }, event.currentTarget));
+  const protocol = h('select', 'fx-input');
+  for (const [value, label] of [['chat_completions', 'Chat Completions（大多数 OpenAI 兼容接口）'], ['responses', 'Responses API（只支持它的模型）']]) protocol.append(new Option(label, value));
+  protocol.value = mainProtocol(p);
+  const method = h('select', 'fx-input');
+  for (const [value, label] of BALANCE_METHODS) method.append(new Option(label, value));
+  method.value = p?.balance_method || 'auto';
+  const config = p?.balance_config || {};
+  const customUrl = input(config.url, {placeholder: '/api/user/balance 或完整地址'});
+  const customPath = input(config.path, {placeholder: 'data.balance'});
+  const customCurrency = input(config.currency, {placeholder: 'USD / CNY', maxlength: '10'});
+  const custom = h('div', 'rs-form',
+    field('余额接口', customUrl, '用 GET 请求，Key 作为 Bearer 令牌；只能是这个 API 的同一地址。'),
+    h('div', 'rs-row', field('余额字段', customPath, '返回 JSON 里余额所在的位置'), field('货币', customCurrency)));
+  const syncCustom = () => { custom.hidden = method.value !== 'custom'; };
+  method.addEventListener('change', syncCustom); syncCustom();
+  const error = h('div', 'rs-error');
+  const save = h('button', 'fx-btn fx-btn-primary', p ? '保存' : '添加'); save.type = 'submit';
+  const cancel = button('取消', 'fx-btn fx-btn-ghost', () => $('providerDialog').close());
+  const modelsHead = h('div', 'rs-section-head', h('span', 'rs-hint', '模型'), fetchModels);
+  form.replaceChildren(field('名称', name), field('Base URL（OpenAI 兼容）', base), field('API Key', key),
+    field('Anthropic 兼容地址（可选）', claudeBase, '这个 API 提供 Anthropic 协议时，它的地址填在这里，Claude Code 等用 Anthropic 协议的程序走它。留空时，已知的（如 DeepSeek）自动用对的地址，其他的用上面的 Base URL。'),
+    h('div', 'rs-form', modelsHead, models, picker),
+    field('接口协议', protocol, '新加的模型使用这里的协议；已有模型单独设置的协议保持不变。'),
+    field('余额查询', method), custom, error, h('div', 'rs-dialog-actions', cancel, save));
+  form.onsubmit = event => {
+    event.preventDefault();
+    error.textContent = '';
+    run(async () => {
+      const ids = [...new Set(models.value.split(',').map(s => s.trim()).filter(Boolean))];
+      const before = p ? mainProtocol(p) : null;
+      const chat_apis = {};
+      for (const m of ids) {
+        const own = p?.chat_apis?.[m];
+        chat_apis[m] = own && own !== before ? own : protocol.value;
+      }
+      const body = {name: name.value.trim(), base_url: base.value.trim(), anthropic_base_url: claudeBase.value.trim(), model_ids: ids, chat_apis,
+                    balance_method: method.value,
+                    balance_config: {url: customUrl.value.trim(), path: customPath.value.trim(), currency: customCurrency.value.trim()}};
+      if (key.value.trim() || !p) body.api_key = key.value.trim();
+      try {
+        await api(p ? `/api/providers/${p.id}` : '/api/providers', {method: p ? 'PATCH' : 'POST', body});
+      } catch (e) { error.textContent = e.message; return; }
+      $('providerDialog').close();
+      await loadProviders(true);
+    }, save);
+  };
+  $('providerDialog').showModal();
+  name.focus();
+}
+
+/* ================================================================== Machines page */
+async function loadMachines() {
+  const [data, use, local, list] = await Promise.all([api('/api/hapi/devices'), api('/api/admin/resource-usage'),
+    api('/api/admin/local-machine').catch(() => null), api('/api/providers').catch(() => [])]);
+  devices = data.devices || []; usage = use; localState = local; providers = list;
+  render();
+  await Promise.all([loadSubscriptions(), ...devices.map(loadScan)]);
+}
+async function loadScan(device) {
+  try { const data = await api(`/api/hapi/devices/${device.id}/agent-actions`); scans[device.id] = data.scan; paths[device.id] = data.selected_paths || {}; }
+  catch { scans[device.id] = null; }
+  render();
+}
+// All subscriptions, or one machine's again (refresh waits for that machine to read them fresh).
+async function loadSubscriptions(machine = null, refresh = false) {
+  if (machine) subs.reading[machine] = true; else subs.loading = true;
+  render();
+  try {
+    const query = new URLSearchParams();
+    if (machine) query.set('machine', machine);
+    if (refresh) query.set('refresh', '1');
+    const data = await api('/api/subscriptions' + (query.size ? '?' + query : ''));
+    if (machine) {
+      subs.items = [...subs.items.filter(i => i.machine.id !== machine), ...data.items];
+      subs.machines = {...subs.machines, ...data.machines};
+    } else Object.assign(subs, {items: data.items, machines: data.machines});
+    subs.error = null;
+  } catch (error) { subs.error = error.message; }
+  if (machine) delete subs.reading[machine]; else subs.loading = false;
+  render();
+}
+// Follows a scan until the machine reports back (a cold machine can take a minute).
+async function waitForScan(device) {
+  for (let i = 0; i < 40; i++) {
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    const data = await api(`/api/hapi/devices/${device.id}/agent-actions`);
+    const active = (data.actions || []).some(a => a.action === 'scan' && ['pending', 'running'].includes(a.state));
+    if (!active) {
+      scans[device.id] = data.scan; paths[device.id] = data.selected_paths || {};
+      render();
+      if ((data.actions || []).some(a => a.action === 'scan' && a.state === 'failed')) UI.toast('扫描没有完成，请确认这台机器在线后重试', {tone: 'danger'});
+      return;
+    }
+  }
+  UI.toast('扫描还没有结果，稍后刷新页面查看');
+}
+function online(device) { return device.last_seen && Date.now() / 1000 - device.last_seen < 120; }
+
+// Sign a Harness in on the machine: the machine runs the CLI's own sign-in and sends its link here; the person opens
+// it (on this phone or any browser), and for Claude Code / Antigravity pastes back the code the page shows.
+let loginRun = null;
+async function openLogin(device, agent) {
+  const body = $('loginBody'), name = REMOTE_LOGIN[agent];
+  $('loginTitle').textContent = `登录 ${name} · ${device.name || '这台电脑'}`;
+  body.replaceChildren(h('p', 'rs-login-state', '正在这台电脑上启动登录…'));
+  $('loginDialog').showModal();
+  const run = loginRun = {device, agent, id: null, done: false, shown: ''};
+  try {
+    const started = await api(`/api/hapi/devices/${device.id}/login`, {method: 'POST', body: {agent}});
+    run.id = started.id;
+    showLogin(run, started);
+  } catch (error) { body.replaceChildren(h('p', 'rs-login-state bad', error.message)); return; }
+  while (loginRun === run && !run.done && $('loginDialog').open) {
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    if (loginRun !== run || !$('loginDialog').open) break;
+    try { showLogin(run, await api(`/api/hapi/devices/${device.id}/login/${run.id}`)); } catch {}
+  }
+}
+function showLogin(run, view) {
+  const body = $('loginBody'), name = REMOTE_LOGIN[run.agent];
+  // Redraw only when something changed, so a half-typed code is not wiped by the next poll.
+  const key = [view.state, view.link, view.user_code, view.code_submitted, view.error].join('|');
+  if (run.shown === key) return;
+  run.shown = key;
+  if (view.state === 'completed') {
+    run.done = true;
+    body.replaceChildren(h('p', 'rs-login-state good', `${name} 已登录。`),
+      h('div', 'rs-actions', button('完成', 'fx-btn fx-btn-primary', () => $('loginDialog').close())));
+    loadSubscriptions(run.device.id, true);
+    return;
+  }
+  if (view.state === 'failed') {
+    run.done = true;
+    body.replaceChildren(h('p', 'rs-login-state bad', view.error || '登录没有完成'),
+      h('div', 'rs-actions', button('重新开始', 'fx-btn fx-btn-primary', () => openLogin(run.device, run.agent))));
+    return;
+  }
+  if (!view.link) { body.replaceChildren(h('p', 'rs-login-state', '正在这台电脑上启动登录…（第一次可能要半分钟）')); return; }
+  const open = h('a', 'fx-btn fx-btn-primary', '打开登录页面');
+  open.href = view.link; open.target = '_blank'; open.rel = 'noopener noreferrer';
+  const steps = [h('div', 'rs-step', h('b', null, '1. 打开登录页面，用你的账号登录并授权'), open)];
+  if (view.user_code) {
+    const code = h('div', 'rs-code', view.user_code);
+    const copy = button('复制代码', 'fx-btn fx-btn-ghost fx-btn-sm', async () => {
+      try { await navigator.clipboard.writeText(view.user_code); UI.toast('已复制'); } catch { UI.toast('请手动记下代码'); }
+    });
+    steps.push(h('div', 'rs-step', h('b', null, '2. 在页面里输入这个一次性代码'), code, copy,
+      h('p', null, '输入后回到这里稍等，电脑上的 Codex 会自动完成登录。')));
+  }
+  if (view.needs_code) {
+    if (view.code_submitted) {
+      steps.push(h('div', 'rs-step', h('b', null, '2. 代码已交给电脑'), h('p', null, '正在完成登录…')));
+    } else {
+      const input = h('textarea', 'fx-input'); input.rows = 3; input.spellcheck = false;
+      input.placeholder = run.agent === 'agy' ? '粘贴授权后页面上的代码，或跳转后的完整地址' : '粘贴授权后页面上显示的代码';
+      const send = button('提交', 'fx-btn fx-btn-primary', event => runTask(async () => {
+        const code = input.value.trim();
+        if (!code) throw Error('请先粘贴代码');
+        showLogin(run, await api(`/api/hapi/devices/${run.device.id}/login/${run.id}/code`, {method: 'POST', body: {code}}));
+      }, event.currentTarget));
+      steps.push(h('div', 'rs-step', h('b', null, run.agent === 'agy' ? '2. 授权后把页面上的代码（或跳转后的地址）粘贴到这里' : '2. 授权后把页面上显示的代码粘贴到这里'), input, send));
+    }
+  }
+  steps.push(h('p', 'rs-login-state', '登录在这台电脑上的官方命令行里完成，繁星不保存你的账号、代码或令牌。10 分钟内有效。'));
+  body.replaceChildren(...steps);
+}
+const runTask = (task, control) => run(task, control);
+
+function shortPath(path) { const parts = String(path).split(/[\\/]/).filter(Boolean); return parts.length > 3 ? parts[0] + '\\…\\' + parts.slice(-2).join('\\') : String(path); }
+// Claude Code and Codex: when the machine has more than one copy, choose which one Bots start.
+function pathPicker(device, entry) {
+  const options = Array.isArray(entry.candidates) ? entry.candidates : [];
+  const selected = paths[device.id]?.[entry.agent] || '';
+  if (!['codex', 'claude'].includes(entry.agent) || (options.length < 2 && !selected)) return null;
+  const select = h('select', 'fx-input rs-path-select'); select.setAttribute('aria-label', `${HARNESS_NAMES[entry.agent]} 使用哪一个`);
+  select.append(new Option(`自动（${shortPath(options[0]?.path || '')}）`, ''));
+  if (selected && !options.some(o => o.path.toLowerCase() === selected.toLowerCase())) select.append(new Option(`上次扫描没找到：${shortPath(selected)}`, selected));
+  for (const o of options) {
+    const broken = ['failed', 'timeout'].includes(o.version_status);
+    const option = new Option(`${broken ? '无法运行 · ' : ''}${o.version ? o.version + ' · ' : ''}${shortPath(o.path)}`, o.path);
+    option.disabled = broken; option.title = o.path; select.append(option);
+  }
+  select.value = selected;
+  select.disabled = !(Number(device.manager_protocol) >= 7);
+  if (select.disabled) select.title = '先更新这台机器的客户端';
+  select.onchange = () => run(() => choosePath(device, entry.agent, select.value), select);
+  return select;
+}
+// Scheme C (12-03): one card per Harness with its subscription sign-in, quota, the APIs Bots may pick on this
+// machine, and how many Bots use it; the machine itself is a strip on top, the rest (folders, access) below.
+const API_HARNESSES = new Set(['claude', 'codex']);
+const LOGO = {claude: ['C', 'claude'], codex: ['X', 'codex'], agy: ['A', 'agy'], antigravity: ['A', 'agy'], chatgpt: ['G', 'codex']};
+function logo(id, small) {
+  const [letter, tone] = LOGO[id] || [(HARNESS_NAMES[id] || id || '?').slice(0, 1).toUpperCase(), 'other'];
+  return h('span', `rs-logo rs-logo-${tone}${small ? ' rs-logo-sm' : ''}`, letter);
+}
+function providerName(id) {
+  const p = providers.find(x => 'custom:' + x.id === id);
+  return p ? p.name : '已删除的 API';
+}
+function quotaStats(windows) {
+  return h('div', 'rs-stats', ...windows.slice(0, 4).map(w => {
+    const used = Math.max(0, Math.min(100, Number(w.used_percent) || 0));
+    const bar = h('div', 'rs-bar'); const fill = h('i'); fill.style.width = used + '%'; if (used >= 75) fill.className = 'hi'; bar.append(fill);
+    const stat = h('div', 'rs-stat', h('small', null, w.label || ''), h('b', used >= 75 ? 'hi' : null, Math.round(used) + '%'), bar);
+    if (w.resets_at) stat.title = resetText(w.resets_at);
+    return stat;
+  }));
+}
+// The APIs a Harness here can actually start with: the ones this machine allows, that are switched on and have a key.
+function usableApis(device, id) {
+  const limit = usage.machine_apis?.[device.id]?.[id];
+  return providers.filter(p => p.enabled !== false && p.has_api_key !== false && (limit === undefined || limit.includes('custom:' + p.id)));
+}
+function tileRow(label, ...content) {
+  return h('div', 'rs-row2', h('span', 'rs-row2-label', label), h('div', 'rs-row2-body', ...content.filter(Boolean)));
+}
+function apiRow(device, id) {
+  const list = usableApis(device, id);
+  const chips = h('div', 'rs-apis');
+  if (!list.length) chips.append(h('span', 'rs-apis-none', '没有'));
+  else chips.append(...list.map(p => h('span', null, p.name)));
+  const edit = button(null, 'rs-apis-edit', () => openApis(device, id), {title: '选择这里能用哪些 API', 'aria-label': '选择能用的 API'});
+  edit.append(UI.icon('edit'));
+  const old = Number(device.manager_protocol) < 8 ? h('small', 'rs-row2-note', '更新这台电脑上的繁星客户端后才能用 API') : null;
+  return tileRow('API', chips, edit, old);
+}
+// One Agent (or one of the server's own subscriptions, device null): its subscription, the APIs it may use, its Bots.
+function harnessTile(device, id, {entry, item, loading} = {}) {
+  const found = entry ? entry.found : true;
+  const name = item?.name || HARNESS_NAMES[id] || id;
+  if (found === false) {
+    return h('div', 'rs-tile rs-tile-off', h('div', 'rs-tile-head', logo(id, true), h('div', 'rs-tile-name', h('b', null, name)), h('small', 'rs-muted', '未安装')));
+  }
+  const state = item?.login;
+  const signedIn = state === 'signed_in';
+  const canLogin = device && REMOTE_LOGIN[id] && device.access === 'execute' && online(device) && Number(device.manager_protocol) >= 9;
+  const bots = usage.machines[device ? device.id : SERVER]?.[id]?.list || item?.bots || [];
+  const stuck = state === 'signed_out' ? bots.filter(b => b.auth_type === 'subscription') : [];
+  const tile = h('div', 'rs-tile' + (stuck.length ? ' rs-tile-alert' : ''),
+    h('div', 'rs-tile-head', logo(id), h('div', 'rs-tile-name', h('b', null, name), entry?.version ? h('small', null, entry.version) : null)));
+  if (entry?.path) tile.title = entry.path;
+
+  // 订阅: signed in or not, and the button that signs in from here.
+  const status = signedIn ? [h('i', 'rs-dot on'), h('span', null, ['已登录', item.plan].filter(Boolean).join(' · '))]
+    : state === 'signed_out' ? [h('i', 'rs-dot warn'), h('span', null, '未登录')]
+    : !item && loading ? [h('span', 'rs-muted', '正在读取…')]
+    : [h('span', 'rs-muted', '读不到')];
+  const sub = h('div', 'rs-subline', ...status);
+  if (canLogin) sub.append(button(signedIn ? '重新登录' : '登录', 'fx-btn fx-btn-sm ' + (signedIn ? 'fx-btn-ghost' : 'rs-btn-warn'), () => openLogin(device, id)));
+  const notes = [];
+  if (!signedIn && item?.note) notes.push(item.note);
+  if (device && !signedIn && !canLogin && REMOTE_LOGIN[id] && online(device) && state === 'signed_out' && Number(device.manager_protocol) < 9) notes.push('更新这台电脑上的繁星客户端后，可以在这里登录');
+  const row = tileRow('订阅', sub, ...notes.map(n => h('small', 'rs-row2-note', n)));
+  tile.append(row);
+  if (signedIn && item.windows?.length) row.lastChild.append(quotaStats(item.windows));
+  if (device && API_HARNESSES.has(id) && device.access === 'execute') tile.append(apiRow(device, id));
+  const picker = device && entry ? pathPicker(device, entry) : null;
+  if (picker) tile.append(tileRow('程序', picker));
+  if (bots.length) tile.append(botsRow(bots, stuck));
+  return tile;
+}
+// The Bots on this Agent; the ones that use the subscription are marked while it is signed out.
+function botsRow(bots, stuck) {
+  const shown = bots.slice(0, 4);
+  const names = h('div', 'rs-bots', ...shown.map(bot => {
+    const a = h('a', 'rs-bot' + (stuck.includes(bot) ? ' warn' : ''), bot.name);
+    a.href = botLink(bot.id);
+    if (stuck.includes(bot)) a.title = '用订阅，登录后才能用';
+    return a;
+  }));
+  if (bots.length > shown.length) names.append(h('span', 'rs-muted', `等 ${bots.length} 个`));
+  return tileRow('Bot', names, stuck.length ? h('small', 'rs-row2-note rs-warn-text', `标黄的 ${stuck.length} 个用订阅，登录后才能用`) : null);
+}
+
+// One machine's strip, Harness cards and folder summary (paired machines and this server's own Agents look the same).
+function deviceParts(device, {local = false} = {}) {
+  const isOnline = online(device);
+  const scan = scans[device.id];
+  const loading = subs.loading || !!subs.reading[device.id];
+  const byHarness = Object.fromEntries(subs.items.filter(i => i.machine.id === device.id).map(x => [x.harness, x]));
+  const bots = usage.machines[device.id] || {};
+  const tiles = [], off = [];
+  const seen = new Set();
+  for (const entry of scan?.agents || []) {
+    if (!entry.found && !byHarness[entry.agent] && !bots[entry.agent]) continue;
+    seen.add(entry.agent);
+    (entry.found ? tiles : off).push(harnessTile(device, entry.agent, {entry, item: byHarness[entry.agent], loading}));
+  }
+  for (const [id, item] of Object.entries(byHarness)) {
+    if (seen.has(id) || !item.installed) continue;
+    seen.add(id);
+    tiles.push(harnessTile(device, id, {item, loading}));
+  }
+  if (!tiles.length && !off.length) {
+    tiles.push(h('div', 'rs-empty', scan === undefined || loading ? '正在读取…' : scan ? '这台机器上没有找到支持的 Harness。' : isOnline ? '还没有检测过，点右上角的“检测”。' : '连接后会自动显示这台机器上的 Harness。'));
+  }
+  const meta = [isOnline ? '在线' : device.last_seen ? `离线 · ${ago(device.last_seen * 1000)}在线` : '还没有连接'];
+  if (!local) meta.push(device.access === 'execute' ? '可以运行 Agent' : device.access === 'history' ? '只读历史' : '只看状态');
+  if (subs.machines[device.id]?.error) meta.push(subs.machines[device.id].error);
+  const detect = button(null, 'rs-detect', event => run(async () => {
+    await api(`/api/hapi/devices/${device.id}/agent-actions`, {method: 'POST', body: {action: 'scan'}});
+    UI.toast('正在检测这台机器上的 Harness…');
+    await waitForScan(device);
+    await loadSubscriptions(device.id, true);
+  }, event.currentTarget), device.access === 'execute' && isOnline ? {title: '重新检测程序和登录状态'} : {disabled: '', title: '这台机器连接后才能检测'});
+  detect.append(UI.icon('search'), h('span', null, '检测'));
+  // Reloads this machine as the server knows it now (connection, client version, folders) and its Harnesses.
+  const refresh = button(null, 'rs-refresh', event => run(async () => { await reloadDevice(device.id); await Promise.all([loadScan(device), loadSubscriptions(device.id)]); UI.toast('已刷新'); }, event.currentTarget),
+    {'aria-label': '刷新', title: '刷新这台机器的状态'});
+  refresh.append(UI.icon('refresh'));
+  const active = (device.workspaces || []).filter(w => w.state !== 'archived');
+  const projects = active.filter(w => w.kind !== 'fanxin');
+  const folderCell = cell(UI.icon('folder'), '目录 · ' + active.length + ' 个',
+    [active.some(w => w.kind === 'fanxin') ? '繁星工作区' : null, ...projects.map(w => w.name)].filter(Boolean).join('、') || '还没有目录', () => openFolders(device));
+  return {isOnline, meta: meta.join(' · '), detect, refresh, tiles: [...tiles, ...off], folderCell};
+}
+function cell(icon, title, sub, onClick, cls = '') {
+  const row = h(onClick ? 'button' : 'div', 'rs-cell ' + cls, icon ? h('span', 'rs-cell-icon', icon) : null,
+    h('span', 'rs-cell-text', h('span', null, title), sub ? h('small', null, sub) : null));
+  if (onClick) { row.type = 'button'; row.addEventListener('click', onClick); row.append(h('span', 'rs-cell-chev', UI.icon('chevron'))); }
+  return row;
+}
+function strip(item, parts, extra) {
+  const pen = button(null, 'rs-pen', () => openRename(item), {'aria-label': '改名', title: '改名'});
+  pen.append(UI.icon('edit'));
+  return h('div', 'rs-strip', h('span', 'rs-dot' + (parts.isOnline ? ' on' : '')),
+    h('div', 'rs-strip-main', h('div', 'rs-strip-name', h('span', null, item.name), pen, ...(extra || [])), h('small', null, parts.meta)),
+    parts.refresh, parts.detect);
+}
+
+// The server's own subscriptions (ChatGPT, Antigravity): one card each, like the Agents.
+function serverSubTiles() {
+  return subs.items.filter(i => i.machine.id === SERVER).map(item => harnessTile(null, item.harness, {item, loading: subs.loading}));
+}
+
+// The machine Fanxin itself runs on: its own subscriptions, and its own Agents once enabled (docs/bot-design.md section 15).
+function serverCard() {
+  const own = devices.find(d => d.local);
+  const item = {id: SERVER, name: serverName()};
+  const box = h('div', 'rs-machine');
+  if (localState?.enabled && own) {
+    const parts = deviceParts(own, {local: true});
+    parts.meta = [parts.isOnline ? '已连接' : localState.mode === 'dedicated' ? '等待安装好的服务连接' : localState.process?.running ? '正在连接…' : '没有运行',
+      localState.mode === 'dedicated' ? '单独用户运行' : '和繁星同一用户'].join(' · ');
+    box.append(strip(item, parts, item.name === '主服务器' ? [] : [badge('主服务器', '')]));
+    if (!parts.isOnline) box.append(localHelp());
+    box.append(h('div', 'rs-tiles', ...serverSubTiles(), ...parts.tiles));
+    const more = h('div', 'rs-cells', parts.folderCell);
+    if (localState.mode === 'same-user') more.append(cell(UI.icon('refresh'), '重启这台服务器上的 Agent', null, event => run(async () => {
+      localState = await api('/api/admin/local-machine/restart', {method: 'POST'});
+      UI.toast('已重启，稍后自动刷新'); setTimeout(() => run(loadMachines), 8000);
+    }, event.currentTarget)));
+    more.append(cell(UI.icon('stop'), '停用这台服务器上的 Agent', '在这里运行的 Bot 会显示为不可用', event => run(async () => {
+      if (!confirm('停用这台服务器上的 Agent？在这里运行的 Bot 会显示为不可用，它的目录记录也会删除。电脑上的文件不会动。')) return;
+      localState = await api('/api/admin/local-machine', {method: 'DELETE'});
+      UI.toast('已停用', {tone: 'good'}); await loadMachines();
+    }, event.currentTarget), 'rs-cell-danger'));
+    box.append(more);
+  } else {
+    const parts = {isOnline: true, meta: '繁星后端所在的主机 · 现在只用这里登录的订阅聊天', detect: null};
+    const subs = serverSubTiles();
+    box.append(strip(item, parts), ...(subs.length ? [h('div', 'rs-tiles', ...subs)] : []),
+      h('div', 'rs-tile', h('p', 'rs-hint', '启用后，这台服务器也能运行 Claude Code、Codex 等 Harness，Bot 可以在这里读写目录、运行命令。'),
+        h('div', 'rs-inline', button('在这台服务器上运行 Agent', 'fx-btn fx-btn-primary fx-btn-sm', () => openLocal()))));
+  }
+  return box;
+}
+
+// Why this server's Agents are not connected, and what to do.
+function localHelp() {
+  const box = h('details', 'rs-more');
+  box.open = true;
+  if (localState.mode === 'dedicated') {
+    box.append(h('summary', null, '在服务器上运行这几条命令（需要管理员权限）'));
+    const text = localState.setup.commands.join('\n\n');
+    box.append(h('pre', 'rs-command', text), h('div', 'rs-inline', copyButton('复制命令', text)),
+      h('p', 'rs-hint', `装好后，用 ${localState.setup.user} 这个用户登录 Claude Code、Codex：` + localState.setup.login.join('；')));
+  } else {
+    box.append(h('summary', null, localState.runtime?.problem ? '运行环境有问题' : '客户端的最近输出'));
+    if (localState.runtime?.problem) box.append(h('p', 'rs-hint', localState.runtime.problem));
+    const exit = localState.process?.last_exit;
+    if (exit) box.append(h('p', 'rs-hint', `上次退出：${exit.code ?? exit.error}，已自动重启 ${localState.process.restarts} 次。`));
+    const lines = localState.process?.log || [];
+    box.append(lines.length ? h('pre', 'rs-command', lines.join('\n')) : h('p', 'rs-hint', '还没有输出。'));
+  }
+  return box;
+}
+
+function openLocal() {
+  const body = $('localBody');
+  const options = [
+    ['same-user', '和繁星同一个用户', '适合自己的电脑：Agent 直接用这台电脑现有的 Claude Code、Codex 登录和配置。繁星自己启动并看管它。'],
+    ['dedicated', '单独的系统用户', '适合 VPS：Agent 用一个低权限用户运行，读不到繁星的数据和 Key。需要你在服务器上运行几条命令（Linux）。'],
+  ];
+  let mode = localState?.default_mode || 'same-user';
+  const choices = h('div', 'rs-choices');
+  for (const [value, label, hint] of options) {
+    const radio = h('input'); radio.type = 'radio'; radio.name = 'local-mode'; radio.value = value; radio.checked = value === mode;
+    if (value === 'dedicated' && !localState?.dedicated_available) { radio.disabled = true; }
+    radio.onchange = () => { mode = value; sync(); };
+    choices.append(h('label', 'rs-choice', radio, h('span', null, h('b', null, label), h('br'), h('span', 'rs-hint',
+      value === 'dedicated' && !localState?.dedicated_available ? '只支持 Linux 服务器。' : hint))));
+  }
+  const problem = h('p', 'rs-error');
+  const enable = h('button', 'fx-btn fx-btn-primary', '启用'); enable.type = 'button';
+  const sync = () => {
+    const blocked = mode === 'same-user' && localState?.runtime && !localState.runtime.ready;
+    problem.textContent = blocked ? localState.runtime.problem : '';
+    enable.disabled = blocked;
+  };
+  enable.onclick = () => run(async () => {
+    localState = await api('/api/admin/local-machine', {method: 'POST', body: {mode}});
+    $('localDialog').close();
+    UI.toast(mode === 'same-user' ? '已启用，正在连接…' : '已准备好，请照卡片上的命令装好服务', {tone: 'good'});
+    await loadMachines();
+    if (mode === 'same-user') setTimeout(() => run(loadMachines), 10000);
+  }, enable);
+  body.replaceChildren(h('p', 'rs-hint', '启用后，繁星所在的这台机器也能运行 Claude Code、Codex 等 Harness，不用配对码。'),
+    choices, problem, h('div', 'rs-dialog-actions', button('取消', 'fx-btn fx-btn-ghost', () => $('localDialog').close()), enable));
+  sync();
+  $('localDialog').showModal();
+}
+
+function deviceCard(device) {
+  const parts = deviceParts(device);
+  const extra = device.client_update === 'available' ? [badge('客户端可更新', 'accent')] : [];
+  const box = h('div', 'rs-machine', strip({id: device.id, name: device.name}, parts, extra));
+  if (!parts.isOnline) {
+    box.append(h('details', 'rs-more rs-tile', h('summary', null, device.last_seen ? '重新连接：在这台电脑上再运行一次安装命令' : '还没有连接：在这台电脑上运行安装命令'), installHelp()));
+  }
+  box.append(h('div', 'rs-tiles', ...parts.tiles));
+  const more = h('div', 'rs-cells', parts.folderCell);
+  if (device.client_update === 'available') more.append(cell(UI.icon('download'), '更新客户端', '几分钟后这台机器会自动重新连接', event => run(async () => {
+    await api(`/api/hapi/devices/${device.id}/agent-actions`, {method: 'POST', body: {action: 'update-client'}});
+    UI.toast('已开始更新，几分钟后这台机器会自动重新连接', {tone: 'good'});
+    followUpdate(device);
+  }, event.currentTarget)));
+  more.append(cell(UI.icon('shield'), '权限', device.access === 'execute' ? '可以运行 Agent：Bot 能在登记的目录里读写文件、运行命令' : device.access === 'history' ? '只读历史' : '只看连接状态'),
+    cell(UI.icon('trash'), '删除这台机器', '电脑上的文件不会动', event => run(() => removeDevice(device), event.currentTarget), 'rs-cell-danger'));
+  box.append(more);
+  return box;
+}
+
+function renderMachines() {
+  const view = $('view');
+  const add = button(UI.icon('plus'), 'rs-chip rs-chip-add', () => openPair());
+  add.append('添加机器'); add.title = '添加机器';
+  const cur = currentHost();
+  view.replaceChildren(hostChips(add), cur.id === SERVER ? serverCard() : deviceCard(cur.device));
+}
+
+// Which of Fanxin's APIs a Harness on this machine may be started with (Bots pick from these when they are created).
+function openApis(device, harness) {
+  const body = $('apisBody');
+  $('apisTitle').textContent = `${device.name || '这台电脑'} 上的 ${HARNESS_NAMES[harness] || harness} 可以用`;
+  const limit = usage.machine_apis?.[device.id]?.[harness];
+  const inUse = new Set((usage.workspaces?.[device.id] ? Object.values(usage.workspaces[device.id]).flat() : [])
+    .filter(b => b.harness === harness && b.auth_type === 'api').map(b => b.id));
+  const list = h('div', 'rs-pick');
+  const usable = providers.filter(p => p.enabled !== false);
+  for (const p of usable) {
+    const check = h('input'); check.type = 'checkbox'; check.value = 'custom:' + p.id;
+    check.checked = limit === undefined || limit.includes(check.value);
+    list.append(h('label', 'rs-pick-row', check, h('span', 'rs-cell-text', h('span', null, p.name), h('small', null, host(p.base_url))),
+      p.has_api_key === false ? badge('没有 Key', 'warn') : null));
+  }
+  if (!usable.length) list.append(h('div', 'rs-empty', '繁星里还没有 API，先在“API”页添加。'));
+  const error = h('div', 'rs-error');
+  const save = button('保存', 'fx-btn fx-btn-primary', event => run(async () => {
+    error.textContent = '';
+    const boxes = [...list.querySelectorAll('input')];
+    // Everything ticked keeps it open, so an API added to Fanxin later shows up here too.
+    const apis = boxes.length && boxes.every(i => i.checked) ? null : boxes.filter(i => i.checked).map(i => i.value);
+    try { await api(`/api/admin/machines/${device.id}/apis/${harness}`, {method: 'PUT', body: {apis}}); }
+    catch (e) { error.textContent = e.message; return; }
+    $('apisDialog').close();
+    UI.toast('已保存', {tone: 'good'});
+    usage = await api('/api/admin/resource-usage'); render();
+  }, event.currentTarget));
+  body.replaceChildren(...[
+    h('p', 'rs-hint', '勾选的 API 可以在新建 Bot 时选用。Key 只在启动会话时临时交给智能体，不写进这台电脑。'), list,
+    inUse.size ? h('p', 'rs-hint', '取消勾选正在被 Bot 使用的 API 时，会提示先给那些 Bot 换一个。') : null, error,
+    h('div', 'rs-dialog-actions', button('取消', 'fx-btn fx-btn-ghost', () => $('apisDialog').close()), save)].filter(Boolean));
+  $('apisDialog').showModal();
+}
+
+/* ================================================================== Adding a machine: can the other computer reach this address? */
+// The install command carries this page's own address, so it must be one the other computer can open over HTTPS.
+function reachNote() {
+  const host = location.hostname;
+  if (/^(localhost|127\.|\[?::1\]?$)/.test(host)) return '你现在用本机地址打开繁星，其他电脑访问不到。请换成其他电脑能打开的 HTTPS 地址（见部署指南）再复制命令。';
+  if (location.protocol !== 'https:') return '安装器只接受 HTTPS 地址。请换成 HTTPS 地址打开本页再复制命令。';
+  return '';
+}
+
+/* ================================================================== Adding a machine (pairing) */
+// The installer on the new machine starts a short-lived pairing and opens /machines?pair=CODE.
+// Approving it here hands credentials only to the machine that asked.
+const installCommand = () => `irm '${location.origin}/install.ps1' | iex`;
+function copyButton(label, text) {
+  return button(label, 'fx-btn fx-btn-ghost fx-btn-sm', () => run(async () => {
+    await navigator.clipboard.writeText(typeof text === 'function' ? text() : text);
+    UI.toast('已复制', {tone: 'good'});
+  }));
+}
+function installHelp() {
+  const prompt = h('textarea', 'fx-input'); prompt.readOnly = true; prompt.setAttribute('aria-label', 'AI 安装提示词');
+  prompt.value = `请在当前电脑安装并接入繁星。先确认 Windows x64，从 ${location.origin}/install.ps1 下载官方安装脚本并检查内容，执行安装。安装器负责校验客户端、创建短期配对并安全保存凭据。显示配对码后请我在已登录的繁星页面核对确认，等待真实授权；不要替我确认、读取凭据或把密钥输出到对话。遇到公司策略限制时报告并停止，不修改系统执行策略、防火墙或代理。`;
+  const download = link('下载安装脚本', '/install.ps1'); download.download = 'Install-Fanxin.ps1';
+  const more = h('details', 'rs-more', h('summary', null, '交给这台电脑上的 AI 安装'), prompt, h('div', 'rs-inline', copyButton('复制提示词', () => prompt.value)));
+  const note = reachNote();
+  return h('div', 'rs-form', ...(note ? [h('p', 'rs-hint rs-warn-text', note)] : []), h('pre', 'rs-command', installCommand()),
+    h('div', 'rs-inline', copyButton('复制安装命令', installCommand), download), more);
+}
+function normalizeCode(value) {
+  const code = String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  return code.length > 4 ? code.slice(0, 4) + '-' + code.slice(4) : code;
+}
+function openPair(prefill = '') {
+  const body = $('pairBody');
+  const code = h('input', 'fx-input rs-code'); code.maxLength = 9; code.placeholder = 'ABCD-2345';
+  code.autocomplete = 'off'; code.spellcheck = false; code.setAttribute('aria-label', '电脑上显示的配对码');
+  const status = h('p', 'rs-hint', '输入电脑上显示的配对码。'); status.setAttribute('role', 'status');
+  const name = h('input', 'fx-input'); name.maxLength = 64; name.required = true;
+  const access = h('select', 'fx-input');
+  for (const [value, label] of [['execute', '运行 Agent（Bot 可以在这台电脑上工作）'], ['history', '只读历史'], ['status', '只看连接状态']]) access.append(new Option(label, value));
+  const approval = h('div', 'rs-form', h('label', null, '机器名称', name), h('label', null, '权限', access),
+    h('p', 'rs-hint', '运行 Agent 时，这台电脑直接使用它自己的 Claude Code、Codex 等配置和登录。'));
+  approval.hidden = true;
+  const error = h('div', 'rs-error');
+  const approve = h('button', 'fx-btn fx-btn-primary', '批准接入'); approve.type = 'button'; approve.disabled = true;
+  let found = '', expires = 0, timer = null;
+  const sync = () => {
+    const expired = found && expires && Date.now() >= expires;
+    approve.disabled = !found || expired;
+    if (expired) status.textContent = '配对码已失效，请在电脑上重新运行安装命令。';
+    else if (found) status.textContent = '找到了，请确认两边的配对码一致' + (expires ? `（${Math.max(0, Math.ceil((expires - Date.now()) / 60000))} 分钟内有效）` : '') + '。';
+  };
+  const lookup = () => run(async () => {
+    const value = code.value;
+    const data = await api('/api/hapi/pair/' + encodeURIComponent(value));
+    if (code.value !== value) return;
+    found = value; expires = Number(data.expires) > 0 ? Number(data.expires) * 1000 : 0;
+    name.value = data.name || ''; approval.hidden = false; error.textContent = '';
+    clearInterval(timer); timer = setInterval(() => { if (!$('pairDialog').open) clearInterval(timer); else sync(); }, 15000);
+    sync(); name.focus();
+  });
+  code.addEventListener('input', () => {
+    code.value = normalizeCode(code.value);
+    if (found && code.value !== found) { found = ''; approval.hidden = true; status.textContent = '输入电脑上显示的配对码。'; }
+    sync();
+    if (code.value.length === 9 && !found) lookup();
+  });
+  approve.onclick = () => run(async () => {
+    error.textContent = '';
+    try { await api('/api/hapi/pair/' + encodeURIComponent(found), {method: 'POST', body: {name: name.value.trim(), access: access.value}}); }
+    catch (e) { error.textContent = e.message; return; }
+    $('pairDialog').close();
+    UI.toast('已批准，等这台电脑领取授权并连接', {tone: 'good'});
+    setTimeout(() => run(loadMachines), 5000);
+  }, approve);
+  body.replaceChildren(h('ol', 'rs-steps',
+    h('li', null, h('b', null, '1. 在要接入的 Windows 电脑上运行安装命令'), h('span', 'rs-hint', '在 PowerShell 里运行。安装脚本会校验客户端，然后显示一个配对码。'), installHelp()),
+    h('li', null, h('b', null, '2. 核对配对码'), h('div', 'rs-inline', code), status, approval)),
+    error, h('div', 'rs-dialog-actions', button('取消', 'fx-btn fx-btn-ghost', () => $('pairDialog').close()), approve));
+  $('pairDialog').showModal();
+  if (prefill) { code.value = normalizeCode(prefill); code.dispatchEvent(new Event('input')); }
+  else code.focus();
+}
+
+/* ================================================================== Folders on a machine */
+const FOLDER_STATE = {pending: '等这台电脑确认', validated: '已确认，等待生效', active: '可用', error: '这台电脑上用不了'};
+const FIND_HARNESSES = ['claude', 'codex'];
+// Folders this machine opens to Fanxin. The machine page only shows which Bots work where; a Bot's own folder is
+// changed on its card. The Fanxin folder is fixed: each Bot that needs no project works in a subfolder of it.
+const pathKey = p => String(p || '').replace(/[\\/]+$/, '').toLowerCase();
+const baseName = p => String(p || '').replace(/[\\/]+$/, '').split(/[\\/]/).pop() || String(p || '');
+const botLink = id => '/bots?bot=' + encodeURIComponent(id);
+function folderTag(w) {
+  return w.state === 'active' ? badge('可用', 'good') : w.state === 'error' ? badge('不可用', 'danger') : badge(FOLDER_STATE[w.state] || '等电脑确认', 'warn');
+}
+function botRow(bot, sub) {
+  const a = h('a', 'rs-cell', h('span', 'rs-cell-icon', UI.avatar({color: bot.avatar_color, size: 26, mood: 'idle'})),
+    h('span', 'rs-cell-text', h('span', null, bot.name), h('small', null, sub)), h('span', 'rs-cell-chev', UI.icon('chevron')));
+  a.href = botLink(bot.id);
+  return a;
+}
+function openFolders(device, detail = null) {
+  $('foldersTitle').textContent = `${device.name} · 目录`;
+  const body = $('foldersBody');
+  const active = (device.workspaces || []).filter(w => w.state !== 'archived');
+  const users = usage.workspaces?.[device.id] || {};
+  const canWrite = device.access !== 'status' && device.machine_id && device.last_seen;
+  if (detail) {
+    // One folder: who works there (read-only; a Bot's folder is changed on its card), and removing it.
+    const w = active.find(x => x.id === detail);
+    if (!w) return openFolders(device);
+    const bots = users[w.id] || [];
+    const back = button(null, 'rs-back', () => openFolders(device), {'aria-label': '返回'});
+    back.append(UI.icon('chevron'));
+    const list = h('div', 'rs-cells', ...bots.map(b => botRow(b, `${HARNESS_NAMES[b.harness] || b.harness} · ${b.auth_type === 'api' ? 'API' : '订阅'}${b.subdir ? ' · ' + b.subdir : ''}`)));
+    if (!bots.length) list.append(h('div', 'rs-empty', '还没有 Bot 在这里工作。'));
+    const remove = button(`从 ${device.name} 移除这个目录`, 'fx-btn fx-btn-ghost rs-danger-btn', event => run(async () => {
+      if (!confirm(`从繁星里移除目录“${w.name}”？电脑上的文件不会动。`)) return;
+      await api(`/api/hapi/devices/${device.id}/workspaces/${encodeURIComponent(w.id)}`, {method: 'DELETE'});
+      openFolders(await reloadDevice(device.id) || device);
+    }, event.currentTarget), bots.length ? {disabled: ''} : {});
+    body.replaceChildren(
+      h('div', 'rs-folder-head', back, h('span', 'rs-cell-icon', UI.icon(w.kind === 'fanxin' ? 'star' : 'folder')),
+        h('span', 'rs-cell-text', h('b', null, w.name), h('small', null, w.path)), folderTag(w)),
+      h('div', 'rs-secttl', h('span', null, '在这里工作的 Bot'), h('span', null, String(bots.length))), list,
+      w.kind === 'fanxin' ? h('p', 'rs-hint', '繁星工作区是固定的，不能移除。每个 Bot 在自己的子文件夹里工作。')
+        : h('div', null, bots.length ? h('p', 'rs-hint', `移除前先给这 ${bots.length} 个 Bot 换目录（在 Bot 名片里改）。`) : null, remove));
+    if (!$('foldersDialog').open) $('foldersDialog').showModal();
+    return;
+  }
+  const fanxin = active.find(w => w.kind === 'fanxin');
+  const parts = [];
+  if (fanxin) {
+    const row = cell(UI.icon('star'), 'Fanxin', fanxin.path, () => openFolders(device, fanxin.id), 'rs-cell-fx');
+    row.insertBefore(badge('固定', 'accent'), row.querySelector('.rs-cell-chev'));
+    const cells = h('div', 'rs-cells', row, ...(users[fanxin.id] || []).filter(b => b.subdir)
+      .map(b => { const r = botRow(b, `${b.subdir} · ${HARNESS_NAMES[b.harness] || b.harness}`); r.classList.add('rs-cell-sub'); return r; }));
+    parts.push(h('div', 'rs-secttl', h('span', null, '繁星工作区')), cells);
+  } else if (device.access === 'execute') {
+    parts.push(h('p', 'rs-hint', Number(device.manager_protocol) >= 10 ? '这台电脑的繁星工作区正在准备…' : '更新这台电脑上的繁星客户端后，会自动有一个繁星工作区：不需要项目的 Bot 各自在里面的子文件夹工作。'));
+  }
+  const projects = active.filter(w => w.kind !== 'fanxin');
+  const list = h('div', 'rs-cells', ...projects.map(w => {
+    const bots = (users[w.id] || []).length;
+    const row = cell(UI.icon('folder'), w.name, w.path + (bots ? ` · ${bots} 个 Bot` : ''), () => openFolders(device, w.id));
+    row.insertBefore(folderTag(w), row.querySelector('.rs-cell-chev'));
+    return row;
+  }));
+  if (!projects.length) list.append(h('div', 'rs-empty', '还没有项目目录。'));
+  parts.push(h('div', 'rs-secttl', h('span', null, '项目目录'), h('span', null, String(projects.length))), list,
+    h('p', 'rs-hint', 'Bot 只能在这里列出的目录里工作。哪个 Bot 在哪个目录，在 Bot 名片里设置。'));
+  if (canWrite) {
+    const browse = Number(device.manager_protocol) >= 11 && online(device) && device.access === 'execute';
+    parts.push(h('div', 'rs-dialog-actions', button('＋ 添加项目目录', 'fx-btn fx-btn-primary', () => browse ? openPicker(device) : manualFolder(device))));
+  } else {
+    parts.push(h('p', 'rs-hint', device.access === 'status' ? '这台机器只授权了查看状态，不能添加目录。' : '这台机器连接后才能添加目录。'));
+  }
+  body.replaceChildren(...parts);
+  if (!$('foldersDialog').open) $('foldersDialog').showModal();
+}
+// Older clients cannot list folders: type the path (and optionally pick from an Agent's history).
+function manualFolder(device) {
+  const body = $('foldersBody');
+  const name = h('input', 'fx-input'); name.maxLength = 64; name.placeholder = '例如 my-project';
+  const path = h('input', 'fx-input'); path.maxLength = 4096; path.placeholder = '例如 D:\\work\\my-project';
+  path.addEventListener('input', () => { if (!name.dataset.touched) name.value = baseName(path.value); });
+  name.addEventListener('input', () => { name.dataset.touched = '1'; });
+  const add = button('添加', 'fx-btn fx-btn-primary fx-btn-sm', event => run(async () => {
+    if (!name.value.trim() || !path.value.trim()) throw Error('请填写名称和这台电脑上的路径');
+    await api(`/api/hapi/devices/${device.id}/workspaces`, {method: 'POST', body: {name: name.value.trim(), path: path.value.trim()}});
+    openFolders(await reloadDevice(device.id) || device);
+  }, event.currentTarget));
+  const finder = h('div', 'rs-form');
+  const found = (scans[device.id]?.agents || []).filter(a => a.found && FIND_HARNESSES.includes(a.agent));
+  if (found.length && device.access === 'execute') {
+    const pick = h('select', 'fx-input');
+    for (const a of found) pick.append(new Option(HARNESS_NAMES[a.agent] || a.agent, a.agent));
+    const go = button('从使用记录里找', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(() => findFolders(device, pick.value, finder), event.currentTarget));
+    finder.append(h('div', 'rs-inline', pick, go), h('span', 'rs-hint', '列出这个 Harness 在这台电脑上用过的目录，勾选后一起添加。'));
+  }
+  body.replaceChildren(h('p', 'rs-hint', '这台电脑的繁星客户端较旧，不能浏览文件夹，请填写路径（更新客户端后可以直接选）。'),
+    h('div', 'rs-form', h('div', 'rs-row', h('label', null, '这台电脑上的路径', path), h('label', null, '名称', name)), h('div', 'rs-inline', add)),
+    finder, h('div', 'rs-dialog-actions', button('返回', 'fx-btn fx-btn-ghost', () => openFolders(device))));
+}
+async function findFolders(device, agent, box) {
+  const base = `/api/hapi/devices/${device.id}`;
+  const task = await api(base + '/agent-actions', {method: 'POST', body: {action: 'find-workspaces', agent}});
+  const target = `${base}/agent-workspaces/${encodeURIComponent(task.id)}`;
+  const status = h('p', 'rs-hint', '正在读取这台电脑上的使用记录…'); status.setAttribute('role', 'status');
+  box.replaceChildren(status);
+  for (let i = 0; i < 90; i++) {
+    if (!$('foldersDialog').open && !$('pickerDialog').open) return [];
+    const data = await api(target);
+    if (data.state === 'pending' || data.state === 'running') { await new Promise(r => setTimeout(r, 2000)); continue; }
+    if (data.state !== 'completed') throw Error('没有读完，请确认这台电脑在线后重试');
+    return data.candidates;
+  }
+  throw Error('等待太久，请稍后重试');
+}
+
+// Picking folders on the machine itself: what its Agents used before, or browsing down from the home folder and drives.
+async function folderTask(device, action, body) {
+  const task = await api(`/api/hapi/devices/${device.id}/folders/${action}`, {method: 'POST', body});
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, i < 4 ? 400 : 900));
+    const data = await api(`/api/hapi/devices/${device.id}/folders/${task.id}`);
+    if (data.state === 'completed') return data.result;
+    if (data.state === 'failed') throw Error(data.error || '这台电脑没能完成操作');
+  }
+  throw Error('这台电脑没有回应，请确认它在线后重试');
+}
+let picker = null;
+function openPicker(device) {
+  picker = {device, tab: 'browse', listing: null, recent: null, selected: new Map(), busy: false, error: ''};
+  $('pickerDialog').showModal();
+  browseTo(null);
+}
+async function browseTo(path) {
+  const p = picker;
+  p.busy = true; p.error = ''; drawPicker();
+  try { p.listing = await folderTask(p.device, 'list', path === null ? {} : {path}); }
+  catch (error) { p.error = error.message; }
+  if (picker !== p) return;
+  p.busy = false; drawPicker();
+}
+async function loadRecent() {
+  const p = picker;
+  const found = (scans[p.device.id]?.agents || []).filter(a => a.found && FIND_HARNESSES.includes(a.agent));
+  if (!found.length) { p.recent = []; drawPicker(); return; }
+  p.busy = true; drawPicker();
+  const seen = new Map();
+  try {
+    for (const a of found) for (const path of await findFolders(p.device, a.agent, h('div'))) seen.set(pathKey(path), path);
+  } catch (error) { p.error = error.message; }
+  if (picker !== p) return;
+  p.recent = [...seen.values()]; p.busy = false; drawPicker();
+}
+function drawPicker() {
+  const p = picker, body = $('pickerBody');
+  if (!p) return;
+  const registered = new Set((p.device.workspaces || []).filter(w => w.state !== 'archived').map(w => pathKey(w.path)));
+  const tabs = h('div', 'rs-seg', ...[['recent', '用过的'], ['browse', '浏览']].map(([key, label]) => {
+    const b = button(label, key === p.tab ? 'on' : '', () => { p.tab = key; p.error = ''; if (key === 'recent' && p.recent === null) loadRecent(); else drawPicker(); });
+    b.setAttribute('aria-pressed', String(key === p.tab));
+    return b;
+  }));
+  const row = (entry, {enter} = {}) => {
+    const key = pathKey(entry.path);
+    const taken = registered.has(key), blocked = entry.blocked || entry.drive;
+    const check = h('input'); check.type = 'checkbox';
+    check.checked = taken || p.selected.has(key); check.disabled = !!(taken || blocked);
+    check.setAttribute('aria-label', '选择 ' + entry.name);
+    check.addEventListener('change', () => { if (check.checked) p.selected.set(key, entry.path); else p.selected.delete(key); drawPicker(); });
+    const icon = entry.drive ? (entry.name.endsWith(':') || entry.name === '/' ? 'drive' : 'home') : entry.blocked === 'protected' ? 'shield' : 'folder';
+    const sub = taken ? '已添加' : entry.blocked === 'parent' ? '里面有受保护的文件夹，只能添加其中的子文件夹' : entry.blocked ? '受保护，不能添加' : entry.git ? 'Git' + (entry.branch ? ' · ' + entry.branch : '') : entry.sub || '';
+    const label = h('span', 'rs-cell-text', h('span', null, entry.name), sub ? h('small', null, sub) : null);
+    const line = h('div', 'rs-pick-row' + (p.selected.has(key) ? ' sel' : '') + (entry.blocked === 'protected' ? ' off' : ''), entry.drive ? h('span', 'rs-check-space') : check,
+      h('span', 'rs-cell-icon' + (entry.git ? ' rs-git' : ''), UI.icon(entry.git ? 'branch' : icon)), label);
+    if (enter && entry.blocked !== 'protected') {
+      const go = button(null, 'rs-enter', () => browseTo(entry.path), {'aria-label': '打开 ' + entry.name});
+      go.append(UI.icon('chevron'));
+      label.classList.add('rs-clickable'); label.addEventListener('click', () => browseTo(entry.path));
+      line.append(go);
+    }
+    return line;
+  };
+  const parts = [tabs];
+  if (p.tab === 'browse') {
+    const l = p.listing;
+    const crumb = h('div', 'rs-crumb');
+    const top = button('此电脑', l?.path ? '' : 'cur', () => browseTo(null)); crumb.append(top);
+    if (l?.path) {
+      const windows = /^[A-Za-z]:/.test(l.path);
+      const segs = l.path.split(/[\\/]/).filter(Boolean);
+      let acc = windows ? '' : '';
+      segs.forEach((seg, i) => {
+        acc = windows ? (i === 0 ? seg + '\\' : acc.replace(/\\?$/, '\\') + seg) : acc + '/' + seg;
+        const target = acc;
+        crumb.append(h('span', 'rs-crumb-sep', '›'), button(seg, i === segs.length - 1 ? 'cur' : '', () => browseTo(target)));
+      });
+    }
+    parts.push(crumb);
+    const list = h('div', 'rs-cells rs-pick');
+    if (p.busy && !l) list.append(h('div', 'rs-empty', '正在读取这台电脑上的文件夹…'));
+    else if (l) {
+      for (const entry of l.entries) list.append(row(entry, {enter: true}));
+      if (!l.entries.length) list.append(h('div', 'rs-empty', '这里没有文件夹。'));
+      if (l.path) {
+        const input = h('input', 'fx-input'); input.placeholder = '新文件夹名称'; input.maxLength = 80;
+        const create = button('新建', 'fx-btn fx-btn-ghost fx-btn-sm', event => run(async () => {
+          const name = input.value.trim();
+          if (!name) throw Error('请填写文件夹名称');
+          const made = await folderTask(p.device, 'make', {path: l.path, name});
+          p.selected.set(pathKey(made.path), made.path);
+          await browseTo(l.path);
+        }, event.currentTarget));
+        list.append(h('div', 'rs-pick-row rs-new', h('span', 'rs-check-space'), h('span', 'rs-cell-icon', UI.icon('plus')), input, create));
+      }
+    }
+    if (p.busy && l) list.classList.add('rs-loading');
+    parts.push(list, h('p', 'rs-hint', '点名字进入文件夹，点方框勾选。只显示文件夹，不显示文件。'));
+  } else {
+    const list = h('div', 'rs-cells rs-pick');
+    if (p.recent === null || p.busy) list.append(h('div', 'rs-empty', '正在读取这台电脑上 Claude Code、Codex 的使用记录…'));
+    else if (!p.recent.length) list.append(h('div', 'rs-empty', '没有找到用过的目录，到“浏览”里找。'));
+    else for (const path of p.recent) list.append(row({name: baseName(path), path, sub: path}));
+    parts.push(list);
+  }
+  if (p.error) parts.push(h('p', 'rs-error', p.error));
+  const count = p.selected.size;
+  const add = button(count ? `添加 ${count} 个目录` : '添加目录', 'fx-btn fx-btn-primary', event => run(async () => {
+    const chosen = [...p.selected.values()];
+    for (const path of chosen) await api(`/api/hapi/devices/${p.device.id}/workspaces`, {method: 'POST', body: {name: baseName(path).slice(0, 64), path}});
+    $('pickerDialog').close();
+    UI.toast(`已添加 ${chosen.length} 个目录，等这台电脑确认`, {tone: 'good'});
+    openFolders(await reloadDevice(p.device.id) || p.device);
+  }, event.currentTarget), count ? {} : {disabled: ''});
+  parts.push(h('div', 'rs-dialog-actions', button('取消', 'fx-btn fx-btn-ghost', () => $('pickerDialog').close()), add));
+  body.replaceChildren(...parts);
+}
+// After an update was asked for: reload the machine every few seconds until it reports the new version (or the update
+// failed, or two minutes passed; the refresh button does the same by hand).
+async function followUpdate(device) {
+  for (let i = 0; i < 40; i++) {
+    await new Promise(r => setTimeout(r, 3000));
+    try {
+      const fresh = await reloadDevice(device.id);
+      if (!fresh) return;
+      if (fresh.client_update === 'current') { UI.toast('客户端已更新', {tone: 'good'}); return; }
+      const last = (await api(`/api/hapi/devices/${device.id}/agent-actions`)).update;
+      if (last?.state === 'failed') { UI.toast(last.error ? '更新没有成功：' + last.error : '更新没有成功', {tone: 'danger'}); return; }
+    } catch { /* the machine restarts while updating; try again */ }
+  }
+}
+async function reloadDevice(id) {
+  const data = await api('/api/hapi/devices');
+  devices = data.devices || [];
+  render();
+  return devices.find(d => d.id === id);
+}
+async function removeDevice(device) {
+  const count = (device.workspaces || []).filter(w => w.state !== 'archived').length;
+  if (!confirm(`删除机器“${device.name}”？它的 ${count} 个目录和繁星里的关联记录会一起删除，旧凭据失效。电脑上的文件不会动。`)) return;
+  try { await api(`/api/hapi/devices/${device.id}`, {method: 'DELETE'}); }
+  catch (error) { throw Error(/session|任务|运行/i.test(error.message) ? '这台机器上还有正在运行的对话，先停止它们再删除' : error.message); }
+  UI.toast('已删除', {tone: 'good'});
+  await loadMachines();
+}
+async function choosePath(device, agent, path) {
+  await api(`/api/hapi/devices/${device.id}/agent-paths`, {method: 'POST', body: {agent, path: path || null}});
+  UI.toast(path ? '已选择，这台电脑空闲时会重启来应用' : '已改回自动选择', {tone: 'good'});
+  await loadScan(device);
+}
+
+/* ================================================================== start */
+document.addEventListener('click', event => { if (event.target.closest('[data-close]')) event.target.closest('dialog')?.close(); });
+$('loginDialog').addEventListener('close', () => {
+  const current = loginRun;
+  loginRun = null;
+  if (current?.id && !current.done) api(`/api/hapi/devices/${current.device.id}/login/${current.id}`, {method: 'DELETE'}).catch(() => {});
+});
+document.querySelectorAll('[data-close]').forEach(b => b.append(UI.icon('close')));
+UI.adminTabs('#adminHead', VIEW === 'machines' ? 'hosts' : 'apis');
+(async () => {
+  try { await api('/api/me'); } catch { return; }
+  await run(VIEW === 'machines' ? loadMachines : loadProviders);
+  const params = new URLSearchParams(location.search), pair = params.get('pair'), focus = params.get('device');
+  if (VIEW === 'machines' && pair) openPair(pair);
+  else if (VIEW === 'machines' && focus) { const d = devices.find(x => x.id === focus); if (d) openFolders(d); }
+})();
+</script>
+</template>
+</template>
+<script src="/ui/host.js?v=820293901c2e" data-fx-host></script>
+</body></html>

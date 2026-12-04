@@ -1,0 +1,144 @@
+<div align="center">
+
+# 繁星 Fanxin
+
+**一个入口，管你所有的 AI 助手。**
+把“直接调用 API 聊天”和“在你自己电脑上运行的 Claude Code、Codex 等 Agent”放进同一个 Bot 界面。
+自己部署，电脑和手机都能用，代码和登录状态留在你自己的机器上。
+
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![Platform](https://img.shields.io/badge/agent%20client-Windows-lightgrey)
+
+[功能介绍](https://zopho2010-creator.github.io/fanxin-agent/intro/) ·
+[部署指南](https://zopho2010-creator.github.io/fanxin-agent/intro/setup.html) ·
+[功能详解](docs/features.md) ·
+[客户端安装包](https://github.com/zopho2010-creator/fanxin-agent/releases)
+
+<img src="docs/images/chat.png" alt="繁星的 Bot 对话界面" width="900">
+
+</div>
+
+## 特色
+
+- **Bot 是唯一的入口**：日常只有“Bot 列表 → 对话”两层。机器、Agent、目录、凭据在创建 Bot 时选一次，以后只管聊天。
+- **在你的电脑上跑 Agent**：经 HAPI 在配对的电脑上开 Claude Code、Codex、Antigravity 等会话，直接读写你的项目目录；目录和原生配置都留在那台电脑，不上传。
+- **订阅或 API，随你选**：用 Claude Code、Codex 自己的订阅登录，或配置自己的 API 地址和 Key。
+- **看得清 Agent 在做什么**：一轮回复里的工具调用和思考收成一张任务卡片，点开才展开；代码块可复制、下载，文件改动可预览。
+- **群聊**：多个 Bot 在一个群里协作，用 `@` 点名；API Bot 和跑在电脑上的 Agent 可以混在一起。
+- **转交**：方案交给 Codex 改代码，再交给 Claude Code 复查，对话打成上下文包带过去。
+- **共享记忆**：你的偏好和做过的决定记一次，所有 Bot 共用。
+- **手机也能用**：HTTPS 打开后添加到主屏幕（PWA）。
+- **接上已有的历史**：一键读取电脑上 Claude Code、Codex 以前的会话，接着聊。
+
+各项功能的细节，包括现在能做和还没做的，见[功能详解](docs/features.md)。
+
+## 快速开始
+
+需要 Python 3.11 或更高版本。
+
+```bash
+git clone https://github.com/zopho2010-creator/fanxin-agent.git
+cd fanxin-agent/gateway
+pip install -r requirements.txt
+
+export FANXIN_ADMIN_PASSWORD='换成你自己的密码'   # Windows PowerShell：$env:FANXIN_ADMIN_PASSWORD='...'
+uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+打开 <http://127.0.0.1:8000>，输入密码。不设 `FANXIN_ADMIN_PASSWORD` 也可以：第一次启动会生成随机密码，保存在数据目录的 `admin-password.txt`，启动日志里会告诉你位置。
+
+然后：
+
+1. 在“API”页添加一个 API 地址和 Key，点“测试”。
+2. 点“新建 Bot”，选“直接调用 API”，起个名字，发第一条消息。
+3. 想让 Agent 在电脑上干活，需要 HAPI Hub 和客户端，见下面的部署方式。
+
+**Windows 一条命令装好 Gateway 和 Hub**（需要 Git 和 Python 3.11+）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\server\Install-FanxinServer.ps1
+```
+
+默认只在本机访问。加 `-Tailscale` 发布到你的 tailnet，或 `-PublicUrl https://你的域名` 配合自己的反向代理或隧道；先加 `-Plan` 可以只看要做什么、不动系统。
+
+## 截图
+
+下面的截图用的是演示数据。
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/group.png" alt="群聊"><br><sub><b>群聊</b>：<code>@</code> 点名，成员各自回复，还能接着 <code>@</code> 别人</sub></td>
+    <td width="50%"><img src="docs/images/new-bot.png" alt="新建 Bot"><br><sub><b>新建 Bot</b>：直接调用 API，或在机器上运行 Agent</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/memory-card.png" alt="共享记忆"><br><sub><b>共享记忆</b>：在 Bot 名片里查看、添加、置顶</sub></td>
+    <td width="50%"><img src="docs/images/apis.png" alt="API 管理"><br><sub><b>API</b>：添加自己的地址和 Key，测试、查余额</sub></td>
+  </tr>
+</table>
+
+## 它是怎么工作的
+
+```
+浏览器 / 手机 ──HTTPS──▶ Gateway（Python / FastAPI）──▶ HAPI Hub ◀── 你的电脑上的客户端
+                          │                                         └─ Claude Code / Codex / …
+                          └─ 直接调用你配置的 API
+```
+
+- **Gateway**：登录、Bot、对话索引、共享记忆、API 配置，数据在 SQLite 里，默认放在仓库根目录的 `data/`。
+- **HAPI Hub**：连接各台电脑的中转，用的是 [HAPI](https://github.com/tiann/hapi) 0.35.0 加一个很小的补丁（`deploy/hapi/upstream.patch`）。
+- **客户端**：装在你要用来跑 Agent 的 Windows 电脑上，发现本机的 Agent，经配对后接入。
+
+项目文件、Agent 的配置和订阅登录状态留在执行任务的电脑上；繁星服务保存 Bot、对话索引和共享记忆。使用 API 的 Bot 会把对话内容发给你配置的 API 服务商。
+
+## 部署方式
+
+不一定要 Tailscale，选一种让你的设备能访问到服务的就行：
+
+| 方式 | 适合 | 说明 |
+| --- | --- | --- |
+| 只在本机 | 先试一试 | 只有这台电脑能打开。 |
+| Tailscale | 自己的几台设备 | 把服务发布到 tailnet，自带 HTTPS 证书。 |
+| VPS + 域名 + 反向代理 | 随处访问 | Caddy / Nginx 终止 HTTPS，把请求转给 Gateway。 |
+| 隧道（Cloudflare Tunnel 等） | 家里有电脑、没有公网 IP | 把本机服务暴露成一个 HTTPS 地址。 |
+
+手机和“其他电脑接入”需要一个它们能打开的 **HTTPS** 地址。每种方式的步骤，包括 Linux VPS 的 systemd 单元和 Caddy 配置，见[部署指南](https://zopho2010-creator.github.io/fanxin-agent/intro/setup.html)；环境变量见[配置](docs/configuration.md)。
+
+要让其他电脑接入，还需要 Windows 客户端安装包，它比较大，在 [Releases 页](https://github.com/zopho2010-creator/fanxin-agent/releases)下载，用法见[配置](docs/configuration.md#客户端安装包)。
+
+## 目前的限制
+
+- Agent 客户端只有 Windows 版。Linux 和 macOS 的电脑可以作为服务器，也可以只用“直接调用 API”的 Bot。
+- 共享记忆目前只在转交和群聊时带给 Bot，**普通新对话不会自动带上**。
+- 同一个目录里有多个 Agent 成员的群，还没有 git worktree 隔离，别让它们同时改同一个目录。
+- 没有网页推送：页面开着时 Agent 等你确认会弹出提醒，页面关着不会。
+
+完整的“已经有 / 还没有”清单见[功能详解](docs/features.md)。
+
+## 常见问题
+
+**只有我一个人能用吗？** 是的，一个账号、一个密码。需要多人使用请各自部署实例。
+
+**我的代码和密钥会被上传吗？** 项目文件、Agent 配置和订阅登录状态留在执行任务的电脑上。用 API 的 Bot 会把对话内容发给你配置的 API 服务商；配置给 Agent 的 Key 只在开会话时临时交给它，不在日志里记录。
+
+**配对命令跑不起来？** 先确认是 Windows x64 和当前用户的 PowerShell。遇到组织策略或杀毒软件拦截时，请停下来联系管理员，不要修改系统的执行策略或防火墙。配对十分钟过期，重新运行命令即可重试。
+
+**机器显示离线？** 客户端只在电脑唤醒、已登录且在运行时在线。Windows 注销、休眠或关机会断开连接，锁屏不影响。
+
+**支持哪些 Agent？** 客户端会扫描并识别 Claude Code、Codex、Antigravity、DeepSeek Harness、Cursor Agent、OpenCode、GitHub Copilot、Kimi、Grok、Pi。其中 Claude Code、Codex、Antigravity 支持在页面里登录；发现程序不代表它已经登录或能调用模型。
+
+## 文档
+
+- [功能介绍](https://zopho2010-creator.github.io/fanxin-agent/intro/)和[部署指南](https://zopho2010-creator.github.io/fanxin-agent/intro/setup.html)（GitHub Pages）
+- [功能详解](docs/features.md) · [配置](docs/configuration.md) · [开发](docs/development.md)
+- [Bot 设计](docs/bot-design.md) · [运行时架构](docs/runtime-architecture.md) · [新用户上手流程](docs/onboarding.md)
+
+## 许可证
+
+本项目按 [MIT 许可证](LICENSE)发布。
+
+`deploy/hapi/upstream.patch` 是对 [HAPI](https://github.com/tiann/hapi)（AGPL-3.0）的补丁，按 HAPI 的许可证（AGPL-3.0）提供；安装脚本在运行时从上游下载 HAPI，仓库里不含它的源码。第三方组件的许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## 致谢
+
+繁星的 Agent 接入建立在 [HAPI](https://github.com/tiann/hapi) 之上，感谢原项目。

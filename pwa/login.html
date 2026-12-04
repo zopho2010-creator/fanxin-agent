@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a0a0a">
+<title>登录繁星</title>
+<!-- FANXIN_UI_STYLE_START -->
+<link rel="stylesheet" href="/ui/system.css?v=4a1918ba8a68" data-fanxin-ui="2026.12.04.1">
+<!-- FANXIN_UI_STYLE_END -->
+<style data-fx-hover data-fx-page-style>
+/* Login: no outer card, centred 360px column (design: Login.dc.html). IDs raise specificity over the shared login rules. */
+body{display:flex;align-items:center;justify-content:center}
+#login{width:100%;max-width:360px;display:flex;flex-direction:column;gap:28px;padding:0;background:none;box-shadow:none;border-radius:0}
+#login .head{display:flex;flex-direction:column;align-items:center;gap:14px;animation:fxLoginIn var(--fx-dur-enter) var(--fx-ease-enter) both}
+#login .logo{width:48px;height:48px;border-radius:14px;background:var(--fx-action);color:var(--fx-on-action);font-weight:600;font-size:22px;display:flex;align-items:center;justify-content:center}
+#login h1{margin:0;font-size:24px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+#login .sub{margin:0;font-size:14px;line-height:1.5;color:var(--fx-muted)}
+#login form{display:flex;flex-direction:column;gap:16px}
+#login .field{display:flex;flex-direction:column;gap:8px}
+#login .fx-field-label{margin:0;font-size:13px;font-weight:500;color:var(--fx-text-2)}
+#login input{width:100%;height:48px;border-radius:12px;border:1px solid var(--fx-line-control);background:var(--fx-panel);color:var(--fx-text);font:inherit;font-size:16px;padding:0 14px;outline:none;transition:border-color var(--fx-dur-base) var(--fx-ease-base),box-shadow var(--fx-dur-base) var(--fx-ease-base)}
+#login input::placeholder{color:var(--fx-faint)}
+#login input:focus,#login input:focus-visible{box-shadow:none;outline:none}
+#login input[aria-invalid=true]{border-color:var(--fx-danger-line)}
+#login #error{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:var(--fx-danger-text)}
+#login #error[hidden]{display:none!important}
+#login #error .fx-icon{width:15px;height:15px;flex-basis:15px;margin-top:2px}
+#login #error span{min-width:0;overflow-wrap:anywhere}
+#login #submit{width:100%;height:46px;border:0;border-radius:12px;background:var(--fx-action);color:var(--fx-on-action);font-size:15px;font-weight:500;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px}
+@media (hover:hover) and (pointer:fine){#login #submit:hover:not(:disabled){background:#757575}}
+#login #submit:active:not(:disabled){background:var(--fx-action);transform:scale(.96)}
+#login #submit[aria-busy=true]{opacity:.85;cursor:progress}
+#login #submit[aria-busy=true]::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:fxLoginSpin .7s linear infinite}
+#login .foot{margin:0;text-align:center;font-size:13px;color:var(--fx-faint)}
+@keyframes fxLoginIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fxLoginSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#login .head{animation:none}#login #submit[aria-busy=true]::before{animation-duration:2s}}
+</style>
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta name="fanxin-frontend-version" content="2026.12.04.1">
+</head>
+<body data-fx-page="login">
+<main id="login">
+<div class="head">
+<div class="logo" aria-hidden="true">F</div>
+<h1>登录繁星</h1>
+<p class="sub">继续你的对话与工作</p>
+</div>
+<form id="form" method="post" action="/auth/login">
+<input type="text" name="username" value="admin" autocomplete="username" hidden>
+<div class="field"><label for="password" class="fx-field-label">密码</label><input id="password" name="password" type="password" enterkeyhint="go" autocomplete="current-password" placeholder="输入密码" required></div>
+<div id="error" role="alert" aria-live="assertive" hidden></div>
+<button id="submit" type="submit">登录</button>
+</form>
+<p class="foot">没有账号？请联系管理员开通</p>
+</main>
+
+<!-- FANXIN_UI_SHELL_START -->
+<script src="/ui/shell.js?v=8b0753cb69e8" data-fanxin-shell></script>
+<!-- FANXIN_UI_SHELL_END -->
+<script>
+const form = document.getElementById("form");
+const password = document.getElementById("password");
+const submitButton = form.querySelector("button[type=submit]");
+const error = document.getElementById("error");
+
+function showError(message){
+error.replaceChildren();
+if(!message){error.hidden=true;password.removeAttribute("aria-invalid");return}
+const text=document.createElement("span");
+text.textContent=message;
+error.append(window.FanxinUI?.icon?window.FanxinUI.icon("alert"):document.createTextNode(""),text);
+error.hidden=false;
+}
+async function errorMessage(r){
+let detail="";
+try{
+const data=await r.clone().json();
+const d=data&&(data.detail??data.message??data.error);
+detail=typeof d==="string"?d:"";
+const left=data&&(data.remaining_attempts??data.attempts_left??data.remaining);
+if(detail&&Number.isInteger(left)&&left>=0)detail+="，还可以再试 "+left+" 次";
+}catch{}
+if(detail&&detail.length<=120&&!/^[\[{<]/.test(detail))return detail;
+return r.status===429?"尝试次数过多，请稍后再试":"密码不对";
+}
+
+form.addEventListener("submit", async e=>{
+e.preventDefault();
+showError("");
+if(submitButton.disabled)return;
+submitButton.disabled=true;
+submitButton.setAttribute("aria-busy","true");
+submitButton.textContent="登录中…";
+try{
+const r=await fetch("/auth/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({password:password.value})
+});
+if(!r.ok){
+showError(await errorMessage(r));
+password.setAttribute("aria-invalid","true");
+password.focus();
+return;
+}
+const next=new URLSearchParams(location.search).get('next')||'';
+let destination='/bots';
+try{
+ const url=new URL(next,location.origin);
+ if(next.startsWith('/')&&url.origin===location.origin&&['/bots','/admin','/monitor','/apis','/machines'].includes(url.pathname))destination=url.pathname+url.search;
+}catch{}
+location.replace(destination);
+}catch{
+showError("网络异常，请稍后重试");
+}finally{
+submitButton.disabled=false;
+submitButton.removeAttribute("aria-busy");
+submitButton.textContent="登录";
+}
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+fastapi
+httpx
+pillow
+openpyxl
+psutil
+pypdf
+pydantic>=2
+python-multipart
+uvicorn
+websockets==15.0.1

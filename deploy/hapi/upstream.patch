@@ -1,0 +1,687 @@
+diff --git a/cli/src/api/apiMachine.ts b/cli/src/api/apiMachine.ts
+index c1e9aa5..842efee 100644
+--- a/cli/src/api/apiMachine.ts
++++ b/cli/src/api/apiMachine.ts
+@@ -69,6 +69,7 @@ import {
+     type ListKimiModelsForCwdResponse
+ } from '../modules/common/kimiModels'
+ import type { SpawnSessionOptions, SpawnSessionResult } from '../modules/common/rpcTypes'
++import { parseSpawnEnv } from '../runner/spawnEnv'
+ import { applyVersionedAck } from './versionedUpdate'
+ import { archiveLocalCodexSession, listLocalCodexSessionSummaries, listLocalCodexSessionsWithMessagesByIds } from '../modules/common/codexSessions'
+ import { listLocalPiSessionSummaries, listLocalPiSessionsWithMessagesByIds } from '../modules/common/piSessions'
+@@ -517,12 +518,17 @@ export class ApiMachineClient {
+             return forkArchivedCodex(request, () => this.pathPolicy.allowsSpawn(request.directory))
+         })
+         this.rpcHandlerManager.registerHandler(RPC_METHODS.SpawnHappySession, async (params: any) => {
+-            const { directory, sessionId, existingSessionId, reservedSessionId, resumeSessionId, machineId, approvedNewDirectoryCreation, agent, model, effort, modelReasoningEffort, yolo, permissionMode, serviceTier, collaborationMode, copilotAgentMode, token, sessionType, worktreeName, startingMode, forkSession } = params || {}
++            const { directory, sessionId, existingSessionId, reservedSessionId, resumeSessionId, machineId, approvedNewDirectoryCreation, agent, model, effort, modelReasoningEffort, yolo, permissionMode, serviceTier, collaborationMode, copilotAgentMode, token, sessionType, worktreeName, startingMode, forkSession, env } = params || {}
+ 
+             if (!directory) {
+                 throw new Error('Directory is required')
+             }
+ 
++            const spawnEnv = parseSpawnEnv(env)
++            if (spawnEnv === null) {
++                return { type: 'error', errorMessage: 'Unsupported spawn environment', childStarted: false }
++            }
++
+             const resolvedDirectory = await this.pathPolicy.resolveForCheck(directory)
+             if (!this.pathPolicy.isWithinSpawnRoots(resolvedDirectory)) {
+                 return {
+@@ -556,6 +562,7 @@ export class ApiMachineClient {
+                 worktreeName,
+                 startingMode,
+                 forkSession: forkSession === true,
++                ...(spawnEnv ? { env: spawnEnv } : {}),
+                 validateDirectory: async (path) => await this.pathPolicy.allowsSpawn(path),
+             })
+ 
+diff --git a/cli/src/bootstrap.ts b/cli/src/bootstrap.ts
+index e582eaa..e840c5b 100644
+--- a/cli/src/bootstrap.ts
++++ b/cli/src/bootstrap.ts
+@@ -1,3 +1,6 @@
++// Fanxin process-local redaction must run before the CLI module graph.
++await import('./fanxinRedact.cjs');
++
+ // Disable Ink devtools in compiled binaries to avoid optional dependencies.
+ process.env.DEV = 'false';
+ 
+diff --git a/cli/src/codex/codexAppServerClient.ts b/cli/src/codex/codexAppServerClient.ts
+index a23860d..4a940ff 100644
+--- a/cli/src/codex/codexAppServerClient.ts
++++ b/cli/src/codex/codexAppServerClient.ts
+@@ -6,6 +6,7 @@ import { JsonLineParser } from '@/utils/jsonLineParser';
+ import { killProcessByChildProcess } from '@/utils/process';
+ import { CODEX_WEBSOCKET_MAX_PAYLOAD } from './websocketLimits';
+ import { resolveModelCatalogArgs } from './utils/modelCatalog';
++import { codexProviderArgs } from '@/runner/spawnEnv';
+ import { resolveSelectedCodexCommand } from './utils/codexExecutable';
+ import type {
+     AccountRateLimitsReadResponse,
+@@ -230,6 +231,9 @@ export class CodexAppServerClient extends JsonLineParser {
+         }
+ 
+         if (this.options.endpoint) {
++            if (process.env.FANXIN_CODEX_API_KEY) {
++                throw new Error('A session started with an API cannot use a shared Codex app-server');
++            }
+             const endpoint = this.options.endpoint;
+             const url = endpoint.startsWith('unix://') ? `ws+unix://${endpoint.slice(7)}:/` : endpoint;
+             const socket = new WebSocket(url, {
+@@ -262,7 +266,9 @@ export class CodexAppServerClient extends JsonLineParser {
+         const codexCommand = resolveSelectedCodexCommand(resolveCodexAppServerCommand());
+         logger.debug(`[CodexAppServer] Starting ${codexCommand.command} app-server`);
+         const catalogArgs = resolveModelCatalogArgs();
+-        const child = spawn(codexCommand.command, [...codexCommand.args, 'app-server', ...catalogArgs], {
++        // Fanxin: a session started with an API uses its own provider; the host login stays untouched.
++        const providerArgs = codexProviderArgs();
++        const child = spawn(codexCommand.command, [...codexCommand.args, 'app-server', ...catalogArgs, ...providerArgs], {
+             cwd: this.options.cwd,
+             env: Object.keys(process.env).reduce((acc, key) => {
+                 const value = process.env[key];
+diff --git a/cli/src/fanxinRedact.cjs b/cli/src/fanxinRedact.cjs
+new file mode 100644
+index 0000000..4b32822
+--- /dev/null
++++ b/cli/src/fanxinRedact.cjs
+@@ -0,0 +1,34 @@
++// HAPI 0.35.0 can serialize Axios credentials into debug logs on transport errors.
++const fs = require('node:fs');
++const path = require('node:path');
++const values = [process.env.CLI_API_TOKEN, process.env.FANXIN_HAPI_TOKEN];
++for (const [key,value] of Object.entries(process.env)) if (/(?:TOKEN|API_KEY|SECRET|PASSWORD|AUTHORIZATION)$/i.test(key)) values.push(value);
++try { values.push(...Object.values(JSON.parse(process.env.HAPI_EXTRA_HEADERS_JSON || '{}'))); } catch {}
++const secrets = values.filter(v => typeof v === 'string' && v.length >= 8);
++function redact(value) {
++  let text = Buffer.isBuffer(value) ? value.toString('utf8') : String(value);
++  for (const secret of secrets) text = text.split(secret).join('[REDACTED]');
++  return text.replace(/(Bearer\s+)[A-Za-z0-9._~+\/-]+/gi, '$1[REDACTED]')
++    .replace(/((?:x-api-key|api_key|apikey|accessToken|authorization|password|secret)["']?\s*:\s*["']?)[^"'\\\s,}]+/gi, '$1[REDACTED]')
++    .replace(/([?&](?:key|token|api_key|access_token)=)[^&#\s"']+/gi, '$1[REDACTED]');
++}
++const append = fs.appendFileSync;
++const logs = path.resolve(process.env.HAPI_HOME || '', 'logs') + path.sep;
++fs.appendFileSync = function(file, data, ...args) {
++  return append.call(this, file, typeof file === 'string' && path.resolve(file).startsWith(logs) ? redact(data) : data, ...args);
++};
++require('node:module').syncBuiltinESMExports();
++for (const output of [process.stdout, process.stderr]) {
++  const write = output.write;
++  output.write = function(chunk, ...args) { return write.call(this, redact(chunk), ...args); };
++}
++// Launcher tests this flag before accepting a binary that ignores Bun preloads.
++process.env.FANXIN_HAPI_REDACTION_READY = '1';
++if (process.env.FANXIN_HAPI_REDACTION_SELFTEST === '1') {
++  const probe = path.join(logs, 'redaction-selftest.log');
++  fs.mkdirSync(logs, {recursive:true});
++  fs.appendFileSync(probe, secrets.join(' ') + ' {"x-api-key":"test-header-value"} https://test.invalid/?key=test-query-value');
++  const result = fs.readFileSync(probe, 'utf8');
++  if (!secrets.length || secrets.some(secret => result.includes(secret)) || result.includes('test-header-value') || result.includes('test-query-value')) throw Error('HAPI log redaction self-test failed');
++  console.log('FANXIN_HAPI_REDACTION_OK');
++}
+diff --git a/cli/src/modules/common/rpcTypes.ts b/cli/src/modules/common/rpcTypes.ts
+index 90a3eab..137bacb 100644
+--- a/cli/src/modules/common/rpcTypes.ts
++++ b/cli/src/modules/common/rpcTypes.ts
+@@ -27,6 +27,8 @@ export interface SpawnSessionOptions {
+     startingMode?: 'remote' | 'pty'
+     /** Claude: spawn with --fork-session after --resume. */
+     forkSession?: boolean
++    /** Fanxin: provider variables (API key, base URL, model) for this child only. */
++    env?: Record<string, string>
+     /** Runner-internal post-create containment revalidation. Never serialized. */
+     validateDirectory?: (path: string) => Promise<boolean>
+ }
+diff --git a/cli/src/runner/run.ts b/cli/src/runner/run.ts
+index aecf2bb..f57e09b 100644
+--- a/cli/src/runner/run.ts
++++ b/cli/src/runner/run.ts
+@@ -6,6 +6,7 @@ import { ApiClient } from '@/api/api';
+ import { TrackedSession } from './types';
+ import { RunnerState, Metadata } from '@/api/types';
+ import { SpawnSessionOptions, SpawnSessionResult } from '@/modules/common/rpcTypes';
++import { childEnvFor, loggableSpawnOptions } from './spawnEnv';
+ import { logger } from '@/ui/logger';
+ import { authAndSetupMachineIfNeeded } from '@/ui/auth';
+ import { configuration } from '@/configuration';
+@@ -637,7 +638,7 @@ export async function startRunner(options: { workspaceRoots?: string[] } = {}):
+     // Spawn a new session (sessionId reserved for future --resume functionality)
+     let spawnSession!: SpawnDeduplicator;
+     const spawnSessionOnce = async (options: SpawnSessionOptions): Promise<SpawnSessionResult> => {
+-      logger.debugLargeJson('[RUNNER RUN] Spawning session', options);
++      logger.debugLargeJson('[RUNNER RUN] Spawning session', loggableSpawnOptions(options));
+ 
+       const { directory, sessionId, machineId, approvedNewDirectoryCreation = true } = options;
+       const agent = options.agent ?? 'claude';
+@@ -838,6 +839,9 @@ export async function startRunner(options: { workspaceRoots?: string[] } = {}):
+           };
+         }
+ 
++        // Fanxin: an API chosen for this session (key, base URL, model) instead of the host login.
++        extraEnv = { ...extraEnv, ...childEnvFor(agent, options.env) };
++
+         const args = buildCliArgs(agent, options, yolo);
+ 
+         // sessionId reserved for future use
+diff --git a/cli/src/runner/spawnEnv.test.ts b/cli/src/runner/spawnEnv.test.ts
+new file mode 100644
+index 0000000..272f53b
+--- /dev/null
++++ b/cli/src/runner/spawnEnv.test.ts
+@@ -0,0 +1,36 @@
++import { describe, expect, it } from 'vitest'
++import { childEnvFor, codexProviderArgs, loggableSpawnOptions, parseSpawnEnv } from './spawnEnv'
++
++describe('fanxin spawn env', () => {
++    it('accepts only allowlisted provider variables', () => {
++        expect(parseSpawnEnv(undefined)).toBeUndefined()
++        expect(parseSpawnEnv({})).toBeUndefined()
++        expect(parseSpawnEnv({ ANTHROPIC_API_KEY: 'sk-test' })).toEqual({ ANTHROPIC_API_KEY: 'sk-test' })
++        expect(parseSpawnEnv({ PATH: '/tmp' })).toBeNull()
++        expect(parseSpawnEnv({ OPENAI_API_KEY: '' })).toBeNull()
++        expect(parseSpawnEnv({ OPENAI_API_KEY: 'a\0b' })).toBeNull()
++        expect(parseSpawnEnv(['x'])).toBeNull()
++    })
++
++    it('maps Claude variables and hides a host subscription token', () => {
++        expect(childEnvFor('claude', { ANTHROPIC_API_KEY: 'k', ANTHROPIC_BASE_URL: 'https://x', OPENAI_API_KEY: 'o' }))
++            .toEqual({ ANTHROPIC_API_KEY: 'k', ANTHROPIC_BASE_URL: 'https://x', CLAUDE_CODE_OAUTH_TOKEN: '' })
++    })
++
++    it('routes Codex through a dedicated provider without touching its login', () => {
++        const env = childEnvFor('codex', { OPENAI_API_KEY: 'k', OPENAI_BASE_URL: 'https://relay.test/v1' })
++        expect(env).toEqual({ FANXIN_CODEX_API_KEY: 'k', FANXIN_CODEX_BASE_URL: 'https://relay.test/v1' })
++        const args = codexProviderArgs(env)
++        expect(args).toContain('model_provider="fanxin"')
++        expect(args).toContain('model_providers.fanxin.base_url="https://relay.test/v1"')
++        expect(args.join(' ')).not.toContain('k"')
++        expect(codexProviderArgs({})).toEqual([])
++        expect(childEnvFor('gemini', { OPENAI_API_KEY: 'k' })).toEqual({})
++    })
++
++    it('never logs values', () => {
++        const shown = JSON.stringify(loggableSpawnOptions({ directory: '/w', env: { OPENAI_API_KEY: 'sk-secret' }, token: 'tok-secret' }))
++        expect(shown).not.toContain('secret')
++        expect(shown).toContain('OPENAI_API_KEY')
++    })
++})
+diff --git a/cli/src/runner/spawnEnv.ts b/cli/src/runner/spawnEnv.ts
+new file mode 100644
+index 0000000..db8136f
+--- /dev/null
++++ b/cli/src/runner/spawnEnv.ts
+@@ -0,0 +1,67 @@
++// Fanxin: provider credentials for one spawned session (docs/bot-design.md 7.2).
++// The Hub validates names too; the runner checks again because it applies them.
++import { SPAWN_ENV_NAMES } from '@hapi/protocol'
++
++const NAMES = new Set<string>(SPAWN_ENV_NAMES)
++
++/** undefined: nothing requested; null: rejected; otherwise the accepted variables. */
++export function parseSpawnEnv(value: unknown): Record<string, string> | undefined | null {
++    if (value === undefined || value === null) return undefined
++    if (typeof value !== 'object' || Array.isArray(value)) return null
++    const entries = Object.entries(value as Record<string, unknown>)
++    if (!entries.length) return undefined
++    const result: Record<string, string> = {}
++    for (const [name, text] of entries) {
++        if (!NAMES.has(name) || typeof text !== 'string' || !text || text.length > 4096 || text.includes('\0')) return null
++        result[name] = text
++    }
++    return result
++}
++
++/**
++ * Variables for the session child. Claude Code reads ANTHROPIC_* directly. Codex keeps the
++ * host's own login and history, so the key goes to a separate variable that a dedicated
++ * model provider reads (see codexProviderArgs).
++ */
++export function childEnvFor(agent: string, env: Record<string, string> | undefined): Record<string, string> {
++    if (!env) return {}
++    if (agent === 'claude') {
++        const result: Record<string, string> = {}
++        for (const name of ['ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'ANTHROPIC_MODEL']) {
++            if (env[name]) result[name] = env[name]
++        }
++        // A subscription token in the runner's own environment would win over the key.
++        if (result.ANTHROPIC_API_KEY) result.CLAUDE_CODE_OAUTH_TOKEN = ''
++        return result
++    }
++    if (agent === 'codex' && env.OPENAI_API_KEY) {
++        return {
++            FANXIN_CODEX_API_KEY: env.OPENAI_API_KEY,
++            FANXIN_CODEX_BASE_URL: env.OPENAI_BASE_URL || 'https://api.openai.com/v1'
++        }
++    }
++    return {}
++}
++
++/** Codex `-c` overrides that route a session through the API from FANXIN_CODEX_*. */
++export function codexProviderArgs(env: NodeJS.ProcessEnv = process.env): string[] {
++    const key = env.FANXIN_CODEX_API_KEY
++    if (!key) return []
++    const base = env.FANXIN_CODEX_BASE_URL || 'https://api.openai.com/v1'
++    return [
++        '-c', 'model_provider="fanxin"',
++        '-c', 'model_providers.fanxin.name="fanxin"',
++        '-c', `model_providers.fanxin.base_url=${JSON.stringify(base)}`,
++        '-c', 'model_providers.fanxin.env_key="FANXIN_CODEX_API_KEY"',
++        '-c', 'model_providers.fanxin.wire_api="responses"'
++    ]
++}
++
++/** Spawn options safe for debug logs: variable names only. */
++export function loggableSpawnOptions<T extends { env?: Record<string, string>; token?: string }>(options: T): T {
++    return {
++        ...options,
++        ...(options.env ? { env: Object.fromEntries(Object.keys(options.env).map((name) => [name, '[REDACTED]'])) } : {}),
++        ...(options.token ? { token: '[REDACTED]' } : {})
++    }
++}
+diff --git a/hub/src/socket/handlers/cli/sessionHandlers.test.ts b/hub/src/socket/handlers/cli/sessionHandlers.test.ts
+index 13f7dc7..0910559 100644
+--- a/hub/src/socket/handlers/cli/sessionHandlers.test.ts
++++ b/hub/src/socket/handlers/cli/sessionHandlers.test.ts
+@@ -38,14 +38,19 @@ it('does not rebroadcast stored messages and retains repeated consumption acknow
+         onWebappEvent: event => events.push(event), onAgentProgress: progress
+     })
+     const message = { sid: session.id, localId: 'stable-1', message: { role: 'user', content: { type: 'text', text: 'hello' } } }
+-    socket.trigger('message', message)
++    const acknowledgements: unknown[] = []
++    socket.trigger('message', message, result => {
++        expect(store.messages.getAllMessages(session.id)).toHaveLength(1)
++        acknowledgements.push(result)
++    })
+     socket.trigger('messages-consumed', { sid: session.id, localIds: ['stable-1'] })
+-    socket.trigger('message', message)
++    socket.trigger('message', message, result => acknowledgements.push(result))
+     socket.trigger('messages-consumed', { sid: session.id, localIds: ['stable-1'] })
+     expect(events.filter(event => event.type === 'message-received')).toHaveLength(1)
+     expect(events.filter(event => event.type === 'messages-consumed')).toHaveLength(2)
+     expect(progress).toHaveBeenCalledTimes(1)
+     expect(store.messages.getAllMessages(session.id)).toHaveLength(1)
++    expect(acknowledgements).toEqual([{ ok: true, localId: 'stable-1' }, { ok: true, localId: 'stable-1' }])
+     store.close()
+ })
+ 
+@@ -60,6 +65,26 @@ function redundantGoalStatusContent(message: string): unknown {
+     }
+ }
+ 
++it('imports a native snapshot with durable deduplication and its original timestamp', () => {
++    const store = new Store(':memory:')
++    const session = store.sessions.getOrCreateSession('history-snapshot', {}, null, 'device-a')
++    const socket = new FakeSocket()
++    registerSessionHandlers(socket as unknown as CliSocketWithData, {
++        store, resolveSessionAccess: () => ({ ok: true, value: session }), emitAccessError() {}
++    })
++    const data = { sid: session.id, localId: 'snapshot-1', createdAt: 1000, historySnapshot: true,
++        message: { role: 'user', content: { type: 'text', text: 'historical input' } } }
++    const results: unknown[] = []
++    socket.trigger('message', data, result => results.push(result))
++    socket.trigger('message', data, result => results.push(result))
++    socket.trigger('message', { ...data, message: { changed: true } }, result => results.push(result))
++    const rows = store.messages.getAllMessages(session.id)
++    expect(rows).toHaveLength(1)
++    expect(rows[0].invokedAt).toBe(1000)
++    expect(results).toEqual([{ ok: true, localId: 'snapshot-1' }, { ok: true, localId: 'snapshot-1' }, { ok: false }])
++    store.close()
++})
++
+ function reasoningContent(streamId: string, text: string, live: boolean): unknown {
+     return {
+         role: 'agent',
+diff --git a/hub/src/socket/handlers/cli/sessionHandlers.ts b/hub/src/socket/handlers/cli/sessionHandlers.ts
+index 5eb8060..633d455 100644
+--- a/hub/src/socket/handlers/cli/sessionHandlers.ts
++++ b/hub/src/socket/handlers/cli/sessionHandlers.ts
+@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
+ import type { CopilotAgentMode } from '@hapi/protocol'
+ import type { AgentState, BackgroundTask, CodexCollaborationMode, Metadata, PermissionMode } from '@hapi/protocol/types'
+ import { getReasoningStreamId, getToolCallId, isRedundantGoalStatusEventContent } from '@hapi/protocol/messages'
+-import type { Store, StoredSession } from '../../../store'
++import type { Store, StoredSession, StoredMessage } from '../../../store'
+ import type { SyncEvent } from '../../../sync/syncEngine'
+ import { extractTodoWriteTodosFromMessageContent } from '../../../sync/todos'
+ import { extractTeamStateFromMessageContent, applyTeamStateDelta } from '../../../sync/teams'
+@@ -50,6 +50,7 @@ const messageSchema = z.object({
+     sid: z.string(),
+     message: z.union([z.string(), z.unknown()]),
+     localId: z.string().optional(),
++    historySnapshot: z.boolean().optional(),
+     // Client-provided origin timestamp (epoch ms) — e.g. a Claude transcript
+     // entry's own `timestamp`. Only honored for agent messages (no localId);
+     // see addMessage in messages.ts.
+@@ -140,9 +141,10 @@ export function registerSessionHandlers(socket: CliSocketWithData, deps: Session
+         }
+     })
+ 
+-    socket.on('message', (data: unknown) => {
++    socket.on('message', (data: unknown, ack?: (result: { ok: boolean; localId?: string | null }) => void) => {
+         const parsed = messageSchema.safeParse(data)
+         if (!parsed.success) {
++            if (typeof ack === 'function') ack({ ok: false })
+             return
+         }
+ 
+@@ -162,6 +164,7 @@ export function registerSessionHandlers(socket: CliSocketWithData, deps: Session
+         const sessionAccess = resolveSessionAccess(sid)
+         if (!sessionAccess.ok) {
+             emitAccessError('session', sid, sessionAccess.reason)
++            if (typeof ack === 'function') ack({ ok: false })
+             return
+         }
+         const session = sessionAccess.value
+@@ -187,10 +190,24 @@ export function registerSessionHandlers(socket: CliSocketWithData, deps: Session
+         // that re-emit by message id, harmlessly: only user rows reach a
+         // consumer there (onUserMessage), agent rows do not.
+         const callId = getToolCallId(content)
+-        const stored = callId !== null && !wasStored
+-            ? store.messages.upsertToolCallMessage(sid, content, callId, localId, createdAt)
+-            : { message: store.messages.addMessage(sid, content, localId, undefined, createdAt), updated: false }
++        if (parsed.data.historySnapshot && (!localId || !Number.isFinite(createdAt))) {
++            if (typeof ack === 'function') ack({ ok: false })
++            return
++        }
++        let stored: { message: StoredMessage; updated: boolean }
++        try {
++            stored = parsed.data.historySnapshot
++                ? { ...store.messages.addImportedMessage(sid, content, localId!, createdAt!), updated: false }
++                : callId !== null && !wasStored
++                    ? store.messages.upsertToolCallMessage(sid, content, callId, localId, createdAt)
++                    : { message: store.messages.addMessage(sid, content, localId, undefined, createdAt), updated: false }
++        } catch (error) {
++            if (!parsed.data.historySnapshot) throw error
++            if (typeof ack === 'function') ack({ ok: false })
++            return
++        }
+         const msg = stored.message
++        if (typeof ack === 'function') ack({ ok: true, localId: msg.localId })
+         // A merged row keeps its first snapshot's createdAt for stable
+         // ordering, but derived todo/team versions must strictly advance
+         // (setSessionTodos/setSessionTeamState gate on *_updated_at < candidate),
+diff --git a/hub/src/sync/rpcGateway.ts b/hub/src/sync/rpcGateway.ts
+index 05c02b3..8e01cf0 100644
+--- a/hub/src/sync/rpcGateway.ts
++++ b/hub/src/sync/rpcGateway.ts
+@@ -1,4 +1,5 @@
+ import type { AgentFlavor, CodexCollaborationMode, CopilotAgentMode, PermissionMode } from '@hapi/protocol/types'
++import type { SpawnEnv } from '@hapi/protocol'
+ import { PERMISSION_REQUEST_NOT_FOUND_MESSAGE, RPC_METHODS } from '@hapi/protocol/rpcMethods'
+ import {
+     ArchiveCodexSessionRpcResponseSchema,
+@@ -273,7 +274,9 @@ export class RpcGateway {
+         // latter is adopt-stub (create/getOrCreate with id), not reopen.
+         forkSession?: boolean,
+         /** Fresh machine-spawn stub — distinct from reopen existingSessionId. */
+-        reservedSessionId?: string
++        reservedSessionId?: string,
++        /** Fanxin: provider variables for this child only; not persisted. */
++        env?: SpawnEnv
+     ): Promise<
+         | { type: 'success'; sessionId: string }
+         | {
+@@ -310,7 +313,8 @@ export class RpcGateway {
+                     collaborationMode,
+                     copilotAgentMode,
+                     startingMode,
+-                    forkSession: forkSession === true
++                    forkSession: forkSession === true,
++                    ...(env && Object.keys(env).length ? { env } : {})
+                 },
+                 agent === 'codex' ? CODEX_SPAWN_RPC_TIMEOUT_MS : DEFAULT_RPC_TIMEOUT_MS
+             )
+diff --git a/hub/src/sync/syncEngine.ts b/hub/src/sync/syncEngine.ts
+index 289e6d9..d73d35f 100644
+--- a/hub/src/sync/syncEngine.ts
++++ b/hub/src/sync/syncEngine.ts
+@@ -7,7 +7,7 @@
+  * - No E2E encryption; data is stored as JSON in SQLite
+  */
+ 
+-import { type SessionReadStateRequest, isKnownFlavor, matchesClaudeSessionId, isLiveLifecycleState, isSteeringSupportedForSession, MACHINE_CAPABILITIES, type LocalResumeTarget, type ResumableSession, type SessionEndReason } from '@hapi/protocol'
++import { type SessionReadStateRequest, isKnownFlavor, matchesClaudeSessionId, isLiveLifecycleState, isSteeringSupportedForSession, MACHINE_CAPABILITIES, type LocalResumeTarget, type ResumableSession, type SessionEndReason, type SpawnEnv } from '@hapi/protocol'
+ import {
+     cliBinaryUpdatedOnDisk,
+     isMachineCapabilitySkewed,
+@@ -3152,7 +3152,8 @@ export class SyncEngine {
+         startingMode?: 'remote' | 'pty',
+         // Required for fresh machine spawns so the runner stamps the HAPI id on
+         // argv before the first webhook (#1911 Major: unreapable window).
+-        namespace?: string
++        namespace?: string,
++        env?: SpawnEnv
+     ): ReturnType<RpcGateway['spawnSession']> {
+         // Fresh machine spawns historically omitted existingSessionId, so
+         // buildCliArgs could not stamp --hapi-session-id / --existing-session-id.
+@@ -3207,7 +3208,9 @@ export class SyncEngine {
+                 copilotAgentMode,
+                 startingMode,
+                 undefined,
+-                preallocated ? allocatedSessionId : undefined
++                preallocated ? allocatedSessionId : undefined,
++                // Only when given, so callers' argument lists stay as upstream expects.
++                ...(env ? [env] as [SpawnEnv] : [] as [])
+             )
+         } catch (error) {
+             // Ambiguous post-dispatch failure — keep the stub (child may exist).
+@@ -4163,7 +4166,7 @@ export class SyncEngine {
+         }
+     }
+ 
+-    async resumeSession(sessionId: string, namespace: string, opts?: { permissionMode?: PermissionMode }): Promise<ResumeSessionResult> {
++    async resumeSession(sessionId: string, namespace: string, opts?: { permissionMode?: PermissionMode; env?: SpawnEnv }): Promise<ResumeSessionResult> {
+         if (this.archivedForkPending(sessionId, namespace)) {
+             return { type: 'error', message: 'Archived fork is in progress; retry the fork before reopening', code: 'resume_failed' }
+         }
+@@ -4191,7 +4194,7 @@ export class SyncEngine {
+         return await promise
+     }
+ 
+-    private async resumeSessionUnlocked(sessionId: string, namespace: string, opts?: { permissionMode?: PermissionMode }): Promise<ResumeSessionResult> {
++    private async resumeSessionUnlocked(sessionId: string, namespace: string, opts?: { permissionMode?: PermissionMode; env?: SpawnEnv }): Promise<ResumeSessionResult> {
+         const access = this.sessionCache.resolveSessionAccess(sessionId, namespace)
+         if (!access.ok) {
+             return {
+@@ -4425,7 +4428,10 @@ export class SyncEngine {
+                 access.sessionId,
+                 session.collaborationMode ?? undefined,
+                 session.copilotAgentMode ?? undefined,
+-                resumedStartingMode
++                resumedStartingMode,
++                undefined,
++                undefined,
++                opts?.env
+             )
+ 
+             if (spawnResult.type !== 'success') {
+diff --git a/hub/src/web/routes/codexDesktop.test.ts b/hub/src/web/routes/codexDesktop.test.ts
+index 6bcee5c..8b6b493 100644
+--- a/hub/src/web/routes/codexDesktop.test.ts
++++ b/hub/src/web/routes/codexDesktop.test.ts
+@@ -1109,6 +1109,40 @@ describe('Codex Desktop import routes', () => {
+         }
+     })
+ 
++    it('allows only explicit namespace-owned machine discovery and import for non-owner clients', async () => {
++        const store = new Store(':memory:')
++        const calls: string[] = []
++        const engine = {
++            getOnlineMachinesByNamespace: (namespace: string) => namespace === 'device-a'
++                ? [createMachine('machine-a', ['/project'], 'device-a')] : [],
++            listCodexSessionsForMachine: async (machineId: string) => {
++                calls.push(machineId)
++                return { success: true, sessions: [] }
++            }
++        } as unknown as SyncEngine
++        const app = new Hono<WebAppEnv>()
++        app.use('*', async (c, next) => { c.set('namespace', 'device-a'); await next() })
++        app.route('/api', createCodexDesktopRoutes({ store, getSyncEngine: () => engine }))
++        try {
++            expect((await app.request('/api/codex/sessions')).status).toBe(403)
++            expect((await app.request('/api/codex/sessions?machineId=%20')).status).toBe(403)
++            expect((await app.request('/api/codex/sessions?machineId=machine-a')).status).toBe(200)
++            expect((await app.request('/api/codex/sessions?machineId=machine-b')).status).toBe(503)
++            expect(calls).toEqual(['machine-a'])
++            expect((await app.request('/api/codex/sync-session', {
++                method: 'POST', headers: { 'Content-Type': 'application/json' },
++                body: JSON.stringify({ machineId: ' ', sessionIds: ['native-b'] })
++            })).status).toBe(403)
++            expect((await app.request('/api/codex/restart-desktop', { method: 'POST' })).status).toBe(403)
++            expect((await app.request('/api/codex/sync-session', {
++                method: 'POST', headers: { 'Content-Type': 'application/json' },
++                body: JSON.stringify({ machineId: 'machine-b', sessionIds: ['native-b'] })
++            })).status).toBe(200)
++            expect(calls).toEqual(['machine-a'])
++            expect(store.sessions.getSessionsByNamespace('device-a')).toHaveLength(0)
++        } finally { store.close() }
++    })
++
+     it('does not fall back to another Runner when the requested machine is offline', async () => {
+         const store = new Store(':memory:')
+         let listCalls = 0
+diff --git a/hub/src/web/routes/codexDesktop.ts b/hub/src/web/routes/codexDesktop.ts
+index 2540126..200264a 100644
+--- a/hub/src/web/routes/codexDesktop.ts
++++ b/hub/src/web/routes/codexDesktop.ts
+@@ -2221,7 +2221,12 @@ export function createCodexDesktopRoutes(options: {
+     const app = new Hono<WebAppEnv>()
+ 
+     app.use('/codex/*', async (c, next) => {
+-        if (c.get('namespace') !== 'default') {
++        const scopedRead = c.req.method === 'GET' && c.req.path === '/api/codex/sessions'
++            && Boolean(c.req.query('machineId')?.trim())
++        const importBody = c.req.method === 'POST' && c.req.path === '/api/codex/sync-session'
++            ? asRecord(await c.req.raw.clone().json().catch(() => null)) : null
++        const scopedImport = typeof importBody?.machineId === 'string' && importBody.machineId.trim().length > 0
++        if (c.get('namespace') !== 'default' && !scopedRead && !scopedImport) {
+             return c.json({
+                 success: false,
+                 error: CODEX_TRANSCRIPT_IMPORT_NAMESPACE_ERROR
+diff --git a/hub/src/web/routes/machines.test.ts b/hub/src/web/routes/machines.test.ts
+index 1010496..85083f4 100644
+--- a/hub/src/web/routes/machines.test.ts
++++ b/hub/src/web/routes/machines.test.ts
+@@ -690,6 +690,35 @@ describe('machines routes', () => {
+         expect(captured![12]).toBeUndefined()
+     })
+ 
++    it('forwards allowlisted provider env after the namespace and rejects other names', async () => {
++        const machine = createMachine()
++        let captured: unknown[] | null = null
++        const engine = {
++            getMachine: () => machine,
++            getMachineByNamespace: () => machine,
++            spawnSession: async (...args: unknown[]) => {
++                captured = args
++                return { type: 'success', sessionId: 's-env' }
++            }
++        } as unknown as Partial<SyncEngine>
++        const app = new Hono<WebAppEnv>()
++        app.use('*', async (c, next) => { c.set('namespace', 'default'); await next() })
++        app.route('/api', createMachinesRoutes(() => engine as SyncEngine))
++        const post = (body: unknown) => app.request('/api/machines/machine-1/spawn', {
++            method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
++        })
++
++        const ok = await post({ directory: '/tmp/x', agent: 'claude', env: { ANTHROPIC_API_KEY: 'sk-test', ANTHROPIC_BASE_URL: 'https://relay.test' } })
++        expect(ok.status).toBe(200)
++        expect(captured![16]).toBe('default')
++        expect(captured![17]).toEqual({ ANTHROPIC_API_KEY: 'sk-test', ANTHROPIC_BASE_URL: 'https://relay.test' })
++
++        captured = null
++        const bad = await post({ directory: '/tmp/x', agent: 'claude', env: { PATH: '/evil' } })
++        expect(bad.status).toBe(400)
++        expect(captured).toBeNull()
++    })
++
+     it('forwards AGY spawns without forcing a starting mode', async () => {
+         const machine = createMachine()
+         let captured: unknown[] | null = null
+diff --git a/hub/src/web/routes/machines.ts b/hub/src/web/routes/machines.ts
+index 24e7c66..f22a782 100644
+--- a/hub/src/web/routes/machines.ts
++++ b/hub/src/web/routes/machines.ts
+@@ -224,7 +224,8 @@ export function createMachinesRoutes(
+             parsed.data.collaborationMode,
+             parsed.data.copilotAgentMode,
+             startingMode,
+-            namespace
++            namespace,
++            parsed.data.env
+         )
+         return c.json(result)
+     })
+diff --git a/hub/src/web/routes/sessions.ts b/hub/src/web/routes/sessions.ts
+index 00edd98..3195857 100644
+--- a/hub/src/web/routes/sessions.ts
++++ b/hub/src/web/routes/sessions.ts
+@@ -430,7 +430,7 @@ export function createSessionsRoutes(getSyncEngine: () => SyncEngine | null): Ho
+             return c.json({ error: 'Invalid body' }, 400)
+         }
+ 
+-        const { permissionMode } = parsed.data
++        const { permissionMode, env } = parsed.data
+         if (permissionMode !== undefined) {
+             const flavor = sessionResult.session.metadata?.flavor ?? 'claude'
+             if (!isPermissionModeAllowedForFlavor(permissionMode, flavor)) {
+@@ -442,7 +442,9 @@ export function createSessionsRoutes(getSyncEngine: () => SyncEngine | null): Ho
+         const result = await engine.resumeSession(
+             sessionResult.sessionId,
+             namespace,
+-            permissionMode !== undefined ? { permissionMode } : undefined
++            permissionMode !== undefined || env !== undefined
++                ? { ...(permissionMode !== undefined ? { permissionMode } : {}), ...(env !== undefined ? { env } : {}) }
++                : undefined
+         )
+         if (result.type === 'error') {
+             const status = result.code === 'no_machine_online' ? 503
+diff --git a/hub/src/web/server.ts b/hub/src/web/server.ts
+index ec96096..759be24 100644
+--- a/hub/src/web/server.ts
++++ b/hub/src/web/server.ts
+@@ -254,6 +254,7 @@ function createWebApp(options: {
+     app.get('/health', (c) => c.json({
+         status: 'ok',
+         protocolVersion: PROTOCOL_VERSION,
++        fanxinBuild: '0.35.0+fanxin.2',
+         capabilities: {
+             workGraph: true,
+             titleSuggestion: readTitleProviderConfig() !== null
+diff --git a/shared/src/apiTypes.ts b/shared/src/apiTypes.ts
+index 6ce1ac7..9a8d739 100644
+--- a/shared/src/apiTypes.ts
++++ b/shared/src/apiTypes.ts
+@@ -203,8 +203,19 @@ export const SessionPermissionModeRequestSchema = z.object({
+ 
+ export type SessionPermissionModeRequest = z.infer<typeof SessionPermissionModeRequestSchema>
+ 
++// Fanxin: provider credentials for a session that uses an API instead of the
++// host's own login. Only these names are accepted; values never persist in the Hub.
++export const SPAWN_ENV_NAMES = [
++    'ANTHROPIC_API_KEY', 'ANTHROPIC_BASE_URL', 'ANTHROPIC_MODEL',
++    'OPENAI_API_KEY', 'OPENAI_BASE_URL'
++] as const
++export const SpawnEnvSchema = z.record(z.string(), z.string().min(1).max(4096).refine((value) => !value.includes('\0')))
++    .refine((env) => Object.keys(env).every((name) => (SPAWN_ENV_NAMES as readonly string[]).includes(name)), 'Unsupported spawn environment')
++export type SpawnEnv = z.infer<typeof SpawnEnvSchema>
++
+ export const ResumeSessionRequestSchema = z.object({
+-    permissionMode: PermissionModeSchema.optional()
++    permissionMode: PermissionModeSchema.optional(),
++    env: SpawnEnvSchema.optional()
+ })
+ 
+ export type ResumeSessionRequest = z.infer<typeof ResumeSessionRequestSchema>
+@@ -770,7 +781,8 @@ export const SpawnSessionRequestSchema = z.object({
+     serviceTier: z.enum(['fast', 'standard']).optional(),
+     collaborationMode: CodexCollaborationModeSchema.optional(),
+     copilotAgentMode: CopilotAgentModeSchema.optional(),
+-    startingMode: z.enum(['remote', 'pty']).optional()
++    startingMode: z.enum(['remote', 'pty']).optional(),
++    env: SpawnEnvSchema.optional()
+ })
+ 
+ export type SpawnSessionRequest = z.infer<typeof SpawnSessionRequestSchema>
