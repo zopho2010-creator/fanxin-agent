@@ -98,9 +98,8 @@ Install the reviewed ZIP in `/opt/fanxin-hapi/clients` (override with
 `FANXIN_HAPI_CLIENT_DIRECTORY`). The fixed name, size and SHA-256 in
 `gateway/hapi_bridge.py` are verified before the installer may download it from
 `/downloads/fanxin/windows-x64`. A machine joins through `install.ps1` and a pairing code
-approved on `/machines`; the credentials go only to the machine that asked. (The older
-manual flow — client download, enrollment-file download and setup prompt — was removed
-on 2026-12-04.) No credentials are added to the page or the generic ZIP.
+approved on `/machines`; the credentials go only to the machine that asked. No credentials
+are added to the page or the generic ZIP.
 
 The credential is delivered through the authenticated browser into the target
 computer, where the user/AI moves the file into a private ACL-controlled install
