@@ -33,6 +33,26 @@
 
 各项功能的细节，包括现在能做和还没做的，见[功能详解](docs/features.md)。
 
+## 看它怎么干活
+
+下面是演示动画：界面按繁星的真实页面重画，用的是示例数据。[功能介绍页](https://zopho2010-creator.github.io/fanxin-agent/intro/#demo)里有清晰的视频版。
+
+**订阅和 API 一起干活**：同一个 Claude Code，一个用订阅登录想方案，一个用 API 批量改代码，放在一个群里。
+
+<img src="docs/videos/subscription-api.gif" alt="群聊里订阅登录的 Claude Code 定方案，API 版 Claude Code 按方案改代码" width="900">
+
+**Claude Code 做前端，Codex 做后端**：`@` 点名，两个 Agent 在各自的目录里同时干活，还能互相 `@` 对接口。
+
+<img src="docs/videos/frontend-backend.gif" alt="群聊里 Claude Code 和 Codex 并行开工并互相接力" width="900">
+
+**转交**：方案交给 Codex 实现，再交给 Claude Code 复查；留言、最近的消息、未提交的改动和共享记忆一起带过去。
+
+<img src="docs/videos/handoff.gif" alt="把方案对话转交给 Codex 实现，再转交给 Claude Code 复查" width="900">
+
+**用手机远程干活**：在手机上发消息、批准命令，改代码和跑测试都在家里那台电脑上。
+
+<img src="docs/videos/phone.gif" alt="手机上发消息并批准命令，家里的电脑改代码、跑测试" width="900">
+
 ## 快速开始
 
 需要 Python 3.11 或更高版本。
