@@ -151,7 +151,7 @@ The full "done / not yet" list is in [feature details](docs/features.md) (Chines
 
 - [Overview](https://zopho2010-creator.github.io/fanxin-agent/intro/) and [deployment guide](https://zopho2010-creator.github.io/fanxin-agent/intro/setup.html) (GitHub Pages)
 - [Feature details](docs/features.md) · [Configuration](docs/configuration.md) · [Development](docs/development.md)
-- [Bot design](docs/bot-design.md) · [Runtime architecture](docs/runtime-architecture.md) · [Onboarding flow](docs/onboarding.md)
+- [Bot design and API](docs/bot-design.md) · [Runtime architecture](docs/runtime-architecture.md) · [Onboarding flow](docs/onboarding.md)
 
 ## License
 

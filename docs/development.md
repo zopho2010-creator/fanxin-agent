@@ -28,7 +28,7 @@ for f in pwa/test_*.cjs deploy/hapi/test_*.cjs; do node "$f" || break; done
 
 - [功能详解](features.md)
 - [配置](configuration.md)
-- [Bot 设计](bot-design.md)、[运行时架构](runtime-architecture.md)
+- [Bot 设计与接口](bot-design.md)、[运行时架构](runtime-architecture.md)
 - [新用户上手流程设计](onboarding.md)
 - [共享界面说明](../DESIGN.md)
 - [第三方许可](../THIRD_PARTY_NOTICES.md)

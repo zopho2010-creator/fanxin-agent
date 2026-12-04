@@ -166,7 +166,7 @@ powershell -ExecutionPolicy Bypass -File deploy\server\Install-FanxinServer.ps1
 
 - [功能介绍](https://zopho2010-creator.github.io/fanxin-agent/intro/)和[部署指南](https://zopho2010-creator.github.io/fanxin-agent/intro/setup.html)（GitHub Pages）
 - [功能详解](docs/features.md) · [配置](docs/configuration.md) · [开发](docs/development.md)
-- [Bot 设计](docs/bot-design.md) · [运行时架构](docs/runtime-architecture.md) · [新用户上手流程](docs/onboarding.md)
+- [Bot 设计与接口](docs/bot-design.md) · [运行时架构](docs/runtime-architecture.md) · [新用户上手流程](docs/onboarding.md)
 
 ## 许可证
 
