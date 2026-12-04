@@ -6,6 +6,8 @@
 Claude Code、Codex 像星星一样散落在你的各台电脑上。繁星把它们聚到一起：同一个群里 `@` 一声就开工，做完顺手交给下一位。
 轻巧的 PWA，打开即用；自己部署，随心定制。
 
+**简体中文** · [English](README.en.md)
+
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Platform](https://img.shields.io/badge/agent%20client-Windows-lightgrey)
